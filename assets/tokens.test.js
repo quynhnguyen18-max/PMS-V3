@@ -14,11 +14,12 @@ const SCREENS = [
   'H-05/index.html', 'H-05/create-campaign.html', 'H-05/questionnaire-library.html',
   'H-06/index.html', 'H-07/index.html',
   'M-01b/index.html', 'M-04/index.html', 'M-04/feedback-detail.html', 'M-04/request-detail.html',
-  'M-05/index.html', 'M-06/index.html',
+  'M-05/index.html', 'M-06/index.html', 'TX-05/index.html', 'TX-06/index.html',
   'YER-demo/index.html', 'YER-demo/components.html',
   'design-system/index.html',
 ];
-const SHARED_JS = ['H-05/feedback-report-view.js', 'assets/yer-ui.js', 'assets/yer-employee.js', 'assets/yer-manager.js', 'assets/yer-manager-detail.js'];
+const SHARED_JS = ['H-05/feedback-report-view.js', 'assets/yer-ui.js', 'assets/yer-employee.js', 'assets/yer-manager.js', 'assets/yer-manager-detail.js',
+  'assets/talent-manager.js', 'assets/talent-manager-detail.js'];
 
 const tokensCss = read('assets/tokens.css');
 const TOKENS = new Set([...tokensCss.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));

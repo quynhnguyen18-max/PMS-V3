@@ -13,6 +13,7 @@ Chị sẽ nói đang làm module nào. Chỉ đọc file này, `DESIGN-SYSTEM.m
 | Goal setting | `docs/modules/goal-setting/README.md` | Tab Mục tiêu trong E-05, M-06; M-05, M-01b |
 | Đánh giá giữa năm (MYR) | `docs/modules/myr/README.md` | Tab Giữa năm trong E-05, M-06; M-05 |
 | Đánh giá cuối năm (YER) | `docs/modules/yer/README.md` | E-05, M-05, M-06, YER-demo |
+| MoMo Talent 2026 (Final review trainee, vai Quản lý) | `docs/modules/talent/README.md` | TX-05, TX-06 |
 
 `archive/` là bản lưu trữ đóng băng (vd `archive/yer-nop-tre-v1/`: E-05, M-06 theo rule nộp trễ cũ). Không sửa, không đọc, không rà, không áp quy tắc DS.
 
@@ -55,5 +56,5 @@ Hook `.claude/hooks/require-docs.js` (chỉ có trên máy chị) tự chặn co
 ## Lệnh
 
 - `npm run dev`: chạy prototype ở cổng 5173 (hoặc dùng preview "PMS Prototype" trong `.claude/launch.json`).
-- `npm test`: test Feedback, org-chain và tokens.
+- `npm test`: test Feedback, org-chain, tokens và MoMo Talent.
 - `npm run test:yer`: test YER.
