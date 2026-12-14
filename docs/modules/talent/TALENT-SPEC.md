@@ -175,8 +175,8 @@ Thứ tự từ trên xuống:
      Đánh giá của QLTT 16% (tối thiểu 180px) (dồn Mô tả sang trái để ô nhận xét rộng). Nhận xét nằm ngay trong hàng của tiêu chí. Ô đánh giá chọn
      High, Mid, Low (chữ gợi ý `Chọn High/Mid/Low`), cùng kiểu ô chọn điểm. Đang chọn thì không có ⓘ; ô rộng cố định 150px,
      nằm giữa ô, trước và sau khi chọn không đổi bề rộng. Chữ đang hiện nằm giữa ô, danh sách thả xuống căn trái (chị góp ý 13/12/2026):
-     không dùng `text-align:center` vì trình duyệt áp luôn vào danh sách, lề trái tính theo độ dài chữ (`centerSelect`). Ô này không có
-     hiệu ứng chuyển động cho lề (chỉ cho viền), nếu không chọn lần hai chữ sẽ trượt lệch. Chỉ xem thì `High ⓘ`, ⓘ là ý nghĩa. Mô tả tiêu chí một màu chữ chính `--z900`
+     không dùng `text-align:center` vì trình duyệt áp luôn vào danh sách. Chữ của ô chọn để trong suốt, một lớp chữ căn giữa bằng CSS
+     (`.tx-lv-face`) đè lên, không đo chữ bằng JavaScript, nên chọn bao nhiêu lần cũng không lệch (chị báo lỗi 14/12/2026). Chỉ xem thì `High ⓘ`, ⓘ là ý nghĩa. Mô tả tiêu chí một màu chữ chính `--z900`
      (dòng mô tả đậm 500, gạch đầu dòng chữ thường), `text-wrap:pretty` để không rớt một chữ xuống dòng cuối. Chỉ QLTT sửa.
    - Dưới tên mỗi tiêu chí có nút `Hướng dẫn` (icon quyển sách mở, liên kết phụ chữ xám `--z500` 11.5px), luôn hiện với mọi vai, cả lúc
      đánh giá và lúc chỉ xem (chị chọn 13/12/2026). Bấm mở popup giữa màn `Hướng dẫn đánh giá [tiêu chí]`: ba dòng High, Mid, Low

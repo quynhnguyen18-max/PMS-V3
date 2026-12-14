@@ -232,12 +232,18 @@
     return '<span class="pms-tip"><span class="rt-i" tabindex="0" role="button" aria-label="Ý nghĩa">i</span>' +
       '<span class="pms-tip-body" role="tooltip">' + esc(T.CRITERIA[key].levels[v]) + '</span></span>';
   }
-  function levelField(key, v, editable, miss) {
+  function levelField(key, v, editable, miss, centered) {
     if (editable) {
-      return '<div class="rt-line"' + (miss ? ' data-miss="' + esc(miss) + '"' : '') + '><select class="op-select' + (v ? '' : ' rt-unset') + '" data-lvsel="' + esc(key) + '" aria-label="Chọn High, Mid hoặc Low">' +
+      var sel = '<select class="op-select' + (v ? '' : ' rt-unset') + '" data-lvsel="' + esc(key) + '" aria-label="Chọn High, Mid hoặc Low">' +
         '<option value="">Chọn High/Mid/Low</option>' + T.LEVELS.map(function (lv) {
           return '<option value="' + lv + '"' + (v === lv ? ' selected' : '') + '>' + T.LEVEL_LABEL[lv] + '</option>';
-        }).join('') + '</select></div>';  // Đang chọn thì không có ⓘ (chị góp ý 13/12/2026): ⓘ làm ô lệch và đổi tỉ lệ cột
+        }).join('') + '</select>';
+      /* Ô trong bảng tiêu chí: chữ đang hiện nằm giữa ô, danh sách thả xuống căn trái (chị góp ý 13/12/2026). Chữ của ô chọn để
+         trong suốt, một lớp chữ căn giữa bằng CSS đè lên; không đo chữ bằng JavaScript nên không lệch dù font tải chậm. */
+      if (centered) sel = '<span class="tx-lv-box">' + sel + '<span class="tx-lv-face' + (v ? '' : ' is-unset') + '" aria-hidden="true">' +
+        (v ? T.LEVEL_LABEL[v] : 'Chọn High/Mid/Low') + '</span></span>';
+      // Đang chọn thì không có ⓘ (chị góp ý 13/12/2026): ⓘ làm ô lệch và đổi tỉ lệ cột
+      return '<div class="rt-line"' + (miss ? ' data-miss="' + esc(miss) + '"' : '') + '>' + sel + '</div>';
     }
     return v ? '<div class="rt-line"><span class="ql-val">' + T.LEVEL_LABEL[v] + '</span>' + levelTip(key, v) + '</div>' : '<span class="rt-empty">—</span>';
   }
@@ -254,7 +260,7 @@
         '<td><div class="tx-crit-tx">' + esc(c.measures) + '</div><ul class="tx-crit-beh">' +
           c.behaviours.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></td>' +
         '<td class="tx-crit-cmt">' + editor(open ? key + 'Comment' : 'ro-' + key, 'Nêu ví dụ hành vi cụ thể…', e[key + 'Comment'], !open, 500) + '</td>' +
-        '<td class="ql-cell">' + levelField(key, e[key] || null, open, open ? key : '') + '</td></tr>';
+        '<td class="ql-cell">' + levelField(key, e[key] || null, open, open ? key : '', true) + '</td></tr>';
     }).join('');
     return '<div class="rv-section tx-pot-crit"><div class="rv-table-wrap"><table class="rv-grid"><thead><tr>' +
         '<th style="width:12%">Tiêu chí</th><th style="width:34%">Mô tả</th>' +
@@ -426,21 +432,6 @@
     });
   }
 
-  /* Ô chọn High/Mid/Low trong bảng tiêu chí: chữ đang hiện nằm giữa ô nhưng danh sách thả xuống vẫn căn trái (chị góp ý 13/12/2026).
-     Không dùng text-align:center vì trình duyệt áp luôn vào danh sách; thay bằng lề trái tính theo độ dài chữ đang hiện. */
-  var measureCtx;
-  function centerSelect(sel) {
-    var opt = sel.selectedOptions && sel.selectedOptions[0];
-    if (!opt || !sel.clientWidth) return;
-    var cs = getComputedStyle(sel);
-    measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
-    measureCtx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-    var arrow = parseFloat(cs.paddingRight) || 18;
-    var room = sel.getBoundingClientRect().width - arrow - 2;
-    // Ô có hiệu ứng chuyển động cho mọi thuộc tính (.op-select{transition:var(--t)}): lề trái phải đổi tức thì, nếu không chữ trượt và lệch
-    sel.style.paddingLeft = Math.max(6, Math.round((room - measureCtx.measureText(opt.text).width) / 2)) + 'px';
-  }
-
   function afterRender(p) {
     var root = el('tx-detail-root');
     root.querySelectorAll('[data-rt]').forEach(function (node) {
@@ -463,7 +454,6 @@
         unmark(k);
       });
     });
-    root.querySelectorAll('.tx-pot-crit td.ql-cell select.op-select').forEach(centerSelect);
     root.querySelectorAll('[data-guide]').forEach(function (b) {
       b.addEventListener('click', function () { openGuide(b.dataset.guide); });
     });
@@ -641,7 +631,7 @@
       // Nút Hướng dẫn: kiểu liên kết, màu tím theo khu Potential
       // Nút Hướng dẫn: liên kết phụ màu xám, chữ nhỏ (chị góp ý 13/12/2026)
       '.tx-guide{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:0;border:0;background:none;font-family:inherit;' +
-        'font-size:11.5px;font-weight:500;color:var(--z500);cursor:pointer}' +
+        'font-size:11.5px;font-weight:500;color:var(--z500);cursor:pointer;white-space:nowrap}' +
       '.tx-guide i{font-size:13px}.tx-guide:hover{color:var(--z800);text-decoration:underline}' +
       '.tx-guide:focus-visible{outline:2px solid var(--z300);outline-offset:2px;border-radius:var(--rxs)}' +
       // Mọi popup của TX-06 cùng kiểu popup chấm trên lưới của TX-05: tiêu đề nền hồng nhạt tách khỏi nội dung (chị góp ý 13/12/2026)
@@ -659,7 +649,13 @@
       '.tx-guide-name{font-size:13px;font-weight:700;color:var(--z900)}' +
       '.tx-guide-tx{margin:0;font-size:13px;line-height:1.55;color:var(--z900)}' +
       // Ô chọn High/Mid/Low trong bảng tiêu chí: rộng cố định trước và sau khi chọn, chữ căn giữa, nằm giữa ô (chị góp ý 13/12/2026)
-      '#tx-detail-root .tx-pot-crit td.ql-cell select.op-select{width:150px;min-width:0;text-align:left;text-align-last:left;padding-left:8px;padding-right:18px;transition:border-color .12s ease,box-shadow .12s ease}' +
+      '#tx-detail-root .tx-pot-crit td.ql-cell select.op-select{width:150px;min-width:0;text-align:left;text-align-last:left;padding-left:8px;padding-right:18px}' +
+      '.tx-lv-box{position:relative;display:inline-block;width:150px;vertical-align:middle}' +
+      '#tx-detail-root .tx-lv-box select.op-select{color:transparent;-webkit-text-fill-color:transparent}' +
+      '#tx-detail-root .tx-lv-box select.op-select option{color:var(--z900);-webkit-text-fill-color:var(--z900)}' +
+      '.tx-lv-face{position:absolute;left:8px;right:18px;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none;' +
+        'white-space:nowrap;overflow:hidden;font-size:13px;font-weight:700;color:var(--z900);line-height:1.2}' +
+      '.tx-lv-face.is-unset{font-size:12px;font-weight:500;color:var(--z600)}' +
       '.tx-pot-crit .tx-crit-cmt .char-ct{text-align:right;font-size:11px;color:var(--z500);margin-top:4px}' +
       // Mục 3 Kết quả tốt nghiệp: kết quả của từng cấp to hơn để nổi bật
       '.tx-grad-card .tx-grad-txt{font-size:15px}' +
