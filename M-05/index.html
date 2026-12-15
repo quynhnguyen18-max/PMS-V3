@@ -198,6 +198,14 @@ input,select,textarea{font-family:inherit}
 .filter-row{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;background:var(--z0);border:1px solid var(--z200);border-radius:var(--rsm);padding:8px 12px;box-shadow:var(--sh-sm)}
 .filter-shell{position:relative;margin-bottom:14px;z-index:30}
 .filter-toolbar{display:flex;align-items:center;gap:8px;min-height:30px}
+/* Ô tìm kiếm ngoài nút Bộ lọc (chị chốt 15/12/2026), theo DS COMPONENTS §18 `.search-box`, cao bằng btn-sm */
+.search-box{position:relative;max-width:320px}
+.search-box>i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--z400);font-size:16px;pointer-events:none}
+.search-box input{width:100%;padding:7px 10px 7px 32px;border:1px solid var(--z200);border-radius:var(--rsm);font-size:13px;font-family:inherit;color:var(--z900);background:var(--z0);outline:none;transition:var(--t)}
+.search-box input:focus{border-color:var(--brand);outline:2px solid var(--brand-ring);outline-offset:1px}
+.search-box input::placeholder{color:var(--z400)}
+.list-search{width:240px;flex:0 0 auto}
+.list-search input{height:30px;padding-top:0;padding-bottom:0}
 .filter-menu{position:relative}
 .filter-toggle{gap:6px}
 .filter-toggle[aria-expanded="true"]{border-color:var(--brand);color:var(--brand);background:var(--brand-muted)}
@@ -458,6 +466,10 @@ textarea.fc{resize:vertical}
 
 /* ── Primary cycle tabs (Mục tiêu / MYR / YER) ── */
 .cy-tabs{display:flex;gap:6px;border-bottom:2px solid var(--z200);margin-bottom:18px}
+/* Thanh Chu kỳ + Đổi chế độ xem cấp trang (15/12/2026); nút riêng của từng tab ẩn đi, nút trên thanh bấm thay */
+.page-ctl-bar{display:flex;align-items:center;gap:10px;margin:-4px 0 16px}
+.page-ctl-bar .cycle-row{margin-bottom:0}
+#split-view-btn,#myr-split-view-btn,#yer-mgr-split{display:none!important}
 .cy-tab-btn{padding:9px 16px;font-size:13px;font-weight:500;color:var(--z600);border:1px solid var(--z300);background:var(--z0);margin-bottom:-2px;cursor:pointer;transition:var(--t);font-family:inherit;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;border-radius:var(--rsm) var(--rsm) 0 0}
 .cy-tab-btn:not(.wip):not(.on):hover{color:var(--z900);background:var(--z100);border-color:var(--z400)}
 .cy-tab-btn.on{color:var(--brand);background:var(--brand-muted);border-color:var(--brand-ring);border-bottom-color:var(--brand-muted);font-weight:700;box-shadow:inset 0 3px 0 var(--brand)}
@@ -639,13 +651,21 @@ textarea.fc{resize:vertical}
     <div class="page-hd">
       <div>
         <h1 class="page-title">Mục tiêu và Đánh giá nhân viên</h1>
-        <div class="page-sub">Theo dõi và Quản lý mục tiêu của toàn bộ nhân viên đang phụ trách.</div>
+        <!-- Dòng mô tả dưới tiêu đề đã bỏ (chị chốt 15/12/2026) -->
       </div>
-      <div class="cycle-row" style="margin-bottom:0;flex-shrink:0">
+    </div>
+
+    <!-- Thanh điều khiển cấp trang, theo hệ thống thật (chị chốt 15/12/2026): Chu kỳ và Đổi chế độ xem dùng chung cho cả ba tab,
+         đặt dưới tiêu đề, trên thanh tab. Nút Đổi chế độ xem bấm thay cho nút riêng của tab đang mở (togglePageSplit). -->
+    <div class="page-ctl-bar">
+      <div class="cycle-row">
         <i class="bx bx-calendar"></i>
         <span class="cycle-lbl">Chu kỳ</span>
         <select class="cycle-sel"><option>2026</option><option>2025</option></select>
       </div>
+      <button class="btn btn-cta-outline btn-sm split-view-btn" id="page-split-btn" type="button" aria-pressed="false" onclick="togglePageSplit()">
+        <i class="bx bx-columns"></i>Đổi chế độ xem
+      </button>
     </div>
 
     <!-- ── Primary cycle tabs: Mục tiêu / MYR / YER ── -->
@@ -669,15 +689,15 @@ textarea.fc{resize:vertical}
       <div class="role-sw-row">
         <div class="role-main-group">
           <button class="role-main-btn on" id="tab-lm1" onclick="setRole('lm1')">
-            <i class="bx bx-user-check"></i><span>Direct reports</span>
+            <i class="bx bx-user-check"></i><span>NV báo cáo trực tiếp</span>
           </button>
           <button class="role-main-btn" id="tab-indirect" onclick="if(S.role==='lm1')setRole('lm2')">
-            <i class="bx bx-sitemap"></i><span>Indirect reports</span>
+            <i class="bx bx-sitemap"></i><span>NV báo cáo gián tiếp</span>
           </button>
         </div>
 <div class="role-sub-group" id="role-sub-group" style="display:none">
           <span class="role-sub-lbl">Vai trò:</span>
-          <button class="role-sub-btn on" id="tab-lm2" onclick="setRole('lm2')">LM2</button>
+          <button class="role-sub-btn on" id="tab-lm2" onclick="setRole('lm2')">QL cấp 2</button>
           <button class="role-sub-btn" id="tab-hod" onclick="setRole('hod')">HOD</button>
         </div>
       </div>
@@ -687,7 +707,7 @@ textarea.fc{resize:vertical}
         <!-- Filter row (rendered by JS) -->
         <div id="filter-row"></div>
         <button class="btn btn-outline btn-sm split-view-btn" id="split-view-btn" type="button" aria-pressed="false" onclick="toggleSplitView()">
-          <i class="bx bx-columns"></i>Split View
+          <i class="bx bx-columns"></i>Đổi chế độ xem
         </button>
       </div>
 
@@ -739,7 +759,7 @@ textarea.fc{resize:vertical}
           </div>
           <div class="myr-step" data-phase="lm2">
             <div class="myr-step-circle">3</div>
-            <div class="myr-step-label">Quản lý cấp 2 đánh giá</div>
+            <div class="myr-step-label">QL cấp 2 đánh giá</div>
             <div class="myr-step-time">17/07 – 21/07/2026</div>
             <div class="myr-step-meta"><span class="myr-step-badge optional">Khuyến khích</span></div>
           </div>
@@ -765,15 +785,15 @@ textarea.fc{resize:vertical}
       <div class="role-sw-row">
         <div class="role-main-group">
           <button class="role-main-btn on" id="myr-tab-lm1" onclick="setMyrRole('lm1')">
-            <i class="bx bx-user-check"></i><span>Direct reports</span>
+            <i class="bx bx-user-check"></i><span>NV báo cáo trực tiếp</span>
           </button>
           <button class="role-main-btn" id="myr-tab-indirect" onclick="if(S.myrRole==='lm1')setMyrRole('lm2')">
-            <i class="bx bx-sitemap"></i><span>Indirect reports</span>
+            <i class="bx bx-sitemap"></i><span>NV báo cáo gián tiếp</span>
           </button>
         </div>
         <div class="role-sub-group" id="myr-role-sub-group" style="display:none">
           <span class="role-sub-lbl">Vai trò:</span>
-          <button class="role-sub-btn on" id="myr-tab-lm2" onclick="setMyrRole('lm2')">LM2</button>
+          <button class="role-sub-btn on" id="myr-tab-lm2" onclick="setMyrRole('lm2')">QL cấp 2</button>
           <button class="role-sub-btn" id="myr-tab-hod" onclick="setMyrRole('hod')">HOD</button>
         </div>
       </div>
@@ -781,7 +801,7 @@ textarea.fc{resize:vertical}
       <div class="list-toolbar">
         <div id="myr-filter-row"></div>
         <button class="btn btn-outline btn-sm split-view-btn" id="myr-split-view-btn" type="button" aria-pressed="false" onclick="toggleMyrSplitView()">
-          <i class="bx bx-columns"></i>Split View
+          <i class="bx bx-columns"></i>Đổi chế độ xem
         </button>
       </div>
       <div class="myr-table-wrap" id="myr-list-view">
@@ -868,7 +888,7 @@ textarea.fc{resize:vertical}
     <button class="calib-back" onclick="closeCalibScreen()"><i class="bx bx-left-arrow-alt"></i> Quay lại</button>
     <div class="calib-hd-info">
       <div class="calib-hd-title">Phê duyệt điểm hiệu chuẩn</div>
-      <div class="calib-hd-sub">MYR 2026 - HOD - Indirect reports</div>
+      <div class="calib-hd-sub">MYR 2026 - HOD - NV báo cáo gián tiếp</div>
     </div>
     <button id="calib-approve-btn" class="btn btn-default btn-sm" disabled onclick="approveCalibRatings()">
       <i class="bx bx-check-shield"></i> Duyệt điểm
@@ -892,8 +912,8 @@ textarea.fc{resize:vertical}
           <tr>
             <th class="myr-check-cell"><input id="calib-select-all" class="myr-row-check" type="checkbox" aria-label="Chọn tất cả" onchange="toggleAllCalibRows(this.checked)"></th>
             <th>Nhân viên</th>
-            <th>Quản lý trực tiếp</th>
-            <th>Quản lý cấp 2</th>
+            <th>QLTT</th>
+            <th>QL cấp 2</th>
             <th class="score">Điểm của NV</th>
             <th class="score">Điểm của QLTT</th>
             <th class="score">Điểm của QL cấp 2</th>
@@ -1020,14 +1040,14 @@ textarea.fc{resize:vertical}
           <div class="upload-step-no">2</div>
           <div>
             <div class="upload-step-title">Điền điểm đánh giá</div>
-            <div class="upload-step-desc">Mở file vừa tải và điền điểm từ 1 đến 5, theo bước 0.5, vào cột <span class="upload-column-name" id="myr-upload-column">Điểm LM2</span>. Không thay đổi mã nhân viên hoặc cấu trúc các cột còn lại.</div>
+            <div class="upload-step-desc">Mở file vừa tải và điền điểm từ 1 đến 5, theo bước 0.5, vào cột <span class="upload-column-name" id="myr-upload-column">Điểm QL cấp 2</span>. Không thay đổi mã nhân viên hoặc cấu trúc các cột còn lại.</div>
           </div>
         </div>
         <div class="upload-guide-step is-upload">
           <div class="upload-step-no">3</div>
           <div>
             <div class="upload-step-title">Upload file đã điền điểm</div>
-            <div class="upload-step-desc" id="myr-upload-step-desc">Chọn file Excel hoặc CSV đã hoàn tất để cập nhật điểm LM2 lên hệ thống.</div>
+            <div class="upload-step-desc" id="myr-upload-step-desc">Chọn file Excel hoặc CSV đã hoàn tất để cập nhật điểm QL cấp 2 lên hệ thống.</div>
             <div class="upload-step-actions">
               <button class="btn btn-default btn-sm" id="myr-upload-file-btn" onclick="document.getElementById('myr-rating-upload').click()"><i class="bx bx-upload"></i> Chọn file để upload</button>
               <input id="myr-rating-upload" type="file" accept=".csv,.xls" hidden onchange="handleMyrRatingUpload(this)">
@@ -1052,7 +1072,7 @@ textarea.fc{resize:vertical}
 <script src="../assets/employees-data.js"></script>
 <script>
 /* ═══════════ DATA ═══════════ */
-const MGR = { name: 'Lê Thị Thanh', initials: 'LT', team: 'ITC - Backend', role: 'Quản lý trực tiếp' };
+const MGR = { name: 'Lê Thị Thanh', initials: 'LT', team: 'ITC - Backend', role: 'QLTT' };
 
 const EMPS = window.PMS_EMPLOYEES;
 
@@ -1128,6 +1148,26 @@ function badgePrio(p){
 }
 
 /* ═══════════ CYCLE TABS (Mục tiêu / MYR / YER) ═══════════ */
+/* Nút Đổi chế độ xem cấp trang (chị chốt 15/12/2026): bấm thay nút riêng của tab đang mở, trạng thái lấy theo nút đó */
+function activeSplitBtn(){
+  const n=[0,1,2].find(i=>{const b=document.getElementById('cy-'+i); return b&&b.classList.contains('on');});
+  return document.getElementById(n===0?'split-view-btn':n===1?'myr-split-view-btn':'yer-mgr-split');
+}
+function syncPageSplit(){
+  const b=activeSplitBtn(), p=document.getElementById('page-split-btn');
+  if(!p) return;
+  const v=b?(b.getAttribute('aria-pressed')||'false'):'false';
+  // Chỉ ghi khi khác, nếu không MutationObserver bên dưới tự kích hoạt lại thành vòng lặp
+  if(p.getAttribute('aria-pressed')!==v) p.setAttribute('aria-pressed',v);
+}
+function togglePageSplit(){
+  const b=activeSplitBtn();
+  if(b) b.click();
+  syncPageSplit();
+}
+// Tab tự tắt Đổi chế độ xem (đổi vai, hết nhân viên) thì nút trên thanh cũng đổi theo
+new MutationObserver(function(list){ if(list.some(m=>m.target.id!=='page-split-btn')) syncPageSplit(); }).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+
 function switchCycleTab(n){
   [0,1,2].forEach(i=>{
     const btn=document.getElementById('cy-'+i);
@@ -1135,13 +1175,14 @@ function switchCycleTab(n){
     const p=document.getElementById('cy-panel-'+i);
     if(p) p.style.display=i===n?'block':'none';
   });
-  if(n===2&&window.PMSYerManager){ window.PMSYerManager.render(); return; }
+  if(n===2&&window.PMSYerManager){ window.PMSYerManager.render(); syncPageSplit(); return; }
   if(n===1){
     renderMyrProcess();
     renderMyrTableHeader();
     renderMyrFilterRow();
     renderMyrList();
   }
+  syncPageSplit();
 }
 
 function renderCycleBadge(){
@@ -1153,8 +1194,8 @@ function renderCycleBadge(){
 /* ═══════════ ROLE TABS ═══════════ */
 const ROLE_GUIDE = {
   lm1: 'Đang xem Danh sách nhân viên <strong>báo cáo trực tiếp</strong>. Tại đây, bạn có thể xem xét và <strong>phê duyệt</strong> mục tiêu cho từng nhân viên.',
-  lm2: 'Đang xem Danh sách nhân viên <strong>của bộ phận</strong>. Tại đây, bạn có thể xem chi tiết mục tiêu của nhân viên. <span style="color:var(--z500)">(Không bao gồm nhân viên quản lý trực tiếp)</span>',
-  hod: 'Đang xem Danh sách nhân viên <strong>của Khối phòng ban</strong>. Tại đây, bạn có thể xem chi tiết mục tiêu của nhân viên. <span style="color:var(--z500)">(Không bao gồm nhân viên quản lý trực tiếp)</span>',
+  lm2: 'Đang xem Danh sách nhân viên <strong>của bộ phận</strong>. Tại đây, bạn có thể xem chi tiết mục tiêu của nhân viên. <span style="color:var(--z500)">(Không bao gồm nhân viên QLTT)</span>',
+  hod: 'Đang xem Danh sách nhân viên <strong>của Khối phòng ban</strong>. Tại đây, bạn có thể xem chi tiết mục tiêu của nhân viên. <span style="color:var(--z500)">(Không bao gồm nhân viên QLTT)</span>',
 };
 function setRole(r){
   S.role=r; S.filterOpen=false; S.searchTerm=''; S.filterDiv=''; S.filterDept=''; S.filterTeam=''; S.filterLm1=''; S.filterLm2='';
@@ -1235,9 +1276,9 @@ function renderMyrTableHeader(){
     ?''
     :'<th class="myr-check-cell"><input id="myr-select-all" class="myr-row-check" type="checkbox" aria-label="Chọn tất cả nhân viên đủ điều kiện" title="Chọn tất cả nhân viên đủ điều kiện" onchange="toggleAllMyrRows(this.checked)"></th>';
   const managerHeaders=S.myrRole==='lm2'
-    ?'<th>Quản lý trực tiếp</th>'
+    ?'<th>QLTT</th>'
     :S.myrRole==='hod'
-      ?'<th>Quản lý trực tiếp</th><th>Quản lý cấp 2</th>'
+      ?'<th>QLTT</th><th>QL cấp 2</th>'
       :'';
   const roleColumns=S.myrRole==='lm1'
     ?'<col style="width:24%"><col style="width:22%"><col style="width:9%"><col style="width:9%"><col style="width:10%"><col style="width:8%"><col style="width:11%"><col style="width:7%">'
@@ -1266,6 +1307,9 @@ function myrRatingOptions(selected){
   }).join('');
 }
 
+/* Tên vai hiển thị trên tab Giữa năm, theo thuật ngữ chung B1 (YER-SPEC §19.1, chị chốt 15/12/2026): không hiện LM1, LM2 */
+function myrRoleLabel(role){ return {lm1:'QLTT',lm2:'QL cấp 2',hod:'HOD'}[role]||role; }
+
 function myrRatingCell(emp,review,role){
   const previousRole=role==='hod'?'lm2':'lm1';
   if(S.myrRole!==role) return formatMyrScore(visibleMyrScore(review,role),false);
@@ -1274,10 +1318,10 @@ function myrRatingCell(emp,review,role){
   const canRate=S.myrRole===role&&review.submitted; // DEMO: bypass phase/predecessor lock
   const selectedScore=visibleMyrScore(review,role);
   const lockReason=MYR_CURRENT_PHASE!==role
-    ?'Chức năng mở trong timeline '+role.toUpperCase()+' đánh giá'
-    :'Chỉ mở sau khi bước '+previousRole.toUpperCase()+' đánh giá hoàn thành';
+    ?'Chức năng mở trong timeline '+myrRoleLabel(role)+' đánh giá'
+    :'Chỉ mở sau khi bước '+myrRoleLabel(previousRole)+' đánh giá hoàn thành';
   return `<div class="myr-rating-action">
-    <select class="myr-rating-select" aria-label="Điểm ${role.toUpperCase()}" title="${canRate?'Chọn điểm '+role.toUpperCase():lockReason}" ${canRate?'':'disabled'} onclick="event.stopPropagation()" onchange="setMyrRating('${emp.id}','${role}',this.value)">
+    <select class="myr-rating-select" aria-label="Điểm ${myrRoleLabel(role)}" title="${canRate?'Chọn điểm '+myrRoleLabel(role):lockReason}" ${canRate?'':'disabled'} onclick="event.stopPropagation()" onchange="setMyrRating('${emp.id}','${role}',this.value)">
       ${myrRatingOptions(selectedScore)}
     </select>
   </div>`;
@@ -1342,15 +1386,16 @@ function approveSelectedMyrRatings(){
   });
   S.myrSelected.clear();
   renderMyrList();
-  toast('Đã duyệt điểm '+previousRole.toUpperCase()+' cho '+updated+' nhân viên.');
+  toast('Đã đồng thuận điểm '+(previousRole==='lm2'?'QL cấp 2':'QLTT')+' cho '+updated+' nhân viên.');
 }
 
 function myrBulkActionsHtml(){
   if(S.myrRole==='lm1') return '';
-  const previousRole=S.myrRole==='hod'?'LM2':'LM1';
+  // Tên nút `Đồng thuận điểm QLTT` / `... QL cấp 2`, cùng tên với tab Cuối năm (chị chốt 15/12/2026)
+  const previousRole=S.myrRole==='hod'?'QL cấp 2':'QLTT';
   const calibBtn=S.myrRole==='hod'?`<button class="btn btn-outline btn-sm" onclick="openCalibScreen()"><i class="bx bx-check-shield"></i> Duyệt điểm hiệu chuẩn</button>`:'';
   return `<div class="myr-bulk-actions">
-    <button id="myr-bulk-approve" class="btn btn-cta-outline btn-sm myr-bulk-approve" disabled onclick="approveSelectedMyrRatings()"><i class="bx bx-check-double"></i> Duyệt điểm ${previousRole} <span id="myr-bulk-count" class="myr-bulk-count">0</span></button>
+    <button id="myr-bulk-approve" class="btn btn-cta-outline btn-sm myr-bulk-approve" disabled onclick="approveSelectedMyrRatings()"><i class="bx bx-check-double"></i> Đồng thuận điểm ${previousRole} <span id="myr-bulk-count" class="myr-bulk-count">0</span></button>
     <button class="btn btn-default btn-sm" onclick="openMyrUploadGuide()"><i class="bx bx-upload"></i> Upload điểm</button>
     ${calibBtn}
   </div>`;
@@ -1358,7 +1403,7 @@ function myrBulkActionsHtml(){
 
 function openMyrUploadGuide(){
   if(S.myrRole==='lm1') return;
-  const ratingRole=S.myrRole.toUpperCase();
+  const ratingRole=myrRoleLabel(S.myrRole);
   document.getElementById('myr-upload-column').textContent='Điểm '+ratingRole;
   document.getElementById('myr-upload-step-desc').textContent='Chọn file Excel hoặc CSV đã hoàn tất để cập nhật điểm '+ratingRole+' lên hệ thống.';
   const canUpload=MYR_CURRENT_PHASE===S.myrRole;
@@ -1395,8 +1440,8 @@ function myrTemplateRows(){
 function downloadMyrRatingTemplate(format){
   const role=S.myrRole;
   if(role==='lm1') return;
-  const previousRole=role==='hod'?'LM2':'LM1';
-  const ratingRole=role.toUpperCase();
+  const previousRole=role==='hod'?'QL cấp 2':'QLTT';
+  const ratingRole=myrRoleLabel(role);
   const headers=['Mã nhân viên','Nhân viên','Tài khoản','Điểm '+previousRole,'Điểm '+ratingRole];
   const rows=myrTemplateRows();
   let blob,extension;
@@ -1453,7 +1498,7 @@ function parseMyrRatingFile(text,isExcel){
 function importMyrRatings(file){
   if(!file||S.myrRole==='lm1') return;
   if(MYR_CURRENT_PHASE!==S.myrRole){
-    toast('Chưa đến timeline '+S.myrRole.toUpperCase()+' đánh giá, chưa thể upload điểm.');
+    toast('Chưa đến timeline '+myrRoleLabel(S.myrRole)+' đánh giá, chưa thể upload điểm.');
     return;
   }
   const reader=new FileReader();
@@ -1509,14 +1554,26 @@ function setMyrRole(role){
 
 function activeFilterCount(scope){
   const values=scope==='myr'
-    ?[S.myrSearchTerm,S.myrFilterDiv,S.myrFilterDept,S.myrFilterTeam,S.myrFilterLm1,S.myrFilterLm2]
+    ?[S.myrFilterDiv,S.myrFilterDept,S.myrFilterTeam,S.myrFilterLm1,S.myrFilterLm2]
     :scope==='calib'
-    ?[calibSearchTerm,calibFilterLm1,calibFilterLm2]
-    :[S.searchTerm,S.filterDiv,S.filterDept,S.filterTeam,S.filterLm1,S.filterLm2];
+    ?[calibFilterLm1,calibFilterLm2]
+    :[S.filterDiv,S.filterDept,S.filterTeam,S.filterLm1,S.filterLm2];
   return values.filter(value=>String(value||'').trim()).length;
 }
 
+/* Ô tìm kiếm theo tên hoặc domain, đặt ngoài, bên trái nút Bộ lọc (chị chốt 15/12/2026, thay ô `Nhân viên` trong popup).
+   Gõ chỉ dựng lại danh sách, không dựng lại thanh công cụ nên ô giữ con trỏ. */
+function listSearchHtml(scope,value){
+  return `<div class="search-box list-search"><i class="bx bx-search"></i><input type="search" id="${scope}-list-search" placeholder="Tìm kiếm" aria-label="Tìm nhân viên theo tên hoặc domain" value="${value||''}" oninput="setListSearch('${scope}',this.value)"></div>`;
+}
+function setListSearch(scope,value){
+  if(scope==='myr'){S.myrSearchTerm=value;renderMyrList();updateMyrBulkControls();}
+  else if(scope==='calib'){calibSearchTerm=value;renderCalibTable();}
+  else{S.searchTerm=value;renderEmpList();}
+}
+
 function filterPopoverHtml(scope,fieldsHtml,isSingle){
+  if(!String(fieldsHtml||'').trim()) return ''; // QLTT không còn ô lọc nào: không có nút Bộ lọc
   const isMyr=scope==='myr';const isCalib=scope==='calib';
   const open=isMyr?S.myrFilterOpen:(isCalib?calibFilterOpen:S.filterOpen);
   const count=activeFilterCount(scope);
@@ -1563,16 +1620,14 @@ function updateFilterUi(scope){
 
 function clearListFilters(scope){
   if(scope==='myr'){
-    S.myrSearchTerm='';
     S.myrFilterDiv='';S.myrFilterDept='';S.myrFilterTeam='';S.myrFilterLm1='';S.myrFilterLm2='';
     renderMyrFilterRow();
     renderMyrList();
   }else if(scope==='calib'){
-    calibSearchTerm='';calibFilterLm1='';calibFilterLm2='';
+    calibFilterLm1='';calibFilterLm2='';
     renderCalibToolbar();
     renderCalibTable();
   }else{
-    S.searchTerm='';
     S.filterDiv='';S.filterDept='';S.filterTeam='';S.filterLm1='';S.filterLm2='';
     renderFilterRow();
     renderEmpList();
@@ -1588,8 +1643,7 @@ function renderMyrFilterRow(){
   const teams=[...new Set(emps.filter(e=>e.team).map(e=>e.team))].sort();
   const lm1s=[...new Map(emps.filter(e=>e.mgr).map(e=>[e.mgr.login,e.mgr])).values()].sort((a,b)=>a.name.localeCompare(b.name,'vi'));
   const lm2s=[...new Map(emps.filter(e=>e.mgr2).map(e=>[e.mgr2.login,e.mgr2])).values()].sort((a,b)=>a.name.localeCompare(b.name,'vi'));
-  let fields=`<input class="f-combo" list="myr-dl-emp" placeholder="Nhân viên" value="${S.myrSearchTerm}" oninput="S.myrSearchTerm=this.value;renderMyrList();updateFilterUi('myr')">
-    <datalist id="myr-dl-emp">${emps.map(e=>`<option value="${e.name} (${e.login})">`).join('')}</datalist>`;
+  let fields='';
   if(S.myrRole!=='lm1'){
     fields+=`<input class="f-combo" list="myr-dl-div" placeholder="Division" value="${S.myrFilterDiv}" oninput="S.myrFilterDiv=this.value;renderMyrList();updateFilterUi('myr')">
       <datalist id="myr-dl-div">${divs.map(d=>`<option value="${d}">`).join('')}</datalist>
@@ -1599,15 +1653,16 @@ function renderMyrFilterRow(){
       fields+=`<input class="f-combo" list="myr-dl-team" placeholder="Team" value="${S.myrFilterTeam}" oninput="S.myrFilterTeam=this.value;renderMyrList();updateFilterUi('myr')">
         <datalist id="myr-dl-team">${teams.map(t=>`<option value="${t}">`).join('')}</datalist>`;
     }
-    fields+=`<input class="f-combo" list="myr-dl-lm1" placeholder="Quản lý trực tiếp" value="${S.myrFilterLm1}" oninput="S.myrFilterLm1=this.value;renderMyrList();updateFilterUi('myr')">
+    fields+=`<input class="f-combo" list="myr-dl-lm1" placeholder="QLTT" value="${S.myrFilterLm1}" oninput="S.myrFilterLm1=this.value;renderMyrList();updateFilterUi('myr')">
       <datalist id="myr-dl-lm1">${lm1s.map(m=>`<option value="${m.name} (${m.login})">`).join('')}</datalist>`;
     if(S.myrRole==='hod'){
-      fields+=`<input class="f-combo" list="myr-dl-lm2" placeholder="Quản lý cấp 2" value="${S.myrFilterLm2}" oninput="S.myrFilterLm2=this.value;renderMyrList();updateFilterUi('myr')">
+      fields+=`<input class="f-combo" list="myr-dl-lm2" placeholder="QL cấp 2" value="${S.myrFilterLm2}" oninput="S.myrFilterLm2=this.value;renderMyrList();updateFilterUi('myr')">
         <datalist id="myr-dl-lm2">${lm2s.map(m=>`<option value="${m.name} (${m.login})">`).join('')}</datalist>`;
     }
   }
   el.innerHTML=`<div class="filter-shell"><div class="filter-toolbar">
     ${myrBulkActionsHtml()}
+    ${listSearchHtml('myr',S.myrSearchTerm)}
     ${filterPopoverHtml('myr',fields,S.myrRole==='lm1')}
   </div></div>`;
   updateMyrBulkControls();
@@ -1661,7 +1716,7 @@ function renderMyrList(){
     const canApprove=canApproveMyrRating(emp.id);
     const selectionCell=S.myrRole==='lm1'
       ?''
-      :`<td class="myr-check-cell"><input class="myr-row-check" data-emp-id="${emp.id}" type="checkbox" aria-label="Chọn ${emp.name}" title="${canApprove?'Chọn để duyệt điểm':'Chưa đủ điều kiện duyệt điểm'}" ${S.myrSelected.has(emp.id)?'checked':''} ${canApprove?'':'disabled'} onclick="event.stopPropagation()" onchange="toggleMyrRow('${emp.id}',this.checked)"></td>`;
+      :`<td class="myr-check-cell"><input class="myr-row-check" data-emp-id="${emp.id}" type="checkbox" aria-label="Chọn ${emp.name}" title="${canApprove?'Chọn để đồng thuận điểm':'Chưa đủ điều kiện đồng thuận điểm'}" ${S.myrSelected.has(emp.id)?'checked':''} ${canApprove?'':'disabled'} onclick="event.stopPropagation()" onchange="toggleMyrRow('${emp.id}',this.checked)"></td>`;
     return `<tr onclick="openMyrDetail('${emp.id}')">
       ${selectionCell}
       <td>
@@ -1734,7 +1789,7 @@ function toggleMyrSplitView(){
   if(!first){
     S.myrSplitView=false;
     updateMyrSplitViewButton();
-    toast('Không có nhân viên phù hợp để hiển thị Split View.');
+    toast('Không có nhân viên phù hợp để đổi chế độ xem.');
     return;
   }
   openMyrPanel(first.id);
@@ -1785,7 +1840,7 @@ function renderMyrSpList(){
       <div class="sp-ec">
         <div class="sp-en">${emp.name}</div>
         <div class="sp-em">${emp.dept}${emp.team?' - '+emp.team:''}</div>
-        <div class="sp-ect"><span class="${status.tone==='completed'?'ok':'upd'}">${status.text}</span>${score!==null&&score!==undefined?' - Điểm '+S.myrRole.toUpperCase()+': '+score:''}</div>
+        <div class="sp-ect"><span class="${status.tone==='completed'?'ok':'upd'}">${status.text}</span>${score!==null&&score!==undefined?' - Điểm '+myrRoleLabel(S.myrRole)+': '+score:''}</div>
       </div>
     </div>`;
   }).join('');
@@ -1821,7 +1876,7 @@ function toggleSplitView(){
     else{
       S.splitView=false;
       document.body.classList.remove('split-mode');
-      toast('Không có nhân viên phù hợp để hiển thị Split View.');
+      toast('Không có nhân viên phù hợp để đổi chế độ xem.');
     }
   }
   updateSplitViewButton();
@@ -1836,8 +1891,7 @@ function renderFilterRow(){
   const teams=[...new Set(emps.filter(e=>e.team).map(e=>e.team))].sort();
   const lm1s=[...new Map(emps.filter(e=>e.mgr).map(e=>[e.mgr.login,e.mgr])).values()].sort((a,b)=>a.name.localeCompare(b.name,'vi'));
   const lm2s=[...new Map(emps.filter(e=>e.mgr2).map(e=>[e.mgr2.login,e.mgr2])).values()].sort((a,b)=>a.name.localeCompare(b.name,'vi'));
-  let fields=`<input class="f-combo" list="dl-emp" placeholder="Nhân viên" value="${S.searchTerm}" oninput="S.searchTerm=this.value;renderEmpList();updateFilterUi('goal')">
-    <datalist id="dl-emp">${emps.map(e=>`<option value="${e.name} (${e.login})">`).join('')}</datalist>`;
+  let fields='';
   if(S.role!=='lm1'){
     fields+=`<input class="f-combo" list="dl-div" placeholder="Division" value="${S.filterDiv}" oninput="S.filterDiv=this.value;renderEmpList();updateFilterUi('goal')">
       <datalist id="dl-div">${divs.map(d=>`<option value="${d}">`).join('')}</datalist>
@@ -1847,14 +1901,15 @@ function renderFilterRow(){
       fields+=`<input class="f-combo" list="dl-team" placeholder="Team" value="${S.filterTeam}" oninput="S.filterTeam=this.value;renderEmpList();updateFilterUi('goal')">
         <datalist id="dl-team">${teams.map(t=>`<option value="${t}">`).join('')}</datalist>`;
     }
-    fields+=`<input class="f-combo" list="dl-lm1" placeholder="Quản lý trực tiếp" value="${S.filterLm1}" oninput="S.filterLm1=this.value;renderEmpList();updateFilterUi('goal')">
+    fields+=`<input class="f-combo" list="dl-lm1" placeholder="QLTT" value="${S.filterLm1}" oninput="S.filterLm1=this.value;renderEmpList();updateFilterUi('goal')">
       <datalist id="dl-lm1">${lm1s.map(m=>`<option value="${m.name} (${m.login})">`).join('')}</datalist>`;
     if(S.role==='hod'){
-      fields+=`<input class="f-combo" list="dl-lm2" placeholder="Quản lý cấp 2" value="${S.filterLm2}" oninput="S.filterLm2=this.value;renderEmpList();updateFilterUi('goal')">
+      fields+=`<input class="f-combo" list="dl-lm2" placeholder="QL cấp 2" value="${S.filterLm2}" oninput="S.filterLm2=this.value;renderEmpList();updateFilterUi('goal')">
         <datalist id="dl-lm2">${lm2s.map(m=>`<option value="${m.name} (${m.login})">`).join('')}</datalist>`;
     }
   }
   el.innerHTML=`<div class="filter-shell"><div class="filter-toolbar">
+    ${listSearchHtml('goal',S.searchTerm)}
     ${filterPopoverHtml('goal',fields,S.role==='lm1')}
   </div></div>`;
 }
@@ -1888,7 +1943,7 @@ function renderEmpList(){
   const hdr=isLm2
     ?`<div class="emp-list-hdr">
         <div class="elh-info">Nhân viên</div>
-        <div class="elh-lm1">Quản lý trực tiếp</div>
+        <div class="elh-lm1">QLTT</div>
         <div class="elh-stats">Mục tiêu đã duyệt</div>
         <div class="elh-status">Trạng thái</div>
         <div class="elh-action">Chức năng</div>
@@ -1896,8 +1951,8 @@ function renderEmpList(){
     :isHod
       ?`<div class="emp-list-hdr">
           <div class="elh-info">Nhân viên</div>
-          <div class="elh-lm1">Quản lý trực tiếp</div>
-          <div class="elh-lm2">Quản lý cấp 2</div>
+          <div class="elh-lm1">QLTT</div>
+          <div class="elh-lm2">QL cấp 2</div>
           <div class="elh-stats">Mục tiêu đã duyệt</div>
           <div class="elh-status">Trạng thái</div>
           <div class="elh-action">Chức năng</div>
@@ -2430,11 +2485,9 @@ function renderCalibToolbar(){
   const emps=visibleMyrEmps();
   const lm1s=[...new Map(emps.filter(e=>e.mgr).map(e=>[e.mgr.login,e.mgr])).values()].sort((a,b)=>a.name.localeCompare(b.name,'vi'));
   const lm2s=[...new Map(emps.filter(e=>e.mgr2).map(e=>[e.mgr2.login,e.mgr2])).values()].sort((a,b)=>a.name.localeCompare(b.name,'vi'));
-  const fields=`<input class="f-combo" list="calib-dl-emp" placeholder="Nhân viên" value="${calibSearchTerm}" oninput="calibSearchTerm=this.value;renderCalibTable();updateFilterUi('calib')">
-    <datalist id="calib-dl-emp">${emps.map(e=>`<option value="${e.name} (${e.login})">`).join('')}</datalist>
-    <input class="f-combo" list="calib-dl-lm1" placeholder="Quản lý trực tiếp" value="${calibFilterLm1}" oninput="calibFilterLm1=this.value;renderCalibTable();updateFilterUi('calib')">
+  const fields=`<input class="f-combo" list="calib-dl-lm1" placeholder="QLTT" value="${calibFilterLm1}" oninput="calibFilterLm1=this.value;renderCalibTable();updateFilterUi('calib')">
     <datalist id="calib-dl-lm1">${lm1s.map(m=>`<option value="${m.name} (${m.login})">`).join('')}</datalist>
-    <input class="f-combo" list="calib-dl-lm2" placeholder="Quản lý cấp 2" value="${calibFilterLm2}" oninput="calibFilterLm2=this.value;renderCalibTable();updateFilterUi('calib')">
+    <input class="f-combo" list="calib-dl-lm2" placeholder="QL cấp 2" value="${calibFilterLm2}" oninput="calibFilterLm2=this.value;renderCalibTable();updateFilterUi('calib')">
     <datalist id="calib-dl-lm2">${lm2s.map(m=>`<option value="${m.name} (${m.login})">`).join('')}</datalist>`;
   const dlMenuHtml=`<div class="filter-menu">
     <button class="btn btn-outline btn-sm filter-toggle" onclick="event.stopPropagation();calibDownloadOpen=!calibDownloadOpen;renderCalibToolbar()">
@@ -2447,14 +2500,14 @@ function renderCalibToolbar(){
       </div>
     </div>`:''}
   </div>`;
-  el.innerHTML=`<div class="filter-shell"><div class="filter-toolbar">${filterPopoverHtml('calib',fields,false)}${dlMenuHtml}</div></div>`;
+  el.innerHTML=`<div class="filter-shell"><div class="filter-toolbar">${listSearchHtml('calib',calibSearchTerm)}${filterPopoverHtml('calib',fields,false)}${dlMenuHtml}</div></div>`;
 }
 
 function downloadCalibTable(fmt){
   calibDownloadOpen=false;
   renderCalibToolbar();
   const emps=filteredCalibEmps();
-  const headers=['Nhân viên','Login','Quản lý TT','Quản lý cấp 2','Điểm NV','Điểm QLTT','Điểm QL2','Điểm Upload','Điểm HOD'];
+  const headers=['Nhân viên','Login','QLTT','QL cấp 2','Điểm NV','Điểm QLTT','Điểm QL cấp 2','Điểm Upload','Điểm HOD'];
   const rows=emps.map(function(emp){
     const review=MYR_DATA[emp.id]||{};
     const calib=CALIBRATION_DATA[emp.id];

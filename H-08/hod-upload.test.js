@@ -126,7 +126,8 @@ test('popup xác nhận chỉ nhấn mạnh ghi đè và các trường hợp n�
   assert.ok(html.includes('class="person-line"'));
   assert.ok(html.includes('class="preview-person-head"'));
   assert.ok(html.includes(`<span class="er-login">('+esc(row.domain)+')</span>`));
-  assert.ok(html.includes('<span class="emp-tag emp-tag-late">Nộp trễ hạn</span>'));
+  // Tag `Nộp trễ n ngày` kèm tooltip, đồng bộ M-05 (chị chốt 15/12/2026)
+  assert.ok(html.includes(`<span class="emp-tag emp-tag-late" title="'+esc(row.late.tagTip)+'">'+esc(row.late.tag)+'</span>`));
   assert.ok(html.includes('Lưu ý trường hợp nộp trễ'));
   assert.ok(html.includes('<strong>Tự đánh giá trễ hạn</strong>'));
   assert.ok(html.includes('<strong>lần nhắc thứ 3</strong>'));
@@ -159,7 +160,17 @@ test('bảng dùng đúng quy cách hiển thị của màn hình HOD', () => {
   assert.ok(html.includes('Điểm HRBP upload'));
   assert.ok(html.includes('Điểm HOD'));
   assert.ok(html.includes('<th class="col-action">Chức năng</th>'));
-  assert.ok(html.includes('<th class="col-manager">Quản lý cấp 2</th>'));
+  // Thuật ngữ chung (YER-SPEC §19.1), đồng bộ M-05 (chị chốt 15/12/2026)
+  assert.ok(html.includes('<th class="col-manager">QLTT</th><th class="col-manager">QL cấp 2</th><th class="col-hod">HOD</th>'));
+  // Nút giữ tên `Bộ lọc` (chị chốt 15/12/2026)
+  assert.equal(html.includes('>Lọc danh sách<'), false);
+  // Ô tìm kiếm ngoài, bên trái Bộ lọc; khung lọc bỏ ô Nhân viên (chị chốt 15/12/2026, như M-05)
+  assert.ok(html.includes('id="listSearch" placeholder="Tìm kiếm"'));
+  assert.equal(html.includes('id="filterEmployee"'), false);
+  assert.ok(html.includes('Object.assign({},SCOPE,FILTERS,{search:SEARCH})'));
+  const all = Model.records();
+  assert.equal(Model.filter(all, { cycle:'2026', period:'year_end', search:'Hoa' }).every(r => /hoa/i.test(r.name + ' ' + r.domain)), true);
+  assert.ok(Model.filter(all, { cycle:'2026', period:'year_end', search:'hoa.ngu' }).length >= 1);
   assert.ok(html.includes('function secondManager(item)'));
   assert.ok(html.includes('../assets/org-chain.js'));
   assert.ok(html.includes('PMSHodUpload.periodShortLabel(item.cycle,item.period)'));
@@ -191,7 +202,11 @@ test('bảng dùng đúng quy cách hiển thị của màn hình HOD', () => {
   assert.equal(html.includes('.col-action{position:sticky'), true);
   assert.ok(html.lastIndexOf('.col-action{position:static') > html.lastIndexOf('.col-action{position:sticky'));
   assert.ok(html.includes('class="emp-tag emp-tag-late"'));
-  assert.ok(html.includes('>Nộp trễ hạn</span>'));
+  assert.ok(html.includes("'+esc(late.tag)+'</span>"));
+  assert.equal(html.includes('>Nộp trễ hạn</span>'), false);
+  const r3 = Model.lateMeta({ lateRound: 3, lateDays: 8 }, 3);
+  assert.equal(r3.tag, 'Nộp trễ 8 ngày');
+  assert.equal(r3.tagTip, 'Nhân viên hoàn thành Tự đánh giá trễ hạn 8 ngày làm việc (nộp bổ sung ở lần nhắc thứ 3).');
   assert.equal(html.includes('Nộp trễ - Lần "+late.round'), false);
 });
 
@@ -243,8 +258,8 @@ test('phạm vi chu kỳ và nội dung nằm ở panel riêng ngoài bảng', (
 test('bộ lọc người cho phép gõ domain', () => {
   assert.ok(html.includes('id="filterApprover" type="search"'));
   assert.ok(html.includes('placeholder="Nhập domain quản lý"'));
-  assert.ok(html.includes('id="filterEmployee" type="search"'));
-  assert.ok(html.includes('placeholder="Nhập domain nhân viên"'));
+  // Ô Nhân viên đã ra ô tìm kiếm ngoài (tên hoặc domain), chị chốt 15/12/2026
+  assert.ok(html.includes('id="listSearch" placeholder="Tìm kiếm"'));
   const rows = Model.records();
   assert.equal(Model.filter(rows, { approver:'ANH.PH' }).length, rows.length);
   assert.equal(Model.filter(rows, { employee:'hoa.ngu' }).length, 2);

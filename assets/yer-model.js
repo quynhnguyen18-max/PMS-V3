@@ -21,6 +21,26 @@
     var p = String(v).slice(0, 10).split('-');
     return lang === 'en' ? p[2] + '/' + p[1] + '/' + p[0] : p[2] + '/' + p[1] + '/' + p[0];
   }
+  /* Mốc một lần gửi / lưu luôn kèm giờ (chị góp ý 16/12/2026): `lúc hh:mm ngày dd/mm/yyyy`; dữ liệu không có giờ thì chỉ ngày.
+     Hạn chót luôn là `18:00 ngày dd/mm/yyyy` (dueText). */
+  function atText(ev, lang) {
+    if (!ev || !ev.at) return '';
+    var dd = fmt(ev.at, lang);
+    if (ev.time) return lang === 'en' ? 'at ' + ev.time + ' on ' + dd : 'lúc ' + ev.time + ' ngày ' + dd;
+    return lang === 'en' ? 'on ' + dd : 'ngày ' + dd;
+  }
+  /* Mốc của bản Tự đánh giá đang được ghi nhận: lần gửi gần nhất trong lịch sử, không có lịch sử thì lấy p.self.
+     E-05 và M-06 cùng đọc, để một lần gửi không hiện hai giờ khác nhau (16/12/2026). */
+  function selfSentText(p, lang) {
+    if (!p || !p.self) return '';
+    var last = null;
+    (p.selfLog || []).forEach(function (it) { if (it.type === 'submit' || it.type === 'resubmit') last = it; });
+    return atText(last && last.at ? last : p.self, lang);
+  }
+  function dueText(v, lang) {
+    if (!v) return '';
+    return lang === 'en' ? '18:00 on ' + fmt(v, lang) : '18:00 ngày ' + fmt(v, lang);
+  }
   function addDays(v, n) {
     var t = d(v); t.setDate(t.getDate() + n);
     function pad(value) { return String(value).padStart(2, '0'); }
@@ -42,7 +62,8 @@
   function stepDueText(key, lang) {
     var s = step(key), en = lang === 'en';
     if (STEP_DUE_18.indexOf(key) < 0) return fmt(s.to, lang);
-    return (en ? 'Due 18:00, ' : 'Hạn chót 18:00, ') + fmt(s.to, lang);
+    // Mọi hạn ghi `18:00 ngày dd/mm/yyyy` (chị chốt 15/12/2026, góp ý UT C3; thay dấu phẩy của 08/10/2026)
+    return (en ? 'Due 18:00 on ' : 'Hạn chót 18:00 ngày ') + fmt(s.to, lang);
   }
   /* ── Ngày làm việc (§27.3): thứ 2 đến thứ 6, trừ ngày lễ ── */
   function isWorkingDay(v) {
@@ -75,16 +96,13 @@
   ];
   /* Câu chữ của các hình thức xử lý: dùng chung cho màn Nhân viên và màn Quản lý (DS §20.1) */
   var LATE_TEXT = {
-    remind: { vi: 'Hệ thống sẽ gửi nhắc nhở lần tiếp theo.',
-              en: 'The system will send the next reminder.' },
-    policy: { vi: 'Sau 2 lần nhắc nhở mà nhân viên vẫn chưa hoàn thành Tự đánh giá, các biện pháp xử lý tiếp theo sẽ được áp dụng theo quy định Công ty.',
-              en: 'If the self assessment is still not completed after 2 reminders, further measures will apply under Company policy.' },
-    cap3:   { vi: 'Điểm đánh giá toàn diện được giới hạn tối đa là 3.',
-              en: 'The overall rating is capped at 3.' },
-    bonus:  { vi: 'Cắt giảm một phần tiền thưởng và tạm hoãn thăng chức, tăng lương trong 6 tháng tiếp theo. Thời gian tạm hoãn tính từ thời điểm nhắc nhở thứ tư. Việc áp dụng cụ thể do Trưởng đơn vị (HOD) phối hợp với HOHR đề xuất và được Giám đốc điều hành (CEO) hoặc người được ủy quyền phê duyệt.',
-              en: 'Part of the bonus is cut and promotion and salary increase are deferred for the next 6 months. The deferral counts from the fourth reminder. The Head of Department (HOD) and HOHR propose the specifics for approval by the Chief Executive Officer (CEO) or an authorised person.' },
-    discipline: { vi: 'Công ty có thể sẽ đánh giá và áp dụng các hình thức kỷ luật phù hợp theo Nội quy lao động đã quy định.',
-                  en: 'The Company may review and apply suitable disciplinary action under the Labour Regulations.' }
+    /* cap3, bonus, discipline: câu chuẩn của file noti Nộp trễ Tự đánh giá (YER), chị chốt 15/12/2026. Sửa thì sửa cả file noti. */
+    cap3:   { vi: 'Giới hạn điểm đánh giá toàn diện tối đa là 3.',
+              en: 'Maximum overall performance rating is 3.' },
+    bonus:  { vi: 'Có thể áp dụng hình thức cắt giảm một phần tiền thưởng và tạm hoãn thăng chức, tăng lương trong 6 tháng tiếp theo, tính từ thời điểm nhắc nhở thứ tư. Việc áp dụng cụ thể do HOD phối hợp với HOHR đề xuất, Giám đốc điều hành (CEO) hoặc người được ủy quyền phê duyệt.',
+              en: 'Partial reduction of bonus and deferment of promotion and salary increase for the next 6 months. The deferment period is calculated from the fourth reminder. The specific application is proposed by the HOD in coordination with HOHR and must be approved by the CEO or authorized person.' },
+    discipline: { vi: 'Công ty có thể đánh giá và áp dụng hình thức kỷ luật phù hợp theo Nội quy lao động.',
+                  en: 'The Company may evaluate and apply appropriate disciplinary measures according to the labor regulations.' }
   };
   function lateRounds() {
     var out = [], r = addWorkingDays(step('self').to, 1);
@@ -107,10 +125,10 @@
   /* Từ khóa của hình thức xử lý được in đậm ở mọi màn (E-05, M-05, M-06), chuyển từ E-05 vào model ngày 04/10/2026
      để mọi nơi in đậm giống nhau. */
   var LATE_KEYWORDS = {
-    vi: ['tối đa là 3', 'Cắt giảm một phần tiền thưởng', 'cắt giảm một phần tiền thưởng',
+    vi: ['tối đa là 3', 'cắt giảm một phần tiền thưởng',
          'tạm hoãn thăng chức, tăng lương trong 6 tháng tiếp theo'],
-    en: ['capped at 3', 'Part of the bonus is cut', 'part of the bonus of the employee is cut',
-         'promotion and salary increase are deferred for the next 6 months']
+    en: ['rating is 3', 'Partial reduction of bonus', 'partial reduction of bonus',
+         'deferment of promotion and salary increase for the next 6 months']
   };
   function escHtml(v) {
     return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -256,28 +274,28 @@
     var lmDue = lmDeadline();
     var lmClosed = cmp(now, lmDue) > 0;
 
-    // Auto-sync quá deadline — chỉ điểm toàn diện, không kèm nhận xét
+    /* Không tự đồng bộ điểm khi quá hạn (§6, chị chốt 15/12/2026): cấp nào không đánh giá thì cột của cấp đó để trống.
+       Ngoại lệ duy nhất: QLTT và QL cấp 2 là một người (sameLm2). Khi bắt đầu timeline QL cấp 2, điểm toàn diện QLTT đã gửi
+       được điền sẵn vào cột QL cấp 2 (không kèm nhận xét, không có nhãn), người đó sửa được ở vai QL cấp 2 trong timeline đó. QL cấp 2 trùng HOD
+       thì không chép. */
     var lmView = lmDone ? Object.assign({}, lm, { source: lm.source || 'manual' }) : null;
-    if (!lmView && lmClosed && selfDone && self.overall) {
-      lmView = { overall: { score: self.overall.score, comment: '' }, source: 'sync', at: lmDue, synced: true };
-    }
     var lm2View = lm2Done ? Object.assign({}, lm2, { source: lm2.source || 'manual' }) : null;
-    if (!lm2View && stepState('lm2', now) === 'closed' && lmView && lmView.overall) {
-      lm2View = { score: lmView.overall.score, comment: '', source: 'sync', at: step('lm2').to, synced: true };
+    var sameLm2 = sameLmLm2(emp);
+    if (!lm2View && sameLm2 && cmp(now, step('lm2').from) >= 0 && lmView && lmView.overall && lmView.overall.score != null) {
+      lm2View = { score: lmView.overall.score, comment: '', source: 'copy', at: step('lm2').from, copied: true };
     }
-    // KHÔNG đồng bộ từ LM2 sang HOD
     var hodView = hodDone ? Object.assign({}, hod, { source: hod.source || 'manual' }) : null;
 
     /* Lịch sử chấm điểm và nhận xét của QLTT, LM2, HOD (chốt 30/09/2026, thêm QLTT 04/10/2026): mỗi lần lưu là một dòng
        { at, time, score, comment, source }. Dữ liệu mẫu chưa có lịch sử thì suy ra một dòng từ bản đang có;
-       điểm hệ thống tự chép không phải lần chấm của vai nên không vào lịch sử. */
+       điểm tự chép từ QLTT sang QL cấp 2 (cùng một người) không phải lần chấm của vai nên không vào lịch sử. */
     function managerLog(key, view) {
       var items = ((acts[key + 'Log'] || {}).items || []).filter(function (it) { return it && it.at && cmp(now, it.at) >= 0; });
-      if (!items.length && view && !view.synced && view.at) {
+      if (!items.length && view && !view.copied && view.at) {
         // QLTT lưu điểm toàn diện trong view.overall; LM2, HOD lưu thẳng view.score
         var ov = view.overall || {};
         items = [{ at: view.at, time: view.time || null, score: view.score != null ? view.score : ov.score,
-                   comment: (view.overall ? ov.comment : view.comment) || '', source: view.source || 'manual' }];
+                   comment: (view.overall ? ov.comment : view.comment) || '', source: view.source || 'manual', by: view.by || null }];
       }
       return items;
     }
@@ -347,6 +365,9 @@
       lateSubmissionDeadline: lateSubmissionDeadline(),
       goalChangedAfterMyr: seed.goalChangedAfterMyr || [],
       mgrChange: seed.mgrChange || null,
+      /* HRBP đổi người đánh giá (PIC) trong kỳ (§13.3, chị chốt 15/12/2026): map vai -> { at, from, to }, chỉ tính khi đã tới ngày đổi */
+      picChanges: (seed.picChanges || []).filter(function (c) { return c && c.at && cmp(now, c.at) >= 0; })
+        .reduce(function (m, c) { m[c.role] = c; return m; }, {}),
       stopped: stopped,
       self: selfDone ? self : null,
       selfEditing: selfEditing,
@@ -354,6 +375,8 @@
       selfRequired: !maternity,
       lm: lmView,
       lm2: lm2View,
+      // QLTT và QL cấp 2 là một người: điểm QLTT tự chép sang cột QL cấp 2 sau hạn QLTT (§6)
+      sameLm2: sameLm2,
       hod: hodView,
       lmLog: managerLog('lm', lmView),
       lm2Log: managerLog('lm2', lm2View),
@@ -406,7 +429,7 @@
     }
     if (phase === 'lm') {
       if (lateWaiting(p)) return out('late-self', 'Chờ NV nộp bổ sung', 'Awaiting late self assessment', 'action', { round: p.lateRound.round });
-      if (p.lm && !p.lm.synced) return out('lm-done', 'QLTT đã đánh giá', 'Line manager reviewed', 'muted', { editUntil: step('lm').to });
+      if (p.lm) return out('lm-done', 'QLTT đã đánh giá', 'Line manager reviewed', 'muted', { editUntil: step('lm').to });
       // Gồm cả hồ sơ thai sản, nộp bổ sung, và hết các lần nhắc mà đủ mục tiêu (tag Không tự đánh giá)
       return out('wait-lm', 'Chờ QLTT đánh giá', 'Awaiting line manager', 'action', { noSelf: !p.self && !p.maternity });
     }
@@ -418,8 +441,78 @@
       if (p.hod) return out('hod-done', 'HOD đã đánh giá', 'HOD reviewed', 'muted', { editUntil: step('hod').to });
       return out('wait-hod', 'Chờ HOD đánh giá', 'Awaiting HOD', 'action', { noSelf: !p.self && !p.maternity });
     }
-    // Hết timeline HOD: HOD không chấm thì vẫn đi tiếp, kèm tag Không có điểm HOD (chị chốt 08/10/2026)
-    return out('wait-publish', 'Chờ công bố kết quả', 'Awaiting publication', 'muted', { noHod: !p.hod, noSelf: !p.self && !p.maternity });
+    /* Hết timeline HOD: cấp nào không chấm thì vẫn đi tiếp, ô điểm của cấp đó chỉ để `—`, không kèm tag (chị chốt 15/12/2026, §6;
+       bỏ tag Không có điểm HOD của 08/10/2026). */
+    return out('wait-publish', 'Chờ công bố kết quả', 'Awaiting publication', 'muted', { noSelf: !p.self && !p.maternity });
+  }
+
+  /* ── Bước tiếp theo nói với Nhân viên (YER-SPEC §42, chị chốt 18/10/2026) ──
+     Dòng `Tiếp theo:` trên banner của Nhân viên, chung cho hồ sơ đúng hạn và nộp bổ sung, đi theo trạng thái của hồ sơ (status)
+     tới khi công bố: Chờ QLTT, Chờ Quản lý cấp 2, Chờ Trưởng đơn vị (kèm domain), Chờ công bố kết quả. Vai đã gửi trong
+     timeline của mình thì bước tiếp theo là vai sau. Hồ sơ có bài Tự đánh giá không bị dừng giữa chừng: cấp nào quá hạn mà
+     không đánh giá thì đi tiếp với cột của cấp đó để trống (§6), nên dòng này luôn có bước kế. Hồ sơ dừng
+     (`p.stopped`), đã công bố hay chưa mở kỳ trả về null; tình trạng dừng do khối vàng Dừng quy trình nói. */
+  function nextStep(p, lang) {
+    if (!p || p.stopped || p.published) return null;
+    var key = status(p, lang).key;
+    var who = actors(p);
+    function t(vi, en) { return lang === 'en' ? en : vi; }
+    function out(k, vi, en, person) { return { key: k, label: t(vi, en), login: person && person.login ? person.login : null }; }
+    if (['self-done', 'need-self', 'self-optional', 'late-self', 'wait-lm'].indexOf(key) >= 0)
+      return out('lm', 'Chờ QLTT đánh giá', 'Awaiting line manager review', who.lm);
+    if (key === 'lm-done' || key === 'wait-lm2')
+      return out('lm2', 'Chờ QL cấp 2 đánh giá', 'Awaiting second-level manager review', who.lm2);
+    if (key === 'lm2-done' || key === 'wait-hod')
+      return out('hod', 'Chờ HOD đánh giá', 'Awaiting head of department review', who.hod);
+    if (key === 'hod-done' || key === 'wait-publish')
+      return out('publish', 'Chờ công bố kết quả', 'Awaiting publication', null);
+    return null;
+  }
+
+  /* Tiêu đề box xanh của màn chi tiết E-05, M-06 (chị chốt 15/12/2026, góp ý UT C3): trạng thái ưu tiên là đang chờ ai đánh giá
+     và hạn chót, `Đang chờ QLTT (domain) đánh giá - hạn chót 18:00 ngày dd/mm/yyyy`; các cấp xong hết thì `Đang chờ công bố kết quả -
+     ngày dd/mm/yyyy` (công bố không thuộc vai nào nên không có giờ). Đã công bố hoặc dừng thì null. Trả chữ thô, màn tự escape. */
+  var WAIT_ROLE = { lm: ['QLTT', 'line manager'], lm2: ['QL cấp 2', 'second-level manager'], hod: ['HOD', 'Head of Division'] };
+  /* viewer (tùy chọn): vai đang xem. Tới lượt chính vai đó thì câu là việc phải làm, `QLTT cần hoàn thành đánh giá - hạn chót …`, không phải
+     `Đang chờ …` (chị chốt 16/12/2026), cùng kiểu `Bạn cần hoàn thành Tự đánh giá` của E-05. */
+  function waitingTitle(p, lang, viewer) {
+    var nx = nextStep(p, lang);
+    if (!nx) return null;
+    var en = lang === 'en';
+    if (nx.key === 'publish') {
+      return en ? 'Awaiting publication - ' + fmt(step('publish').to, lang) : 'Đang chờ công bố kết quả - ngày ' + fmt(step('publish').to, lang);
+    }
+    // Bước kế chưa mở thì chưa ai phải chờ ai (chị chốt 16/12/2026)
+    if (stepState(nx.key, p.now) === 'future') return null;
+    var r = WAIT_ROLE[nx.key], who = nx.login ? ' (' + nx.login + ')' : '', due = fmt(step(nx.key).to, lang);
+    // Chỉ ghi hạn chót, không ghi ngày bắt đầu (chị chốt 15/12/2026)
+    if (viewer === nx.key) {
+      return en ? 'The ' + r[1] + ' needs to complete the review - due 18:00 on ' + due
+        : r[0] + ' cần hoàn thành đánh giá - hạn chót 18:00 ngày ' + due;
+    }
+    return en ? 'Awaiting ' + r[1] + who + ' review - due 18:00 on ' + due
+      : 'Đang chờ ' + r[0] + who + ' đánh giá - hạn chót 18:00 ngày ' + due;
+  }
+
+  /* Tới timeline của ai thì người đó mới làm được và mới thấy việc cần mình làm (chị chốt 16/12/2026). Vai của bước đang mở đã gửi thì
+     tới hết bước đó MỌI người xem đều thấy vai ấy đã hoàn thành và còn chỉnh sửa được tới khi nào; qua hạn mới là `Đang chờ [cấp kế tiếp]`.
+     doneStage: vai của bước đang mở đã gửi ('nv' | 'lm' | 'lm2' | 'hod'), không có thì null. Đọc từ status() nên danh sách, H-08 và box
+     của màn chi tiết luôn nói cùng một trạng thái. */
+  var DONE_STAGE = { 'self-done': 'nv', 'lm-done': 'lm', 'lm2-done': 'lm2', 'hod-done': 'hod' };
+  function doneStage(p) { return p ? DONE_STAGE[status(p, 'vi').key] || null : null; }
+  /* viewer: 'nv' | 'lm' | 'lm2' | 'hod'. Chính vai đó: `chỉnh sửa được tới`; người khác: `còn chỉnh sửa tới`. Trả chữ thô, màn tự escape. */
+  function doneTitle(viewer, p, lang) {
+    var k = doneStage(p);
+    if (!k) return null;
+    var en = lang === 'en', own = viewer === k;
+    var due = dueText(step(k === 'nv' ? 'self' : k).to, lang);
+    if (k === 'nv') {
+      return en ? (own ? 'You have' : 'The employee has') + ' completed the self assessment - editable until ' + due
+        : (own ? 'Bạn' : 'Nhân viên') + ' đã hoàn thành Tự đánh giá - ' + (own ? 'chỉnh sửa được tới ' : 'còn chỉnh sửa tới ') + due;
+    }
+    var r = WAIT_ROLE[k];
+    return en ? 'The ' + r[1] + ' has completed the review - editable until ' + due
+      : r[0] + ' đã hoàn thành đánh giá - ' + (own ? 'chỉnh sửa được tới ' : 'còn chỉnh sửa tới ') + due;
   }
 
   /* ── Quyền của từng cấp Quản lý tại một thời điểm ─────────
@@ -432,7 +525,8 @@
     }
 
     var own = role === 'lm' ? p.lm : role === 'lm2' ? p.lm2 : p.hod;
-    var submitted = role === 'lm' ? !!(own && !own.synced) : !!own;
+    // Điểm tự chép từ QLTT (cùng người) vẫn tính là QL cấp 2 đã có điểm; người đó sửa được trong timeline của mình (§6)
+    var submitted = !!own;
     var stepOpen = managerEditWindow(role, p).state === 'open';
     var blocked = p.resigned || p.stopped || p.eligibility.reason === 'late-onboard';
     var prerequisite = false;
@@ -444,10 +538,10 @@
          (p.stopped). Thai sản dùng luồng thêm mục tiêu riêng (§33). */
       prerequisite = submitted || !!p.maternity || !!p.self ||
         (!lateWaiting(p) && p.eligibility.reason !== 'missing-goal');
-    } else if (role === 'lm2') {
-      prerequisite = submitted || !!p.lm;
     } else {
-      prerequisite = submitted || !!p.lm2;
+      /* Không còn tự đồng bộ (§6, 15/12/2026): cấp trước không đánh giá thì QL cấp 2, HOD vẫn tự chấm được, miễn hồ sơ
+         đã có ít nhất một điểm (NV hoặc QLTT); không có điểm nào thì hồ sơ đã dừng (p.stopped). */
+      prerequisite = submitted || !!p.self || !!p.lm || (role === 'hod' && !!p.lm2);
     }
 
     var key = status(p, 'vi').key;
@@ -538,9 +632,10 @@
      theo quy định nhân viên chịu hình thức gì. Không nhắc chuyện hệ thống có chặn điểm hay không. */
   var MANAGER_MEASURE = {
     cap3: ['nhân viên sẽ bị giới hạn điểm đánh giá toàn diện tối đa là 3.',
-           'the overall rating of the employee is capped at 3.'],
-    bonus: ['nhân viên sẽ bị cắt giảm một phần tiền thưởng và tạm hoãn thăng chức, tăng lương trong 6 tháng tiếp theo, tính từ thời điểm nhắc nhở thứ tư.',
-            'part of the bonus of the employee is cut and promotion and salary increase are deferred for the next 6 months, counted from the fourth reminder.']
+           "the employee's maximum overall performance rating is 3."],
+    // Lần 4 dùng "có thể áp dụng hình thức" như câu chuẩn của file noti (chị chốt 15/12/2026)
+    bonus: ['nhân viên có thể bị áp dụng hình thức cắt giảm một phần tiền thưởng và tạm hoãn thăng chức, tăng lương trong 6 tháng tiếp theo, tính từ thời điểm nhắc nhở thứ tư.',
+            'the employee may receive a partial reduction of bonus and deferment of promotion and salary increase for the next 6 months, calculated from the fourth reminder.']
   };
   function lateMeasureText(p, lang) {
     var m = lateMeasure(p);
@@ -555,6 +650,21 @@
     return en
       ? 'The employee completed the self assessment ' + days + ' working day' + (days === 1 ? '' : 's') + ' late (at reminder ' + m.round + '); under policy, ' + body
       : 'Nhân viên hoàn thành Tự đánh giá trễ hạn ' + days + ' ngày làm việc (nộp bổ sung ở lần nhắc thứ ' + m.round + '), theo quy định, ' + body;
+  }
+  /* Tag nộp trễ ở cột Nhân viên của danh sách (chị chốt 15/12/2026, góp ý UT H5): `Nộp trễ n ngày`, n là ngày làm việc; rê chuột
+     thấy `Nhân viên hoàn thành Tự đánh giá trễ hạn n ngày làm việc (nộp bổ sung ở lần nhắc thứ k)`. Thay tag `Nộp trễ hạn`. */
+  function lateTagText(p, lang) {
+    if (!p || !p.lateSubmission) return '';
+    var days = lateDays(p.lateSubmission.at);
+    return lang === 'en' ? 'Late ' + days + ' day' + (days === 1 ? '' : 's') : 'Nộp trễ ' + days + ' ngày';
+  }
+  function lateTagTip(p, lang) {
+    if (!p || !p.lateSubmission) return '';
+    var days = lateDays(p.lateSubmission.at);
+    var round = p.lateRound ? p.lateRound.round : null;
+    return lang === 'en'
+      ? 'The employee completed the self assessment ' + days + ' working day' + (days === 1 ? '' : 's') + ' late' + (round ? ' (at reminder ' + round + ')' : '') + '.'
+      : 'Nhân viên hoàn thành Tự đánh giá trễ hạn ' + days + ' ngày làm việc' + (round ? ' (nộp bổ sung ở lần nhắc thứ ' + round + ')' : '') + '.';
   }
   // Bản HTML: in đậm số ngày trễ hạn và từ khóa của hình thức xử lý (chị chốt 04/10/2026)
   function lateMeasureHtml(p, lang) {
@@ -580,16 +690,11 @@
   }
   function ratingCapText(p, score, lang) {
     var m = lateMeasure(p);
-    if (!m || m.cap == null) return { over: '', ack: '' };
+    if (!m || m.cap == null) return { over: '' };
     var v = score == null || score === '' ? '' : String(score);
-    return lang === 'en' ? {
-      over: 'The selected rating is ' + v + ', above the maximum of ' + m.cap + '.',
-      ack: 'I confirm keeping ' + v + '.'
-    } : {
-      over: 'Điểm đang chọn là ' + v + ', cao hơn mức tối đa ' + m.cap + '.',
-      // Câu xác nhận ngắn (chị chốt 04/10/2026): bỏ `dù cao hơn mức tối đa … theo quy định`
-      ack: 'Tôi xác nhận giữ điểm ' + v + '.'
-    };
+    // Không còn câu tick xác nhận giữ điểm (chị chốt 15/12/2026, bỏ mọi ô tick vượt mức)
+    return lang === 'en' ? { over: 'The selected rating is ' + v + ', above the maximum of ' + m.cap + '.' }
+      : { over: 'Điểm đang chọn là ' + v + ', cao hơn mức tối đa ' + m.cap + '.' };
   }
 
   /* ── Lịch sử chấm điểm của QLTT, LM2, HOD ───────────────────
@@ -905,14 +1010,38 @@
   /* ── Người thực hiện từng bước của một hồ sơ ──
      Màn hình không tự ghép tên người, để ba màn không nói hai chuyện khác nhau.
      Bước `publish` không có người thực hiện hiển thị (trả về null). */
+  /* ── Đổi người đánh giá (PIC) trong kỳ (§13.3, chị chốt 15/12/2026) ──
+     HRBP đổi PIC của QLTT, QL cấp 2 hoặc HOD. Kết quả người cũ đã gửi giữ nguyên, tính là vai đã đánh giá; người mới xem và sửa
+     được (ghi đè) trong timeline của vai. Mỗi bản lưu ghi `by` (người lưu). scorer: người đã chấm điểm đang có của vai.
+     prevPicScorer: người cũ nếu điểm đang có là của người cũ (người mới chưa lưu lại), để màn ghi `(domain)` và `bởi ... trước`. */
+  function levelView(p, role) { return role === 'lm' ? p.lm : role === 'lm2' ? p.lm2 : p.hod; }
+  function scorer(p, role) {
+    var v = p && levelView(p, role);
+    if (!v) return null;
+    return v.by || actors(p)[role] || null;
+  }
+  function prevPicScorer(p, role) {
+    var c = p && p.picChanges && p.picChanges[role];
+    var v = p && levelView(p, role);
+    if (!c || !v || !v.by || !c.from) return null;
+    return v.by.login === c.from.login ? c.from : null;
+  }
+
+  /* QLTT và QL cấp 2 là một người (§6, chị chốt 15/12/2026): so domain của hai vai trên hồ sơ nhân viên. */
+  function sameLmLm2(emp) {
+    return !!(emp && emp.mgr && emp.mgr2 && emp.mgr.login && emp.mgr.login === emp.mgr2.login);
+  }
+
   function actors(p) {
     var D = window.PMS_YER_ACTORS || {};
     if (!p) return {};
+    var pc = p.picChanges || {};
+    // Đã đổi PIC thì người phụ trách vai là người mới (§13.3)
     return {
       self: { name: p.emp.name, login: p.emp.login, ini: p.emp.ini },
-      lm: p.emp.mgr || D.lm || null,
-      lm2: p.emp.mgr2 || D.lm2 || null,
-      hod: D.hod || null,
+      lm: (pc.lm && pc.lm.to) || p.emp.mgr || D.lm || null,
+      lm2: (pc.lm2 && pc.lm2.to) || p.emp.mgr2 || D.lm2 || null,
+      hod: (pc.hod && pc.hod.to) || D.hod || null,
       tr: D.tr || null,
       hrd: D.hrd || null,
       publish: null
@@ -945,6 +1074,9 @@
     actors: actors,
     today: today,
     fmt: fmt,
+    atText: atText,
+    dueText: dueText,
+    selfSentText: selfSentText,
     addDays: addDays,
     cmp: cmp,
     step: step,
@@ -952,6 +1084,8 @@
     stepDueText: stepDueText,
     lateSubmissionDeadline: lateSubmissionDeadline,
     lateDays: lateDays,
+    lateTagText: lateTagText,
+    lateTagTip: lateTagTip,
     lateRounds: lateRounds,
     lmDeadline: lmDeadline,
     lateWindowFitsLm: lateWindowFitsLm,
@@ -965,6 +1099,13 @@
     currentStep: currentStep,
     profile: profile,
     status: status,
+    nextStep: nextStep,
+    waitingTitle: waitingTitle,
+    doneStage: doneStage,
+    doneTitle: doneTitle,
+    sameLmLm2: sameLmLm2,
+    scorer: scorer,
+    prevPicScorer: prevPicScorer,
     cyclePhase: cyclePhase,
     managerReviewState: managerReviewState,
     cycleTabLabel: cycleTabLabel,

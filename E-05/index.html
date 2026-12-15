@@ -876,7 +876,6 @@ label.ev-tb-btn{cursor:pointer}
 .yer-note.action>i{color:var(--brand)}
 .yer-note strong{color:var(--z900);font-weight:600}
 .yer-note .yn-cta{margin-left:auto;flex:none;align-self:center}
-.yer-sync-tag{display:inline-block;margin-left:4px;font-size:11px;font-weight:500;color:var(--z600);white-space:nowrap}
 .yer-empty{border:1px dashed var(--z300);background:var(--z50);border-radius:var(--rsm);padding:18px;text-align:center;color:var(--z600);font-size:12.5px}
 .yer-empty i{display:block;font-size:26px;color:var(--z400);margin-bottom:6px}
 .yer-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -962,7 +961,7 @@ label.ev-tb-btn{cursor:pointer}
           <div class="ec-info">
             <div class="ec-line"><span class="ec-lbl">Nhân viên:</span> Nguyễn Văn Tú <span class="ec-dom">(tu.nguyen)</span></div>
             <div class="ec-line"><span class="ec-lbl">Team:</span> ITC - Backend</div>
-            <div class="ec-line"><span class="ec-lbl">Quản lý trực tiếp:</span> Lê Thị Thanh <span class="ec-dom">(thanh.le)</span></div>
+            <div class="ec-line"><span class="ec-lbl">QLTT:</span> Lê Thị Thanh <span class="ec-dom">(thanh.le)</span></div>
           </div>
         </div>
         <!-- Badge ngày làm việc cuối cùng do assets/yer-employee.js dựng khi cần -->
@@ -1046,7 +1045,7 @@ label.ev-tb-btn{cursor:pointer}
         <i class="bx bx-right-arrow-alt proc-arrow"></i>
         <div class="proc-step">
           <span class="proc-num">2</span>
-          <span class="proc-txt">Quản lý trực tiếp phê duyệt</span>
+          <span class="proc-txt">QLTT phê duyệt</span>
         </div>
       </div>
     </div>
@@ -1132,7 +1131,7 @@ label.ev-tb-btn{cursor:pointer}
               <p><strong>Cách đo lường:</strong></p>
               <ul>
                 <li>Theo dõi liên tục qua Grafana dashboard và cảnh báo real-time trên kênh Slack vận hành.</li>
-                <li>Báo cáo hiệu năng hằng tuần gửi cho quản lý trực tiếp và team Platform.</li>
+                <li>Báo cáo hiệu năng hằng tuần gửi cho QLTT và team Platform.</li>
               </ul>
               <p><strong>Tiêu chí pass:</strong></p>
               <ul>
@@ -1452,7 +1451,7 @@ label.ev-tb-btn{cursor:pointer}
       <div class="sb-icon"><i class="bx bx-check-circle"></i></div>
       <div class="sb-info">
         <div class="sb-title" id="myr-result-title">Đã nộp tự đánh giá MYR 2026</div>
-        <div class="sb-sub" id="myr-result-sub">Nộp lúc <span id="sb-time"></span>  -  Đang chờ Quản lý trực tiếp đánh giá từ 07/07/2026</div>
+        <div class="sb-sub" id="myr-result-sub">Nộp lúc <span id="sb-time"></span>  -  Đang chờ QLTT đánh giá từ 07/07/2026</div>
       </div>
       <div class="sb-score-wrap">
         <div class="sb-score-group">
@@ -1500,7 +1499,7 @@ label.ev-tb-btn{cursor:pointer}
         <div class="step-item">
           <div class="step-circle">3</div>
           <div class="step-body">
-            <div class="step-label">Quản lý cấp 2 đánh giá</div>
+            <div class="step-label">QL cấp 2 đánh giá</div>
             <div class="step-timeline">17/07 – 21/07/2026</div>
             <span class="step-badge optional">Khuyến khích</span>
           </div>
@@ -1532,7 +1531,7 @@ label.ev-tb-btn{cursor:pointer}
       <div>
         <strong>Lưu ý:</strong>
         <ul style="margin:5px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:3px">
-          <li>Chỉ những mục tiêu đã được Quản lý trực tiếp phê duyệt mới đủ điều kiện đánh giá giữa năm. Vui lòng kiểm tra <strong>Danh sách mục tiêu</strong> trước khi Tự đánh giá.</li>
+          <li>Chỉ những mục tiêu đã được QLTT phê duyệt mới đủ điều kiện đánh giá giữa năm. Vui lòng kiểm tra <strong>Danh sách mục tiêu</strong> trước khi Tự đánh giá.</li>
           <li>Kết quả cuối cùng của nhân viên là điểm của cấp quản lý cao nhất có tham gia đánh giá giữa năm.</li>
         </ul>
       </div>
@@ -1567,7 +1566,7 @@ label.ev-tb-btn{cursor:pointer}
               <!-- Đã chốt hoàn thành thì khóa cả hai cột điểm, xem YER-SPEC.md §13.1 -->
               <td class="sc-cell"><div class="ql-val">4</div></td>
               <td class="ql-cell"><div class="ql-val">3</div>
-                <div class="ql-by" title="Đánh giá bởi Nguyễn Hải Đăng (dang.nguyen)">dang.nguyen</div></td>
+                <div class="ql-by" title="Đánh giá bởi Nguyễn Hải Đăng (dang.nguyen)">(dang.nguyen)</div></td>
             </tr>
             <tr id="det-g3" class="g-det-row" hidden>
               <td colspan="6">
@@ -1578,7 +1577,7 @@ label.ev-tb-btn{cursor:pointer}
                     <div class="g-det-time">10/03/2026</div>
                   </div>
                   <div class="g-det-panel">
-                    <div class="g-det-lbl"><i class="bx bx-user-check"></i>Quản lý trực tiếp <span class="g-det-by">Nguyễn Hải Đăng (dang.nguyen)</span> <span class="g-det-score">QL 3</span></div>
+                    <div class="g-det-lbl"><i class="bx bx-user-check"></i>QLTT <span class="g-det-by">Nguyễn Hải Đăng (dang.nguyen)</span> <span class="g-det-score">QL 3</span></div>
                     <div class="g-det-txt">Đạt các tiêu chí kỹ thuật đề ra, hệ thống vận hành ổn định trong kỳ đánh giá.</div>
                     <div class="g-det-time">12/03/2026</div>
                   </div>
@@ -1623,7 +1622,7 @@ label.ev-tb-btn{cursor:pointer}
           <div class="char-ct" id="cc-what">0 / 500</div>
         </div>
         <div class="scmt-panel scmt-locked">
-          <div class="scmt-hd"><i class="bx bx-user-check"></i>Đánh giá của Quản lý trực tiếp</div>
+          <div class="scmt-hd"><i class="bx bx-user-check"></i>Đánh giá của QLTT</div>
           <div class="scmt-locked-ph"><i class="bx bx-lock-alt"></i>Quản lý sẽ nhận xét sau khi bạn gửi</div>
         </div>
       </div>
@@ -1681,7 +1680,7 @@ label.ev-tb-btn{cursor:pointer}
           <div class="char-ct" id="cc-dev">0 / 500</div>
         </div>
         <div class="scmt-panel scmt-locked">
-          <div class="scmt-hd"><i class="bx bx-user-check"></i>Đánh giá của Quản lý trực tiếp</div>
+          <div class="scmt-hd"><i class="bx bx-user-check"></i>Đánh giá của QLTT</div>
           <div class="scmt-locked-ph"><i class="bx bx-lock-alt"></i>Quản lý sẽ nhận xét sau khi bạn gửi</div>
         </div>
       </div>
@@ -1769,7 +1768,7 @@ label.ev-tb-btn{cursor:pointer}
           <div class="char-ct" id="cc-how">0 / 500</div>
         </div>
         <div class="scmt-panel scmt-locked">
-          <div class="scmt-hd"><i class="bx bx-user-check"></i>Đánh giá của Quản lý trực tiếp</div>
+          <div class="scmt-hd"><i class="bx bx-user-check"></i>Đánh giá của QLTT</div>
           <div class="scmt-locked-ph"><i class="bx bx-lock-alt"></i>Quản lý sẽ nhận xét sau khi bạn gửi</div>
         </div>
       </div>
@@ -1808,7 +1807,7 @@ label.ev-tb-btn{cursor:pointer}
         </div>
 
         <div class="overall-panel locked">
-          <div class="op-hd"><i class="bx bx-user-check"></i>Quản lý trực tiếp đánh giá</div>
+          <div class="op-hd"><i class="bx bx-user-check"></i>QLTT đánh giá</div>
           <div class="locked-placeholder">
             <i class="bx bx-lock-alt"></i>
             <p>Nhân viên hoàn thành tự đánh giá trước<br>QLTT sẽ đánh giá sau khi bạn gửi</p>
@@ -2169,7 +2168,7 @@ label.ev-tb-btn{cursor:pointer}
       </ol>
       <div class="info-note">
         <span class="proc-lbl" style="margin-top:1px">Lưu ý</span>
-        <span>Các mục tiêu lúc này sẽ ở trạng thái <strong style="color:var(--brand)">"Nháp"</strong>, hãy đọc lại toàn bộ trước khi Gửi duyệt cho Quản lý trực tiếp.</span>
+        <span>Các mục tiêu lúc này sẽ ở trạng thái <strong style="color:var(--brand)">"Nháp"</strong>, hãy đọc lại toàn bộ trước khi Gửi duyệt cho QLTT.</span>
       </div>
     </div>
     <div class="dlg-foot">
@@ -2574,7 +2573,7 @@ function renderEvalTab(el) {
       $('ev-step-2').className = 'ev-step done';
     } else {
       $('ev-mgr-wait').style.display = 'block';
-      $('ev-mgr-wait').textContent = 'Đang chờ quản lý trực tiếp đánh giá.';
+      $('ev-mgr-wait').textContent = 'Đang chờ QLTT đánh giá.';
       $('ev-mgr-view').style.display = 'none';
       $('ev-mgr-card').classList.add('locked');
       $('ev-step-1').className = 'ev-step done';
@@ -3114,7 +3113,7 @@ document.addEventListener('DOMContentLoaded', function initGoalInteractions() {
       renderEvalTab(proxy);
       // Người chấm hoàn thành là Quản lý trực tiếp, cùng tiêu đề với M-06 (04/10/2026)
       const mgrHd = document.querySelector('#ev-mgr-card .ev-card-hd');
-      if (mgrHd) mgrHd.textContent = 'Quản lý trực tiếp đánh giá';
+      if (mgrHd) mgrHd.textContent = 'QLTT đánh giá';
       /* Cú pháp riêng của màn đánh giá: ghi luôn ai chấm và chấm khi nào,
          thay cho dòng chỉ có domain của màn Mục tiêu. */
       const metaLine = (by, at) => {
@@ -3351,7 +3350,7 @@ document.addEventListener('DOMContentLoaded',initDemoData);
     <div class="dlg-body">
       <div class="info-note" style="margin-bottom:12px">
         <i class="bx bx-info-circle"></i>
-        <span>Quản lý trực tiếp sẽ nhận thông báo và bắt đầu đánh giá từ 07/07/2026. Bạn vẫn <strong>chỉnh sửa và gửi lại</strong> được đến hết 06/07/2026.</span>
+        <span>QLTT sẽ nhận thông báo và bắt đầu đánh giá từ 07/07/2026. Bạn vẫn <strong>chỉnh sửa và gửi lại</strong> được đến hết 06/07/2026.</span>
       </div>
       <p class="dlg-copy">Bạn có chắc muốn gửi tự đánh giá cho kỳ MYR 2026 không?</p>
     </div>

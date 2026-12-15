@@ -18,6 +18,12 @@ Kết quả MYR mẫu dạng PDF: `assets/myr-results/` (sinh bằng `tools/gene
 - **Vai MYR truyền bằng tham số `myrRole`, không dùng `role`.** Thanh demo YER (`assets/yer-demo.js`) đọc `role` và `emp` trên URL rồi ghi vào phiên YER, nên `role=lm1` sẽ làm hỏng luồng Cuối năm.
 - **M-02 đã gộp vào M-06 (27/09/2026).** M-02 là bản cũ của tab Giữa năm trong M-06, đã xóa. Tham số URL xem `MYR-SPEC.md` §10.
 
+## Thuật ngữ
+
+- **Thuật ngữ (15/12/2026):** chữ hiển thị tiếng Việt ở tab này đổi theo bảng thuật ngữ chung của đợt chỉnh YER sau UT: `QLTT`,
+  `QL cấp 2`, `HOD`, `Ngày làm cuối`, `Đổi chế độ xem`, `NV báo cáo trực tiếp / gián tiếp`. Bảng đầy đủ ở
+  `docs/modules/yer/YER-SPEC.md` §19.1. Câu trích trong spec của module này viết trước ngày đó còn dùng tên cũ.
+
 ## Tài liệu
 
 - `MYR-SPEC.md`: rule MYR. Chị đã duyệt ngày 27/09/2026. §2a là luật tách màn MYR khỏi thanh demo YER.

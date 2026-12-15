@@ -43,11 +43,10 @@
           Chỉ tổng hợp nhận xét về mục tiêu công việc, mục tiêu phát triển, hành vi (giá trị cốt lõi) và toàn diện;
           không nhắc tới điểm trong phần này.
        Popup cao tối đa bằng màn hình, phần nội dung cuộn, tiêu đề và nút Đóng đứng yên. */
-  function scoreCard(label, login, value, synced) {
+  function scoreCard(label, login, value) {
     return '<div class="yer-ai-sc"><div class="yer-ai-sc-who"><div class="yer-ai-sc-lbl">' + esc(label) + '</div>' +
-        (login ? '<div class="yer-ai-sc-dom">' + esc(login) + '</div>' : '') + '</div>' +
-      '<div class="yer-ai-sc-num"><div class="yer-ai-sc-val">' + (value != null ? esc(numText(value)) : '—') + '</div>' +
-        (synced ? '<div class="yer-ai-sc-sub">(HR system)</div>' : '') + '</div></div>';
+        (login ? '<div class="yer-ai-sc-dom">(' + esc(login) + ')</div>' : '') + '</div>' +
+      '<div class="yer-ai-sc-num"><div class="yer-ai-sc-val">' + (value != null ? esc(numText(value)) : '—') + '</div></div></div>';
   }
 
   function bullets(items) {
@@ -67,9 +66,9 @@
     var lmS = p.lm && p.lm.overall ? p.lm.overall.score : null;
     var scores = '<div class="yer-ai-scores">' +
       scoreCard(L('Nhân viên', 'Employee'), p.emp.login, selfS) +
-      scoreCard(L('QLTT', 'Line manager'), dom(who.lm), lmS, p.lm && p.lm.synced) +
-      scoreCard(L('Quản lý cấp 2', 'Second level'), dom(who.lm2), p.lm2 ? p.lm2.score : null, p.lm2 && p.lm2.synced) +
-      scoreCard(L('Trưởng đơn vị', 'Head of dept'), dom(who.hod), p.hod ? p.hod.score : null) + '</div>';
+      scoreCard(L('QLTT', 'Line manager'), dom(Y().scorer(p, 'lm') || who.lm), lmS) +
+      scoreCard(L('QL cấp 2', 'Second level'), dom(Y().scorer(p, 'lm2') || who.lm2), p.lm2 ? p.lm2.score : null) +
+      scoreCard(L('HOD', 'Head of dept'), dom(Y().scorer(p, 'hod') || who.hod), p.hod ? p.hod.score : null) + '</div>';
 
     // Lưu ý về hồ sơ: thông tin độc lập, không phải nội dung AI
     var flags = [];
@@ -81,8 +80,7 @@
         (p.lateRound ? L(' - Lần nhắc thứ ' + p.lateRound.round, ' - Reminder ' + p.lateRound.round) : '') + '.') });
     }
     if (p.maternity) flags.push({ t: L('Nhân viên nghỉ thai sản, QLTT chịu trách nhiệm đánh giá chính.', 'On maternity leave; the line manager leads the review.') });
-    if (p.resignFrom && !p.resigned) flags.push({ t: L('Nhân viên có ngày làm việc cuối cùng là ', 'Last working day: ') + Y().fmt(p.resignFrom, lg()) + '.' });
-    if ((p.lm && p.lm.synced) || (p.lm2 && p.lm2.synced)) flags.push({ t: L('Điểm có nhãn (HR system): quá hạn mà cấp đó không đánh giá nên hệ thống tự lấy điểm của cấp trước, không kèm nhận xét.', 'Ratings marked (HR system): that level did not rate before its deadline, so the system copied the previous level rating, without a comment.') });
+    if (p.resignFrom && !p.resigned) flags.push({ t: L('Nhân viên có Ngày làm cuối là ', 'Last working day: ') + Y().fmt(p.resignFrom, lg()) + '.' });
     var flagHtml = flags.length ? '<div class="yer-ai-flags">' + flags.map(function (f) {
       return '<div class="yer-ai-flag' + (f.warn ? ' warn' : '') + '"><i class="bx ' + (f.warn ? 'bx-error' : 'bx-info-circle') + '"></i><span>' + esc(f.t) + '</span></div>';
     }).join('') + '</div>' : '';
@@ -91,8 +89,8 @@
     var selfItems = p.self ? commentPoints(p.self.comments, p.self.overall && p.self.overall.comment) : [];
     // Các cấp quản lý: nhận xét của QLTT (bốn ô), rồi nhận xét toàn diện của Quản lý cấp 2, Trưởng đơn vị.
     // Điểm hệ thống tự chép không kèm nhận xét nên không có ý nào.
-    var mgrItems = p.lm && !p.lm.synced ? commentPoints(p.lm.comments, p.lm.overall && p.lm.overall.comment) : [];
-    if (p.lm2 && !p.lm2.synced && plain(p.lm2.comment)) mgrItems.push(firstSentence(p.lm2.comment));
+    var mgrItems = p.lm ? commentPoints(p.lm.comments, p.lm.overall && p.lm.overall.comment) : [];
+    if (p.lm2 && plain(p.lm2.comment)) mgrItems.push(firstSentence(p.lm2.comment));
     if (p.hod && plain(p.hod.comment)) mgrItems.push(firstSentence(p.hod.comment));
 
     var empty = function (text) { return '<div class="yer-ai-empty">' + esc(text) + '</div>'; };
@@ -346,7 +344,6 @@
       '.yer-ai-sc-dom{font-size:11px;color:var(--z600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '.yer-ai-sc-num{flex:none;text-align:right}' +
       '.yer-ai-sc-val{font-size:15px;font-weight:600;color:var(--z900);line-height:1.2}' +
-      '.yer-ai-sc-sub{font-size:10.5px;color:var(--z600);white-space:nowrap}' +
       '.yer-ai-flags{display:flex;flex-direction:column;gap:6px;margin-top:10px}' +
       '.yer-ai-flag{display:flex;gap:7px;align-items:flex-start;padding:8px 11px;border:1px solid var(--z200);border-radius:var(--rsm);' +
         'background:var(--z0);font-size:12.5px;line-height:1.5;color:var(--z700)}' +

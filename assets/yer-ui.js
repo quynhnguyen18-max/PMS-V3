@@ -167,16 +167,41 @@
     '.yer-mascot-guide{position:absolute;right:5px;top:50%;z-index:12;transform:translateY(-50%);display:none}.tabs:has(#tab-yer.on) .yer-mascot-guide{display:block}.yer-mascot-trigger{position:relative;width:34px;height:34px;padding:2px;border:1px solid var(--brand-ring);border-radius:11px;background:linear-gradient(145deg,#fff 15%,var(--brand-muted));box-shadow:0 3px 11px rgba(65,18,47,.13);cursor:pointer;display:grid;place-items:center;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}.yer-mascot-trigger:hover,.yer-mascot-trigger:focus-visible{transform:translateY(-1px);background:#fff;box-shadow:0 5px 16px rgba(165,0,100,.19);outline:none}.yer-mascot-trigger:focus-visible{box-shadow:0 0 0 3px rgba(249,83,150,.22),0 6px 18px rgba(165,0,100,.20)}.yer-mascot-trigger img{width:28px;height:28px;object-fit:contain;display:block}.yer-mascot-trigger:hover img,.yer-mascot-trigger:focus-visible img{animation:yer-hello .72s ease-in-out 1}.yer-mascot-dot{position:absolute;left:-2px;top:-3px;width:8px;height:8px;border:2px solid #fff;border-radius:50%;background:var(--brand)}.yer-mascot-bubble{position:absolute;right:42px;top:50%;width:300px;padding:12px 14px;border:1px solid var(--brand-ring);border-radius:12px;background:#fff;color:var(--z600);font-size:12px;line-height:1.5;box-shadow:0 12px 32px rgba(24,24,27,.16);opacity:0;visibility:hidden;pointer-events:none;transform:translate(7px,-50%) scale(.985);transform-origin:right center;transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s}.yer-mascot-guide:hover .yer-mascot-bubble,.yer-mascot-guide:focus-within .yer-mascot-bubble{opacity:1;visibility:visible;transform:translate(0,-50%);transition-delay:0s}.yer-mascot-bubble:after{content:"";position:absolute;left:100%;top:50%;transform:translateY(-50%);border:7px solid transparent;border-left-color:#fff}.yer-mascot-step{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--brand-muted);color:var(--brand);font-weight:700;white-space:nowrap}.yer-mascot-guide.stuck{position:fixed;right:10px;top:50%;transform:translateY(-50%)}.yer-mascot-title{font-size:13px;font-weight:700;color:var(--z900);margin-bottom:3px}.yer-mascot-state{display:inline-flex;margin-top:8px;padding:3px 8px;border-radius:99px;background:var(--brand-muted);color:var(--brand);font-size:10.5px;font-weight:700}body.pms-tour-open .yer-mascot-guide{display:none!important}@keyframes yer-hello{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(-4deg) translateY(-1px)}65%{transform:rotate(3deg)}}@media(prefers-reduced-motion:reduce){.yer-mascot-trigger,.yer-mascot-bubble{transition:none}.yer-mascot-trigger img{animation:none!important}}@media(max-width:700px){.yer-mascot-bubble{width:min(284px,calc(100vw - 64px))}}',
 
     /* ── Banner xanh hai tầng dùng chung E-05 và M-06 (YER-SPEC §42, §48, chị chốt 05/10/2026):
-       tầng trên là icon, tiêu đề, MỘT dòng ngày (kèm liên kết Lịch sử chỉnh sửa), bên phải là điểm và nút;
+       tầng trên là icon, tiêu đề, MỘT dòng ngày, bên phải là điểm và nút (Chỉnh sửa, icon Lịch sử chỉnh sửa, icon tải);
        tầng dưới trải hết chiều ngang, thẳng lề với tiêu đề, chứa các dòng dài. ── */
-    '.submit-banner.yer-sb2{flex-wrap:wrap;row-gap:0}',
+    '.submit-banner.yer-sb2{flex-wrap:wrap;row-gap:8px}',
+    /* Tông của box trạng thái (chị chốt 16/12/2026, thay bản hồng / vàng / xanh 15/12): VÀNG = bước này chưa xong, dù tới lượt người đang xem (act)
+       hay đang chờ người khác (wait), tiêu đề nói rõ ai làm; XANH = đã xong (còn hạn sửa) hoặc đã công bố. Không dùng hồng: bảng mục tiêu ngay dưới
+       đã hồng nên box hồng bị chìm. Nền nhạt, viền cùng tông đậm hơn, bo đủ bốn góc. */
+    '.submit-banner.yer-sb2.sb-tone{border-radius:var(--r)}',
+    '.submit-banner.yer-sb2.sb-tone .sb-icon{background:var(--z0)}',
+    '.submit-banner.yer-sb2:is(.sb-act,.sb-wait){background:var(--warn-bg);border-color:var(--warn-bd)}',
+    '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .sb-title{color:color-mix(in srgb,var(--warn) 80%,var(--z950))}',
+    '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .sb-icon{border-color:var(--warn-bd)}',
+    '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .sb-icon i{color:var(--warn)}',
+    '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .yer-sb-more{border-top-color:var(--warn-bd)}',
+    '.submit-banner.yer-sb2.sb-done{background:var(--ok-bg);border-color:var(--ok-bd)}',
+    '.submit-banner.yer-sb2.sb-done .sb-title{color:color-mix(in srgb,var(--ok) 80%,var(--z950))}',
+    '.submit-banner.yer-sb2 .yer-sb-more .yer-note-list{margin:0}',
+    /* Mọi box đầu tab của E-05, M-06 cùng một khung với box trạng thái (H9, màu chị chốt 16/12/2026): nền vàng nhạt, viền đậm hơn, bo bốn góc, icon
+       tròn nền trắng. Gồm hướng dẫn C1, đang chỉnh sửa, hướng dẫn thai sản, quá hạn, chờ nộp bổ sung, dừng quy trình, Lưu ý. */
+    /* Cùng thông số với box trạng thái (chị góp ý 16/12/2026: cỡ chữ, màu tiêu đề, icon chưa đồng bộ): tiêu đề `.yer-box-title` 13px đậm theo
+       tông, nội dung 12.5px --z600, từ khóa đậm --z900, icon tròn 38px nền trắng viền tông, lề 14px 18px. Sửa ở đây thì mọi box cùng đổi. */
+    'body :is(#yer-root,#yer-mgr-detail-root) :is(.yer-note,.info-note.yer-note-block){gap:14px;padding:14px 18px;margin-bottom:16px;border-width:1px;border-style:solid;border-radius:var(--r);align-items:flex-start;font-size:12.5px;line-height:1.55;color:var(--z600)}',
+    'body :is(#yer-root,#yer-mgr-detail-root) :is(.yer-note,.info-note.yer-note-block)>i{width:38px;height:38px;border-radius:50%;border:1px solid;background:var(--z0);display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:20px;margin:0}',
+    'body :is(#yer-root,#yer-mgr-detail-root) :is(.yer-note,.info-note.yer-note-block)>div{flex:1;min-width:0;padding-top:2px;color:inherit}',
+    'body :is(#yer-root,#yer-mgr-detail-root) :is(.yer-note,.info-note.yer-note-block) :is(li,p){font-size:inherit;line-height:inherit;color:inherit}',
+    'body :is(#yer-root,#yer-mgr-detail-root) :is(.yer-note,.info-note.yer-note-block) strong:not(.yer-hl,.yer-missing-goal){color:var(--z900);font-weight:600}',
+    'body :is(#yer-root,#yer-mgr-detail-root) :is(.yer-note,.info-note.yer-note-block) .yer-box-title,body :is(#yer-root,#yer-mgr-detail-root) :is(.yer-note,.info-note.yer-note-block) .yer-box-title strong{margin:0 0 3px;font-size:13px;font-weight:700;line-height:1.4}',
+    'body :is(#yer-root,#yer-mgr-detail-root) :is(.yer-note,.info-note.yer-note-block){background:var(--warn-bg);border-color:var(--warn-bd)}',
+    'body :is(#yer-root,#yer-mgr-detail-root) :is(.yer-note,.info-note.yer-note-block)>i{border-color:var(--warn-bd);color:var(--warn)}',
+    'body :is(#yer-root,#yer-mgr-detail-root) :is(.yer-note,.info-note.yer-note-block) .yer-box-title,body :is(#yer-root,#yer-mgr-detail-root) :is(.yer-note,.info-note.yer-note-block) .yer-box-title strong{color:color-mix(in srgb,var(--warn) 80%,var(--z950))}',
+    '.submit-banner.yer-sb2{margin-bottom:16px}',
+    '.submit-banner.yer-sb2 :is(.sb-sub,.yer-sb-more) strong{color:var(--z900);font-weight:600}',
     '.yer-sb2 .sb-info{flex:1 1 240px;min-width:0}',
-    '.yer-sb2 .yer-sb-more{flex:0 0 calc(100% - 50px);min-width:0;margin:10px 0 0 50px;padding-top:9px;border-top:1px dashed var(--ok-bd);',
+    '.yer-sb2 .yer-sb-more{flex:0 0 calc(100% - 50px);min-width:0;margin:2px 0 0 50px;padding-top:9px;border-top:1px dashed var(--ok-bd);',
     'display:flex;flex-direction:column;gap:4px}',
     '.yer-sb2 .yer-sb-more .sb-sub,.yer-sb2 .yer-sb-more .yer-next-step{margin:0}',
-    '.yer-sb-link{display:inline-flex;align-items:center;gap:3px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--z600);cursor:pointer}',
-    '.yer-sb-link:hover{text-decoration:underline}',
-    '.yer-sb-link i{font-size:13px}',
 
     /* ── Các bước tải file (popup nộp bổ sung E-05, popup Upload điểm M-05; chị chốt 05/10/2026):
        một khung viền, mỗi bước một hàng: nhãn BƯỚC n kèm icon, câu việc cần làm và nút ngay trên cùng hàng,
@@ -233,6 +258,26 @@
        Giữ nguyên kiểu .btn-outline của màn, lúc đang mở thì giữ nền hover. */
     '.yer-proc-btn[aria-expanded="true"]{background:var(--z50);border-color:var(--z400)}',
     '.yer-proc-btn .yer-proc-chev{font-size:15px;margin-left:2px;transition:transform .15s ease}',
+    /* Kiểu chữ của YER (chị chọn kiểu C, 15/12/2026): không viền vì không phải nút; icon hành trình hồng có chấm nhấp nháy, chữ
+       `Tiến trình`, nhãn số bước `k/n`. Nhấp nháy tới khi người dùng mở popover ở bước đó; sang bước mới thì nhấp nháy lại. */
+    '.yer-proc-link{display:inline-flex;align-items:center;gap:5px;padding:4px 6px;border:0;border-radius:var(--rsm);background:none;',
+      'font:inherit;font-size:13px;font-weight:500;color:var(--z700);cursor:pointer;white-space:nowrap}',
+    /* Mục để xem trong hàng nút (Phản hồi đã nhận, AI Summary; phương án A, chị chốt 16/12/2026): chữ không khung, cùng kiểu Tiến trình */
+    '.yer-txt-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 6px;border:0;border-radius:var(--rsm);background:none;',
+      'font:inherit;font-size:13px;font-weight:500;color:var(--z700);cursor:pointer;white-space:nowrap}',
+    '.yer-txt-btn:hover{color:var(--brand);background:var(--brand-muted)}',
+    '.yer-txt-btn:focus-visible{outline:2px solid var(--brand-ring);outline-offset:1px}',
+    '.yer-txt-btn>i{font-size:16px;color:var(--brand)}',
+    '.yer-ai-ico{width:1.2em;height:1.2em;flex:none;fill:currentColor}.yer-txt-btn .yer-ai-ico{color:var(--brand)}',
+    '.yer-nav-sep{width:1px;height:20px;margin:0 3px;background:var(--z200);flex:none}',
+    '.yer-proc-link:hover,.yer-proc-link[aria-expanded="true"]{color:var(--brand);background:var(--brand-muted)}',
+    '.yer-proc-ico{position:relative;display:inline-flex;font-size:17px;color:var(--brand)}',
+    '.yer-proc-ping{position:absolute;top:-2px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--brand)}',
+    '.yer-proc-ping::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--brand);animation:yer-proc-ping 1.4s ease-out infinite}',
+    '.yer-proc-link.seen .yer-proc-ping{display:none}',
+    '@keyframes yer-proc-ping{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.7);opacity:0}}',
+    '@media (prefers-reduced-motion:reduce){.yer-proc-ping::after{animation:none}}',
+    '.yer-proc-step{font-size:11px;font-weight:600;line-height:1.5;padding:0 6px;border-radius:var(--rxs);background:var(--brand-muted);color:var(--brand)}',
     '.yer-proc-btn[aria-expanded="true"] .yer-proc-chev{transform:rotate(180deg)}',
     /* Popover rộng vừa nội dung (chị chốt 08/10/2026: bỏ khoảng trống giữa tên bước và hạn) */
     '.yer-proc-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:70;width:max-content;max-width:calc(100vw - 32px);',
@@ -377,12 +422,12 @@
         rows: rows.join(''),
         guide: !late ? goalTabOrig.guide : '<span class="proc-lbl">' + L('Lưu ý', 'Note') + '</span><p>' + (opts.role !== 'nv'
           ? L('Nhân viên đã quá hạn Tự đánh giá cuối năm (hạn ' + deadline + '). Mục tiêu nhân viên gửi duyệt từ sau hạn này, kể cả mục tiêu sửa và gửi lại, có nhãn <strong>Mục tiêu nộp trễ</strong>. ' +
-                'Quản lý trực tiếp duyệt tới hết 18:00 ngày ' + lmEnd + '. Nhân viên không thu hồi được mục tiêu: để nhân viên sửa mục tiêu đã duyệt, Quản lý trực tiếp bấm <strong>Yêu cầu cập nhật</strong>.',
+                'QLTT duyệt tới hết 18:00 ngày ' + lmEnd + '. Nhân viên không thu hồi được mục tiêu: để nhân viên sửa mục tiêu đã duyệt, QLTT bấm <strong>Yêu cầu cập nhật</strong>.',
               'The employee missed the Year-End self-assessment deadline (' + deadline + '). Goals sent for approval after it, including edited goals sent again, carry the <strong>Late goal</strong> label. ' +
                 'The line manager approves them until 18:00 on ' + lmEnd + '. The employee cannot withdraw goals: to let them change an approved goal, choose <strong>Request update</strong>.')
           // Nhân viên (gọn lại 07/10/2026): hai ý, mục tiêu nộp trễ tính từ ngày nào, và cách sửa mục tiêu đã duyệt
           : L('Bạn đã quá hạn Tự đánh giá cuối năm. Mục tiêu gửi duyệt từ ngày ' + lateFrom + ' (tạo mới hoặc sửa lại) có nhãn <strong>Mục tiêu nộp trễ</strong>. ' +
-                'Bạn <strong>không thu hồi được</strong> mục tiêu đã gửi; cần sửa mục tiêu đã duyệt thì nhờ Quản lý trực tiếp bấm <strong>Yêu cầu cập nhật</strong>.',
+                'Bạn <strong>không thu hồi được</strong> mục tiêu đã gửi; cần sửa mục tiêu đã duyệt thì nhờ QLTT bấm <strong>Yêu cầu cập nhật</strong>.',
               'Your Year-End self assessment is overdue. Goals sent for approval from ' + lateFrom + ' (new or edited) carry the <strong>Late goal</strong> label. ' +
                 'You <strong>cannot withdraw</strong> goals already sent; to change an approved goal, ask your line manager to choose <strong>Request update</strong>.')) + '</p>'
       };
@@ -399,7 +444,8 @@
   }
 
   function banner(o) {
-    return '<div class="submit-banner yer-sb2' + (o.cls ? ' ' + o.cls : '') + '">' +
+    var tone = o.tone ? ' sb-tone sb-' + o.tone : '';
+    return '<div class="submit-banner yer-sb2' + (o.cls ? ' ' + o.cls : '') + tone + '">' +
       '<div class="sb-icon"><i class="bx ' + (o.icon || 'bx-check-circle') + '"></i></div>' +
       '<div class="sb-info"><div class="sb-title">' + o.title + '</div>' +
         (o.sub ? '<div class="sb-sub">' + o.sub + '</div>' : '') + '</div>' +
@@ -407,6 +453,16 @@
       ((o.more || []).length ? '<div class="yer-sb-more">' + o.more.map(function (x) {
         return x.indexOf('<div') === 0 ? x : '<div class="sb-sub">' + x + '</div>'; }).join('') + '</div>' : '') +
     '</div>';
+  }
+  /* Icon AI Summary: hai ngôi sao lấp lánh (chị chốt 16/12/2026, thay bxs-magic-wand vì trông như cây bút chỉnh sửa). Boxicons không có hình này. */
+  function aiIcon() {
+    return '<svg class="yer-ai-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4.5l2.1 5.4 5.4 2.1-5.4 2.1L10 19.5l-2.1-5.4L2.500 12l5.400-2.100z"/>' +
+      '<path d="M18.500 2.500l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z"/></svg>';
+  }
+  /* Nút icon Lịch sử chỉnh sửa trong cụm nút của box, cạnh nút tải (E-05, M-06, chị chốt 16/12/2026). Tên hiện ngay trên nút khi rê chuột. */
+  function historyBtn(id, label) {
+    return '<span class="pms-tip"><button class="btn btn-outline sb-icon-action" type="button" id="' + id + '" aria-label="' + label + '">' +
+      '<i class="bx bx-history"></i></button><span class="pms-tip-body" role="tooltip">' + label + '</span></span>';
   }
   /* Đặt tooltip .pms-tip-body ngay trên nút (thiếu chỗ thì dưới), giữ trong màn hình, mũi tên chỉ đúng nút. */
   function placeTip(e) {
@@ -602,6 +658,8 @@
   }
 
   /* ── Nút Tiến trình đánh giá + popover (chị chọn phương án 1, 07/10/2026; dải quy trình đã bỏ ở mọi màn YER, 08/10/2026) ──
+     opts.link (YER, chị chốt 15/12/2026, góp ý UT C2 + H6): dạng chữ `Tiến trình k/n`, không viền, icon hành trình có chấm nhấp nháy,
+     đứng đầu cụm bên phải của hàng nút sát nội dung. Không có opts.link (màn Talent) thì giữ nút cũ.
      Nút nằm cạnh các nút thao tác của tab (M-06: trước AI Summary; E-05: trước Lưu nháp, Gửi; M-05: cuối hàng chọn vai).
      Nhãn nút cố định `Tiến trình đánh giá`, không ghi bước đang ở (chị chốt 08/10/2026). Bấm thì mở popover đủ các bước:
      người phụ trách, hạn, bước đang mở tô hồng.
@@ -617,13 +675,40 @@
         '<span class="yer-proc-name">' + esc(it.name) + (it.domain ? ' <span class="yer-proc-dom">(' + esc(it.domain) + ')</span>' : '') + '</span>' +
         '<span class="yer-proc-date">' + esc(it.date || '') + '</span></li>';
     }).join('');
-    return '<div class="yer-proc">' +
-      '<button type="button" class="btn btn-outline btn-sm yer-proc-btn" aria-haspopup="true" aria-expanded="false">' +
+    var trigger;
+    if (opts.link) {
+      /* Kiểu chữ của YER: số bước là bước đang mở, hoặc bước kế tiếp khi đang ở giữa hai bước; xong hết thì n/n */
+      var openIdx = -1, done = 0;
+      items.forEach(function (it, i) { if (it.state === 'open' && openIdx < 0) openIdx = i; if (it.state === 'done') done++; });
+      var k = openIdx >= 0 ? openIdx + 1 : Math.min(done + 1, items.length);
+      if (done === items.length) k = items.length;
+      var key = (opts.title || '') + '|' + k;
+      trigger = '<button type="button" class="yer-proc-btn yer-proc-link' + (procSeen(key) ? ' seen' : '') + '" data-proc-key="' + esc(key) + '"' +
+        ' aria-haspopup="true" aria-expanded="false" aria-label="' + esc((en ? 'Progress: step ' : 'Tiến trình: bước ') + k + '/' + items.length) + '">' +
+        '<span class="yer-proc-ico"><i class="bx bx-trip"></i><span class="yer-proc-ping"></span></span>' +
+        esc(en ? 'Progress' : 'Tiến trình') + '<span class="yer-proc-step">' + k + '/' + items.length + '</span>' +
+        '<i class="bx bx-chevron-down yer-proc-chev"></i></button>';
+    } else {
+      trigger = '<button type="button" class="btn btn-outline btn-sm yer-proc-btn" aria-haspopup="true" aria-expanded="false">' +
         '<i class="bx bx-directions"></i>' + esc(en ? 'Review progress' : 'Tiến trình đánh giá') +
-        '<i class="bx bx-chevron-down yer-proc-chev"></i></button>' +
+        '<i class="bx bx-chevron-down yer-proc-chev"></i></button>';
+    }
+    return '<div class="yer-proc">' + trigger +
       '<div class="yer-proc-pop" role="dialog" aria-label="' + esc(opts.title || '') + '" hidden>' +
         '<div class="yer-proc-hd">' + esc(opts.title || '') + '</div>' +
         '<ol class="yer-proc-list">' + rows + '</ol></div></div>';
+  }
+  /* Đã mở popover ở bước nào thì thôi nhấp nháy ở bước đó (lưu trên trình duyệt); sang bước mới thì khóa mới, nhấp nháy lại */
+  function procSeen(key) {
+    try { return !!JSON.parse(localStorage.getItem('pms-proc-seen') || '{}')[key]; } catch (e) { return false; }
+  }
+  function markProcSeen(key) {
+    try {
+      var m = JSON.parse(localStorage.getItem('pms-proc-seen') || '{}');
+      m[key] = true;
+      localStorage.setItem('pms-proc-seen', JSON.stringify(m));
+    } catch (e) { /* trình duyệt chặn lưu thì chỉ tắt trong lần xem này */ }
+    document.querySelectorAll('.yer-proc-link[data-proc-key]').forEach(function (b) { if (b.dataset.procKey === key) b.classList.add('seen'); });
   }
   function closeProc(except) {
     document.querySelectorAll('.yer-proc-pop').forEach(function (pop) {
@@ -642,6 +727,7 @@
       closeProc(pop);
       pop.hidden = !open;
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open && btn.dataset.procKey) markProcSeen(btn.dataset.procKey);
       return;
     }
     if (!(e.target.closest && e.target.closest('.yer-proc-pop'))) closeProc(null);
@@ -911,6 +997,8 @@
 
   window.PMSUi = {
     rating: rating,
+    historyBtn: historyBtn,
+    aiIcon: aiIcon,
     banner: banner,
     lateGoalChip: lateGoalChip,
     procMenu: procMenu,

@@ -19,6 +19,12 @@ Nhân viên trễ hạn Tự đánh giá cuối năm (07/10/2026): tab `#mpanel-
 
 Bộ cũ E-01, M-01 (bản sao trước khi có tab Cuối năm) đã được gộp vào E-05, M-05. Mọi link đã trỏ sang bộ mới.
 
+## Thuật ngữ
+
+- **Thuật ngữ (15/12/2026):** chữ hiển thị tiếng Việt ở tab này đổi theo bảng thuật ngữ chung của đợt chỉnh YER sau UT: `QLTT`,
+  `QL cấp 2`, `HOD`, `Ngày làm cuối`, `Đổi chế độ xem`, `NV báo cáo trực tiếp / gián tiếp`. Bảng đầy đủ ở
+  `docs/modules/yer/YER-SPEC.md` §19.1. Câu trích trong spec của module này viết trước ngày đó còn dùng tên cũ.
+
 ## Tài liệu
 
 - `GOAL-SPEC.md`: rule Goal setting. Chị đã duyệt ngày 27/09/2026, §12 là 8 điểm đã chốt.

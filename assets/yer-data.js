@@ -28,9 +28,9 @@
     myrOnboardCutoff: '2026-04-01', // onboard sau ngày này không thuộc kỳ giữa năm
     steps: [
       { key: 'self',    from: '2027-01-05', to: '2027-01-18', vi: 'Tự đánh giá',            en: 'Self Assessment' },
-      { key: 'lm',      from: '2027-01-19', to: '2027-02-08', vi: 'Quản lý trực tiếp',      en: 'Line Manager' },
-      { key: 'lm2',     from: '2027-02-09', to: '2027-02-22', vi: 'Quản lý cấp 2',          en: 'Second-level Manager' },
-      { key: 'hod',     from: '2027-02-23', to: '2027-03-08', vi: 'Trưởng đơn vị',          en: 'Head of Department' },
+      { key: 'lm',      from: '2027-01-19', to: '2027-02-08', vi: 'QLTT',                   en: 'Line Manager' },
+      { key: 'lm2',     from: '2027-02-09', to: '2027-02-22', vi: 'QL cấp 2',               en: 'Second-level Manager' },
+      { key: 'hod',     from: '2027-02-23', to: '2027-03-08', vi: 'HOD',                    en: 'Head of Division' },
       { key: 'tr',      from: '2027-03-09', to: '2027-03-22', vi: 'Total Reward tải điểm',  en: 'Total Reward Upload' },
       { key: 'hrd',     from: '2027-03-23', to: '2027-04-05', vi: 'HR Director duyệt',      en: 'HR Director Approval' },
       { key: 'publish', from: '2027-04-06', to: '2027-04-06', vi: 'Công bố kết quả',        en: 'Publish Results' }
@@ -158,6 +158,29 @@
     { id: 'y14', name: 'Đinh Gia Hân', login: 'han.dinh', ini: 'GH', div: 'OPS', dept: 'Operations', team: 'Merchant Support', pos: 'Operations Specialist', lvl: 'lm1', goals: [
       { id: 'yg36', type: 'what', title: 'Giảm thời gian phản hồi yêu cầu của đối tác', result: 'Thời gian phản hồi trung bình dưới 3 giờ làm việc.', status: 'draft', s: '01/01', e: '31/12', prio: 'h', comments: [] },
       { id: 'yg37', type: 'dev', title: 'Nâng cao kỹ năng vận hành công cụ hỗ trợ đối tác', result: 'Thành thạo và hướng dẫn lại cho 3 thành viên trong nhóm.', status: 'approved', s: '01/04', e: '30/11', prio: null, comments: [] }
+    ] },
+    // y17 — QLTT cũng là Quản lý cấp 2 (Nguyễn Hải Đăng): hết hạn QLTT, điểm QLTT tự chép sang cột QL cấp 2 (§6, chị chốt 15/12/2026)
+    { id: 'y17', name: 'Hồ Minh Khang', login: 'khang.ho', ini: 'HK', div: 'ITC', dept: 'Backend', team: 'Platform', pos: 'Software Engineer', lvl: 'lm2',
+      mgr: { name: 'Nguyễn Hải Đăng', login: 'dang.nguyen', ini: 'NĐ' }, mgr2: { name: 'Nguyễn Hải Đăng', login: 'dang.nguyen', ini: 'NĐ' }, goals: [
+      { id: 'yg42', type: 'what', title: 'Tách dịch vụ thanh toán định kỳ khỏi hệ thống lõi', result: 'Dịch vụ chạy độc lập, không sự cố P1 trong 6 tháng sau khi tách.', status: 'approved', s: '01/01', e: '31/12', prio: 'h', comments: [] },
+      { id: 'yg43', type: 'dev', title: 'Nâng cao kỹ năng thiết kế hệ thống phân tán', result: 'Hoàn thành khóa thiết kế hệ thống và trình bày 2 bản thiết kế nội bộ.', status: 'approved', s: '01/02', e: '30/11', prio: null, comments: [] }
+    ] },
+    /* y18, y19, y20 — HRBP đổi người đánh giá (PIC) giữa timeline (§13.3, chị chốt 15/12/2026): QLTT, QL cấp 2, HOD. Người cũ đã
+       gửi, người mới thấy và sửa được. y18 ở danh sách QLTT, y19 ở danh sách QL cấp 2, y20 ở danh sách HOD. */
+    { id: 'y18', name: 'Lâm Ngọc Trâm', login: 'tram.lam', ini: 'LT', div: 'ITC', dept: 'Backend', team: 'Payment Core', pos: 'Software Engineer', lvl: 'lm1',
+      // QLTT trên hồ sơ trước khi HRBP đổi (30/01); sau ngày đổi, người phụ trách là người mới trong picChanges
+      mgr: { name: 'Trần Quang Huy', login: 'huy.tran', ini: 'TH' }, goals: [
+      { id: 'yg44', type: 'what', title: 'Tối ưu thời gian xử lý giao dịch hoàn tiền', result: 'Thời gian hoàn tiền trung bình dưới 2 giờ.', status: 'approved', s: '01/01', e: '31/12', prio: 'h', comments: [] },
+      { id: 'yg45', type: 'dev', title: 'Hoàn thành khóa kiến trúc hướng sự kiện', result: 'Áp dụng vào 1 luồng hoàn tiền mới.', status: 'approved', s: '01/03', e: '30/11', prio: null, comments: [] }
+    ] },
+    { id: 'y19', name: 'Đoàn Minh Tuấn', login: 'tuan.doan', ini: 'ĐT', div: 'ITC', dept: 'Frontend', team: 'Frontend App', pos: 'Senior Frontend Engineer', lvl: 'lm2',
+      mgr2: { name: 'Phạm Thành Long', login: 'long.pham', ini: 'PL' }, goals: [
+      { id: 'yg46', type: 'what', title: 'Chuẩn hóa thư viện giao diện dùng chung', result: '5 ứng dụng nội bộ dùng chung một thư viện.', status: 'approved', s: '01/01', e: '31/12', prio: 'h', comments: [] },
+      { id: 'yg47', type: 'dev', title: 'Kèm cặp 2 kỹ sư frontend mới', result: 'Hai kỹ sư tự nhận task mức trung bình sau 3 tháng.', status: 'approved', s: '01/02', e: '30/11', prio: null, comments: [] }
+    ] },
+    { id: 'y20', name: 'Trịnh Bảo Ngọc', login: 'ngoc.trinh', ini: 'TN', div: 'ITC', dept: 'Data', team: 'Data Platform', pos: 'Data Engineer', lvl: 'hod', goals: [
+      { id: 'yg48', type: 'what', title: 'Xây dựng kho dữ liệu giao dịch theo thời gian thực', result: 'Độ trễ dữ liệu dưới 5 phút cho 3 nhóm báo cáo.', status: 'approved', s: '01/01', e: '31/12', prio: 'h', comments: [] },
+      { id: 'yg49', type: 'dev', title: 'Chứng chỉ Data Engineer trên nền tảng cloud', result: 'Thi đậu và chuẩn hóa 2 pipeline theo chuẩn mới.', status: 'approved', s: '01/02', e: '30/11', prio: null, comments: [] }
     ] }
   ];
 
@@ -258,7 +281,7 @@
 
   /* ── 5. Sự kiện YER đã xảy ra (chỉ ghi hành động thật) ───
      Trạng thái hiển thị được SUY RA theo "ngày hệ thống" ở yer-model.js:
-     auto-sync, quá hạn... đều tính runtime, không hardcode.  */
+     quá hạn... đều tính runtime, không hardcode.  */
   var Y = {};
 
   /* Mọi mốc dựng sẵn có giờ, để lịch sử chỉnh sửa của Nhân viên lần gửi nào cũng ghi giờ (§8.2).
@@ -298,14 +321,14 @@
       comments: { what: 'Các mục tiêu chính hoàn thành nhưng một số hạng mục trễ so với mốc cam kết.', dev: 'Cần đặt lộ trình phát triển cụ thể hơn cho năm sau.', how: 'Phối hợp tốt trong nhóm, cần chủ động chia sẻ thông tin sớm hơn.' } })
   };
 
-  // s04 — LM không đánh giá tới hết hạn, hệ thống tự đồng bộ điểm từ NV
+  // s04 — LM không đánh giá tới hết hạn: cột QLTT để trống, hồ sơ vẫn đi tiếp vì NV đã tự đánh giá (§6, 15/12/2026)
   Y.e14 = {
     scenario: 's04',
     self: ev('2027-01-15', { overall: { score: 3.5, comment: 'Tôi hoàn thành phần lớn mục tiêu đề ra, một số hạng mục nghiên cứu còn dở dang.' },
       comments: { what: 'Mô hình gợi ý đã lên production và đang theo dõi hiệu quả.', dev: 'Khóa học hoàn thành 70%, dự kiến xong trong quý 1 năm sau.', how: 'Giữ tinh thần học hỏi và chủ động đề xuất cải tiến.' } })
   };
 
-  // s05 — LM2 không chấm tới hết hạn, hệ thống đồng bộ điểm từ LM
+  // s05 — LM2 không chấm tới hết hạn: cột QL cấp 2 để trống, hồ sơ vẫn đi tiếp (§6, 15/12/2026)
   Y.e15 = {
     scenario: 's05',
     self: ev('2027-01-11', { overall: { score: 4, comment: 'Các mục tiêu về chất lượng ứng dụng iOS đều đạt và vượt chỉ tiêu crash-free.' },
@@ -314,7 +337,7 @@
       comments: { what: 'Chỉ số crash-free đạt mức tốt nhất từ trước tới nay.', dev: 'Việc áp dụng SwiftUI giúp rút ngắn thời gian phát triển.', how: 'Tinh thần trách nhiệm cao với chất lượng sản phẩm.' } })
   };
 
-  // s06 — HOD không thao tác tới hết hạn, hồ sơ giữ trạng thái chờ, không đồng bộ
+  // s06 — HOD không thao tác tới hết hạn: cột HOD để trống, hồ sơ vẫn đi tiếp
   Y.e16 = {
     scenario: 's06',
     self: ev('2027-01-14', { overall: { score: 4, comment: 'Nền tảng CI/CD năm nay ổn định hơn rõ rệt và giảm đáng kể thời gian chờ của các nhóm phát triển.' },
@@ -397,12 +420,9 @@
   // s08 — thiếu mục tiêu, không đủ điều kiện đánh giá
   Y.y1 = { scenario: 's08' };
 
-  // s10 — thai sản nhưng tự nguyện tự đánh giá
-  Y.y2 = {
-    scenario: 's10',
-    self: ev('2027-01-15', { voluntary: true, overall: { score: 3.5, comment: 'Tôi vẫn muốn ghi nhận lại kết quả công việc trong giai đoạn làm việc trước khi nghỉ chế độ.' },
-      comments: { what: 'Bộ test case nạp rút hoàn thành 90% trước khi nghỉ chế độ.', dev: 'Đã chuyển đổi 30 test case sang Playwright và bàn giao tài liệu.', how: 'Bàn giao chủ động, hỗ trợ người tiếp nhận trong 2 tuần đầu.' } })
-  };
+  // s10 — thai sản, đủ mục tiêu, không tự đánh giá: QLTT đánh giá trong bước của mình (nv26 - lm28, chị chốt 18/10/2026).
+  // Ca thai sản tự nguyện tự đánh giá đã có ở e6, e11, nên y2 bỏ bản tự đánh giá để có ca không tự đánh giá.
+  Y.y2 = { scenario: 's10' };
 
   // s11 — đổi quản lý trước hạn chốt, quản lý cũ đã chốt một số mục tiêu
   Y.y3 = {
@@ -533,6 +553,39 @@
     { id: 'yg41', type: 'dev', title: 'Nâng cao kỹ năng phân tích thử nghiệm A/B', result: 'Hoàn thành khóa học, thiết kế và đọc kết quả 3 thử nghiệm cho nhóm Wallet.',
       prio: null, s: '01/03', e: '30/11', comments: [], updateAt: '2027-01-26', sentAt: '2027-01-28', approvedAt: '2027-01-29' }
   ];
+  // QLTT cũng là Quản lý cấp 2 (chị chốt 15/12/2026, §6): QLTT gửi 03/02, hết hạn QLTT 08/02 thì điểm tự chép sang cột QL cấp 2
+  Y.y17 = {
+    self: ev('2027-01-14', { overall: { score: 4, comment: 'Dịch vụ thanh toán định kỳ đã tách xong và vận hành ổn định.' },
+      comments: { what: 'Tách dịch vụ đúng hạn, không phát sinh sự cố P1.', dev: 'Hoàn thành khóa thiết kế hệ thống và chia sẻ 2 bản thiết kế.', how: 'Chủ động phối hợp với các nhóm phụ thuộc.' } }),
+    lm: ev('2027-02-03', { overall: { score: 4, comment: 'Hoàn thành tốt việc tách dịch vụ, chất lượng ổn định.' },
+      comments: { what: 'Bàn giao đúng hạn, vận hành ổn định.', dev: 'Áp dụng tốt kiến thức thiết kế vào dự án.', how: 'Phối hợp tốt với các nhóm liên quan.' } })
+  };
+  /* Đổi PIC giữa timeline (§13.3, chị chốt 15/12/2026). Bản đã gửi của người cũ ghi `by`; picChanges: [{ role, at, from, to }]. */
+  var OLD_LM = { name: 'Trần Quang Huy', login: 'huy.tran', ini: 'TH' };
+  var OLD_LM2 = { name: 'Phạm Thành Long', login: 'long.pham', ini: 'PL' };
+  var OLD_HOD = { name: 'Lê Hoàng Minh', login: 'minh.le', ini: 'LM' };
+  var A = window.PMS_YER_ACTORS;
+  function selfOf(at, score) {
+    return ev(at, { overall: { score: score, comment: 'Các mục tiêu chính đều đạt, một số hạng mục vượt kế hoạch.' },
+      comments: { what: 'Mục tiêu công việc đạt và vượt chỉ tiêu.', dev: 'Hoàn thành kế hoạch phát triển.', how: 'Chủ động phối hợp với các nhóm.' } });
+  }
+  function lmOf(at, score, by) {
+    return ev(at, { by: by, overall: { score: score, comment: 'Kết quả tốt, đóng góp rõ cho nhóm.' },
+      comments: { what: 'Hoàn thành đúng cam kết.', dev: 'Có tiến bộ rõ trong năm.', how: 'Tinh thần hợp tác tốt.' } });
+  }
+  // y18: QLTT cũ (huy.tran) gửi 27/01, HRBP đổi sang QLTT mới (thanh.le) ngày 30/01, còn trong timeline QLTT
+  Y.y18 = { self: selfOf('2027-01-14', 4), lm: lmOf('2027-01-27', 4, OLD_LM),
+    picChanges: [{ role: 'lm', at: '2027-01-30', from: OLD_LM, to: { name: LM.name, login: LM.login, ini: LM.ini } }] };
+  // y19: QL cấp 2 cũ (long.pham) lưu điểm 11/02, HRBP đổi sang QL cấp 2 mới (dang.nguyen) ngày 13/02
+  Y.y19 = { self: selfOf('2027-01-13', 4), lm: lmOf('2027-01-29', 4),
+    lm2: ev('2027-02-11', { score: 3.5, comment: 'Đồng thuận phần lớn với Quản lý trực tiếp.', source: 'manual', by: OLD_LM2 }),
+    picChanges: [{ role: 'lm2', at: '2027-02-13', from: OLD_LM2, to: { name: 'Nguyễn Hải Đăng', login: 'dang.nguyen', ini: 'NĐ' } }] };
+  // y20: HOD cũ (minh.le) lưu điểm 25/02, HRBP đổi sang HOD mới (anh.pham) ngày 27/02
+  Y.y20 = { self: selfOf('2027-01-12', 4.5), lm: lmOf('2027-01-28', 4.5),
+    lm2: ev('2027-02-12', { score: 4.5, comment: 'Đồng thuận với Quản lý trực tiếp.', source: 'manual' }),
+    hod: ev('2027-02-25', { score: 4, comment: 'Cần thêm thời gian kiểm chứng tác động.', source: 'manual', by: OLD_HOD }),
+    picChanges: [{ role: 'hod', at: '2027-02-27', from: OLD_HOD, to: A.hod }] };
+
   // Danh sách Quản lý cấp 2, Trưởng đơn vị có hồ sơ nộp bổ sung lần 3 mà QLTT chấm vượt mức tối đa 3 (05/10/2026)
   Y.e7 = lateSeed('s31', '2027-01-28', scoresOf('e7', [3, 3]), 3);
   Y.e7.lm = ev('2027-02-05', { overall: { score: 3.5, comment: 'Kết quả tốt nhưng cần nộp hồ sơ đúng hạn.' },
@@ -633,132 +686,147 @@
     { id: 'r-nv',  role: 'nv',  vi: 'Nhân viên',           en: 'Employee' },
     { id: 'r-lm',  role: 'lm',  vi: 'Quản lý trực tiếp',   en: 'Line Manager' },
     { id: 'r-lm2', role: 'lm2', vi: 'Quản lý cấp 2',       en: 'Second-level Manager' },
-    { id: 'r-hod', role: 'hod', vi: 'Trưởng đơn vị',      en: 'Head of Department' }
+    { id: 'r-hod', role: 'hod', vi: 'Trưởng đơn vị',      en: 'Head of Division' }
   ];
 
   /* Nhóm tình huống trên thanh demo M-06 (sắp lại 04/10/2026): theo vai đang xem, rồi Trước / Trong / Sau bước của chính vai đó,
      gọi đúng tên bước trên dải quy trình, nên tên nhóm luôn khớp với bước đang mở trên màn. Nhóm Trong bước của QLTT có ba nhóm con.
      Mỗi tình huống là một giao diện khác nhau ở đúng một ngày. */
+  /* Thanh demo sắp lại 15/12/2026 (chị chọn: theo vai, rồi theo mốc): MỘT ô chọn tình huống chung cho E-05, M-05, M-06, đủ mọi
+     tình huống; nhóm theo vai, trong vai theo mốc thời gian; nhóm `Danh sách nhân viên` là tình huống của màn M-05. */
   window.PMS_YER_SUBGROUPS = [
+    { id: 'nv-self',     vi: 'Nhân viên - Trong thời gian Tự đánh giá', en: 'Employee - During the self assessment' },
+    { id: 'nv-after',    vi: 'Nhân viên - Sau hạn Tự đánh giá (đã gửi đúng hạn, thai sản)', en: 'Employee - After the self assessment deadline (on time, maternity)' },
+    { id: 'nv-late',     vi: 'Nhân viên - Quá hạn, đang trong các lần nhắc', en: 'Employee - Overdue, during the reminders' },
+    { id: 'nv-latedone', vi: 'Nhân viên - Đã nộp bổ sung', en: 'Employee - Late submission done' },
+    { id: 'nv-nosubmit', vi: 'Nhân viên - Không nộp sau 4 lần nhắc', en: 'Employee - Not submitted after 4 reminders' },
     { id: 'lm-pre',     vi: 'QLTT - Trước bước Quản lý trực tiếp', en: 'Line manager - Before the line manager step' },
     { id: 'lm-in-std',  vi: 'QLTT - Trong bước Quản lý trực tiếp: Hồ sơ cần đánh giá', en: 'Line manager - In the step: profiles to review' },
     { id: 'lm-in-late', vi: 'QLTT - Trong bước Quản lý trực tiếp: Nộp bổ sung Tự đánh giá', en: 'Line manager - In the step: late self assessment' },
     { id: 'lm-in-done', vi: 'QLTT - Trong bước Quản lý trực tiếp: QLTT đã gửi', en: 'Line manager - In the step: review submitted' },
     { id: 'lm-post',    vi: 'QLTT - Sau bước Quản lý trực tiếp', en: 'Line manager - After the line manager step' },
+    { id: 'lm-list',    vi: 'QLTT - Danh sách nhân viên (M-05)', en: 'Line manager - Employee list (M-05)' },
     { id: 'lm2-pre',    vi: 'Quản lý cấp 2 - Trước bước Quản lý cấp 2', en: 'Second-level manager - Before the step' },
     { id: 'lm2-in',     vi: 'Quản lý cấp 2 - Trong bước Quản lý cấp 2', en: 'Second-level manager - In the step' },
     { id: 'lm2-post',   vi: 'Quản lý cấp 2 - Sau bước Quản lý cấp 2', en: 'Second-level manager - After the step' },
+    { id: 'lm2-list',   vi: 'Quản lý cấp 2 - Danh sách nhân viên (M-05)', en: 'Second-level manager - Employee list (M-05)' },
     { id: 'hod-pre',    vi: 'Trưởng đơn vị - Trước bước Trưởng đơn vị', en: 'Head of department - Before the step' },
     { id: 'hod-in',     vi: 'Trưởng đơn vị - Trong bước Trưởng đơn vị', en: 'Head of department - In the step' },
-    { id: 'hod-post',   vi: 'Trưởng đơn vị - Sau bước Trưởng đơn vị', en: 'Head of department - After the step' }
+    { id: 'hod-post',   vi: 'Trưởng đơn vị - Sau bước Trưởng đơn vị', en: 'Head of department - After the step' },
+    { id: 'hod-list',   vi: 'Trưởng đơn vị - Danh sách nhân viên (M-05)', en: 'Head of department - Employee list (M-05)' }
   ];
 
   window.PMS_YER_SCENARIOS = [
     /* ── Nhân viên ──
        Chốt 28/09/2026: mọi hồ sơ demo của Nhân viên đều là một tình huống có số, không còn nhóm
        Hồ sơ khác (chọn hồ sơ lẻ thì ngày hệ thống không khớp với câu chuyện của hồ sơ). */
-    { id: 'nv01', g: 'r-nv', emp: 'e7', role: 'nv', date: '2027-01-12', screen: 'E-05',
+    { id: 'nv01', g: 'r-nv', sub: 'nv-self', emp: 'e7', role: 'nv', date: '2027-01-12', screen: 'E-05',
       vi: 'Đủ mục tiêu, chưa tự đánh giá', en: 'Goals complete, not self-assessed yet',
       wvi: 'Luồng chuẩn: form tự đánh giá mở đầy đủ, có Lưu nháp và Gửi tự đánh giá.',
       wen: 'The standard flow: the full self-assessment form with Save draft and Submit.' },
     // goalsFromData: tab Danh sách mục tiêu hiện đúng mục tiêu của hồ sơ, không dùng bản tĩnh (chị chốt 23/10/2026, PMSYer.goalTabFromData)
-    { id: 'nv02', g: 'r-nv', emp: 'y13', role: 'nv', date: '2027-01-12', screen: 'E-05', goalsFromData: true,
+    { id: 'nv02', g: 'r-nv', sub: 'nv-self', emp: 'y13', role: 'nv', date: '2027-01-12', screen: 'E-05', goalsFromData: true,
       vi: 'Thiếu mục tiêu công việc', en: 'Work goal missing',
       wvi: 'Vẫn tự đánh giá và lưu nháp được. Lưu nháp thì nhắc bổ sung mục tiêu; nút Gửi tự đánh giá bị khóa tới khi đủ mục tiêu. Tab Danh sách mục tiêu có mục tiêu công việc còn ở Nháp và mục tiêu phát triển Đã duyệt.',
       wen: 'The employee can still self-assess and save a draft. Saving reminds them to add the goal; submit stays locked until goals are complete. The Goal list tab shows the work goal still in Draft and the approved development goal.' },
-    { id: 'nv03', g: 'r-nv', emp: 'y1', role: 'nv', date: '2027-01-12', screen: 'E-05',
+    { id: 'nv03', g: 'r-nv', sub: 'nv-self', emp: 'y1', role: 'nv', date: '2027-01-12', screen: 'E-05',
       vi: 'Thiếu mục tiêu phát triển', en: 'Development goal missing',
       wvi: 'Giống nv02 nhưng thiếu loại mục tiêu còn lại. Khối Lưu ý của tab Đánh giá cuối năm nói đúng loại còn thiếu.',
       wen: 'Same as nv02 with the other goal type missing. The note on the Year-End tab names the missing type.' },
-    { id: 'nv04', g: 'r-nv', emp: 'y11', role: 'nv', date: '2027-01-12', screen: 'E-05',
+    { id: 'nv04', g: 'r-nv', sub: 'nv-self', emp: 'y11', role: 'nv', date: '2027-01-12', screen: 'E-05',
       vi: 'Thiếu cả hai loại mục tiêu', en: 'Both goal types missing',
       wvi: 'Chưa có mục tiêu nào được duyệt: hai bảng mục tiêu trống, vẫn chấm được Mục tiêu hành vi và điểm toàn diện để lưu nháp.',
       wen: 'No approved goals: both goal tables are empty, but behavioral goals and the overall rating can still be drafted.' },
-    { id: 'nv05', g: 'r-nv', emp: 'y2', role: 'nv', date: '2027-01-12', screen: 'E-05',
+    { id: 'nv05', g: 'r-nv', sub: 'nv-self', emp: 'y2', role: 'nv', date: '2027-01-12', screen: 'E-05',
       vi: 'Đang nghỉ thai sản', en: 'On maternity leave',
       wvi: 'Không bắt buộc tự đánh giá, nhưng vẫn làm được nếu muốn.',
       wen: 'Self assessment is not required, but is still available if wanted.' },
-    { id: 'nv06', g: 'r-nv', fresh: true, emp: 'y10', role: 'nv', date: '2027-01-22', screen: 'E-05',
+    // Cùng hồ sơ nv05, đã qua hạn Tự đánh giá mà không làm (chị chốt 18/10/2026)
+    { id: 'nv26', g: 'r-nv', sub: 'nv-after', emp: 'y2', role: 'nv', date: '2027-01-22', screen: 'E-05',
+      vi: 'Nghỉ thai sản, không tự đánh giá - bước QLTT', en: 'Maternity leave, no self assessment - line manager step',
+      wvi: 'Khối Lưu ý nói hạn Tự đánh giá đã kết thúc và Tiếp theo: Quản lý trực tiếp đánh giá cho nhân viên tới hết hạn của QLTT. Không có việc gì cho nhân viên, các ô đều khóa.',
+      wen: 'The note says the self-assessment deadline has passed and Next: the line manager reviews until the manager deadline. Nothing to do for the employee; all fields are locked.' },
+    { id: 'nv06', g: 'r-nv', sub: 'nv-late', fresh: true, emp: 'y10', role: 'nv', date: '2027-01-22', screen: 'E-05',
       vi: 'Quá hạn, thiếu mục tiêu phát triển - lần nhắc 2', en: 'Overdue, development goal missing - reminder 2',
       wvi: 'Khối quá hạn ở lần nhắc 2. Nhập và lưu nháp được ngay, nút Gửi khóa tới khi mục tiêu được duyệt. Tab Danh sách mục tiêu không còn nút Thu hồi.',
       wen: 'The overdue box at reminder 2. The employee can fill in and save a draft right away; Submit stays locked until the goal is approved. The Goal list tab has no Withdraw.' },
-    { id: 'nv07', g: 'r-nv', emp: 'e10', role: 'nv', date: '2027-01-14', screen: 'E-05',
+    { id: 'nv07', g: 'r-nv', sub: 'nv-self', emp: 'e10', role: 'nv', date: '2027-01-14', screen: 'E-05',
       vi: 'Đã gửi tự đánh giá - còn chỉnh sửa được', en: 'Submitted - still editable',
-      wvi: 'Banner đã hoàn thành có nút Chỉnh sửa tới hết hạn tự đánh giá và nút Lịch sử chỉnh sửa.',
-      wen: 'The completed banner offers Edit until the self-assessment deadline, plus the edit history.' },
-    { id: 'nv08', g: 'r-nv', emp: 'e10', role: 'nv', date: '2027-01-22', screen: 'E-05',
+      wvi: 'Box xanh Bạn đã hoàn thành Tự đánh giá, chỉnh sửa được tới hết hạn; có nút Chỉnh sửa và icon Lịch sử chỉnh sửa.',
+      wen: 'Green box: self assessment completed, editable until the deadline; Edit button and edit history icon.' },
+    { id: 'nv08', g: 'r-nv', sub: 'nv-after', emp: 'e10', role: 'nv', date: '2027-01-22', screen: 'E-05',
       vi: 'Đã gửi tự đánh giá - đã quá hạn chỉnh sửa', en: 'Submitted - editing closed',
-      wvi: 'Quá hạn tự đánh giá nên nút Chỉnh sửa biến mất, chỉ còn xem lại nội dung và lịch sử chỉnh sửa.',
-      wen: 'The deadline has passed, so Edit disappears; only the content and the edit history remain.' },
-    { id: 'nv09', g: 'r-nv', emp: 'y6', role: 'nv', date: '2027-01-08', screen: 'E-05',
+      wvi: 'Qua hạn Tự đánh giá: box vàng Đang chờ QLTT đánh giá, nút Chỉnh sửa mất, còn icon Lịch sử chỉnh sửa.',
+      wen: 'Past the deadline: yellow box awaiting the line manager, no Edit button, the edit history icon stays.' },
+    { id: 'nv09', g: 'r-nv', sub: 'nv-self', emp: 'y6', role: 'nv', date: '2027-01-08', screen: 'E-05',
       vi: 'Đã có ngày làm việc cuối cùng', en: 'Last working day already set',
       wvi: 'Badge Ngày làm việc cuối cùng nằm dưới box thông tin nhân viên. Nhân viên vẫn tự đánh giá theo hạn chung.',
       wen: 'The last-working-day badge sits under the employee info box. The employee self-assesses on the normal deadline.' },
-    { id: 'nv10', g: 'r-nv', emp: 'y3', role: 'nv', date: '2027-01-12', screen: 'E-05',
+    { id: 'nv10', g: 'r-nv', sub: 'nv-self', emp: 'y3', role: 'nv', date: '2027-01-12', screen: 'E-05',
       vi: 'Có mục tiêu đã đánh giá hoàn thành với Quản lý cũ', en: 'Goals already closed with the previous manager',
       wvi: 'Mục tiêu đã chốt hoàn thành có nhãn riêng, điểm đã khóa; cột Điểm QLTT ghi domain Quản lý cũ ngay dưới điểm.',
       wen: 'Closed goals carry their own label and a locked score; the manager column shows the previous manager domain under the score.' },
-    { id: 'nv11', g: 'r-nv', emp: 'e12', role: 'nv', date: '2027-03-04', screen: 'E-05',
+    { id: 'nv11', g: 'r-nv', sub: 'nv-after', emp: 'e12', role: 'nv', date: '2027-03-04', screen: 'E-05',
       vi: 'Có nhận xét của Quản lý cấp 2 và Trưởng đơn vị', en: 'Comments from the second-level manager and HOD',
       wvi: 'Đã tự đánh giá, có điểm QLTT. Cuối trang có thêm ô nhận xét của Quản lý cấp 2 và Trưởng đơn vị, không hiện điểm của hai cấp này.',
       wen: 'Self assessment done with line-manager scores. A comment box from the second-level manager and HOD is added at the bottom, without their ratings.' },
-    { id: 'nv12', g: 'r-nv', fresh: true, emp: 'y9', role: 'nv', date: '2027-01-19', screen: 'E-05',
+    { id: 'nv12', g: 'r-nv', sub: 'nv-late', fresh: true, emp: 'y9', role: 'nv', date: '2027-01-19', screen: 'E-05',
       vi: 'Quá hạn, đủ mục tiêu - lần nhắc 1', en: 'Overdue, goals complete - reminder 1',
       wvi: 'Đi trọn luồng: khối quá hạn, làm Tự đánh giá ngay bên dưới rồi gửi một lần, cuối cùng là banner đã nộp bổ sung. Lần 1 chưa có hình thức xử lý.',
       wen: 'The full flow: the overdue box, complete the self assessment below and submit once, then the late banner. Round 1 carries no measure.' },
-    { id: 'nv13', g: 'r-nv', fresh: true, emp: 'y14', role: 'nv', date: '2027-01-22', screen: 'E-05',
+    { id: 'nv13', g: 'r-nv', sub: 'nv-late', fresh: true, emp: 'y14', role: 'nv', date: '2027-01-22', screen: 'E-05',
       vi: 'Quá hạn, đã gửi mục tiêu còn thiếu, đang chờ duyệt - lần nhắc 2', en: 'Overdue, missing goal sent and pending - reminder 2',
       wvi: 'Mục tiêu công việc gửi duyệt ngày 21/01, sau hạn, nên có nhãn Mục tiêu nộp trễ và đang Chờ duyệt. Vẫn làm và lưu nháp được, chưa gửi được tới khi mục tiêu được duyệt.',
       wen: 'The work goal was sent on 21/01, after the deadline, so it is a late goal awaiting approval. The employee can fill in and save a draft, but cannot submit until it is approved.' },
-    { id: 'nv14', g: 'r-nv', fresh: true, emp: 'e8', role: 'nv', date: '2027-01-27', screen: 'E-05',
+    { id: 'nv14', g: 'r-nv', sub: 'nv-late', fresh: true, emp: 'e8', role: 'nv', date: '2027-01-27', screen: 'E-05',
       vi: 'Quá hạn, có bản nháp từ trước hạn - lần nhắc 3', en: 'Overdue with a draft saved before the deadline - reminder 3',
       wvi: 'Bản nháp lưu ngày 15/01 vẫn còn để làm tiếp. Hình thức xử lý của lần này là điểm toàn diện tối đa 3; popup gửi nhắc lại lần nhắc, số ngày trễ, hình thức xử lý và mục tiêu còn chờ duyệt.',
       wen: 'The draft saved on 15/01 is kept to continue. This round caps the overall rating at 3; the submit popup repeats the reminder, the days late, the measure and the goal still pending.' },
-    { id: 'nv15', g: 'r-nv', fresh: true, emp: 'y16', role: 'nv', date: '2027-02-01', screen: 'E-05',
+    { id: 'nv15', g: 'r-nv', sub: 'nv-late', fresh: true, emp: 'y16', role: 'nv', date: '2027-02-01', screen: 'E-05',
       vi: 'Quá hạn, mục tiêu sửa theo Yêu cầu cập nhật của QLTT - lần nhắc 4', en: 'Overdue, goal edited after an update request - reminder 4',
       wvi: 'QLTT bấm Yêu cầu cập nhật mục tiêu phát triển ngày 26/01, nhân viên sửa và gửi lại ngày 28/01 nên mục tiêu có nhãn Mục tiêu nộp trễ. Hình thức xử lý: cắt giảm một phần tiền thưởng và tạm hoãn 6 tháng.',
       wen: 'The manager requested an update of the development goal on 26/01; the employee sent it again on 28/01, so it is a late goal. Measure: bonus cut and a 6-month deferral.' },
-    { id: 'nv22', g: 'r-nv', fresh: true, emp: 'y11', role: 'nv', date: '2027-01-21', screen: 'E-05',
+    { id: 'nv22', g: 'r-nv', sub: 'nv-late', fresh: true, emp: 'y11', role: 'nv', date: '2027-01-21', screen: 'E-05',
       vi: 'Quá hạn, đã gửi 2 mục tiêu nộp trễ, đang chờ duyệt - lần nhắc 1', en: 'Overdue, 2 late goals sent and pending - reminder 1',
       wvi: 'Chưa có mục tiêu nào trước hạn. Ngày 20/01 nhân viên gửi một mục tiêu công việc và một mục tiêu phát triển: cả hai có nhãn Mục tiêu nộp trễ, đang Chờ duyệt. Chưa gửi Tự đánh giá được.',
       wen: 'No goals before the deadline. On 20/01 the employee sent one work goal and one development goal: both are late goals awaiting approval. The self assessment cannot be submitted yet.' },
-    { id: 'nv23', g: 'r-nv', fresh: true, emp: 'y11', role: 'nv', date: '2027-01-26', screen: 'E-05',
+    { id: 'nv23', g: 'r-nv', sub: 'nv-late', fresh: true, emp: 'y11', role: 'nv', date: '2027-01-26', screen: 'E-05',
       vi: 'Quá hạn, 2 mục tiêu nộp trễ đã được duyệt - lần nhắc 2', en: 'Overdue, 2 late goals approved - reminder 2',
       wvi: 'Cùng hồ sơ với nv22: QLTT duyệt hai mục tiêu ngày 25/01, sau hạn Tự đánh giá. Hai mục tiêu vào bảng đánh giá, vẫn mang nhãn Mục tiêu nộp trễ; nhân viên làm và gửi được.',
       wen: 'Same profile as nv22: the manager approved both goals on 25/01, after the deadline. They join the review table with the late goal label; the employee can complete and submit.' },
-    { id: 'nv24', g: 'r-nv', fresh: true, emp: 'y15', role: 'nv', date: '2027-01-27', screen: 'E-05',
+    { id: 'nv24', g: 'r-nv', sub: 'nv-late', fresh: true, emp: 'y15', role: 'nv', date: '2027-01-27', screen: 'E-05',
       vi: 'Quá hạn, đủ mục tiêu, còn 1 mục tiêu nộp trễ chờ duyệt - lần nhắc 3', en: 'Overdue, goals complete, 1 late goal pending - reminder 3',
       wvi: 'Đủ mục tiêu đã duyệt nên gửi được. Popup gửi nói còn 1 mục tiêu đang chờ duyệt: mục tiêu này không có trong bản gửi và không được đánh giá.',
       wen: 'Approved goals are complete, so the employee can submit. The submit popup says 1 goal is still pending: it is not in the submission and will not be rated.' },
-    { id: 'nv16', g: 'r-nv', fresh: true, emp: 'y9', role: 'nv', date: '2027-01-21', screen: 'E-05',
+    { id: 'nv16', g: 'r-nv', sub: 'nv-latedone', fresh: true, emp: 'y9', role: 'nv', date: '2027-01-21', screen: 'E-05',
       vi: 'Đã nộp bổ sung ở lần nhắc thứ 1', en: 'Late self assessment submitted at reminder 1',
       wvi: 'Mở ra là màn đã nộp: banner ghi ngày gửi và nhãn Trễ hạn; lần này chưa có hình thức xử lý nên không có dòng lần nhắc. Không có nút Chỉnh sửa.',
       wen: 'Opens on the submitted state: the banner shows the date and the Late label; no measure this round, so no reminder line. No Edit button.' },
-    { id: 'nv17', g: 'r-nv', fresh: true, emp: 'y14', role: 'nv', date: '2027-01-26', screen: 'E-05',
+    { id: 'nv17', g: 'r-nv', sub: 'nv-latedone', fresh: true, emp: 'y14', role: 'nv', date: '2027-01-26', screen: 'E-05',
       vi: 'Đã nộp bổ sung ở lần nhắc thứ 2', en: 'Late self assessment submitted at reminder 2',
       wvi: 'Mở ra là màn đã nộp: banner ghi ngày gửi và nhãn Trễ hạn; mục tiêu công việc mang nhãn Mục tiêu nộp trễ. Lần này chưa có hình thức xử lý.',
       wen: 'Opens on the submitted state: the banner shows the date and the Late label; the work goal carries the late goal label. No measure this round.' },
-    { id: 'nv18', g: 'r-nv', fresh: true, emp: 'e8', role: 'nv', date: '2027-01-29', screen: 'E-05',
+    { id: 'nv18', g: 'r-nv', sub: 'nv-latedone', fresh: true, emp: 'e8', role: 'nv', date: '2027-01-29', screen: 'E-05',
       vi: 'Đã nộp bổ sung ở lần nhắc thứ 3', en: 'Late self assessment submitted at reminder 3',
       wvi: 'Mở ra là màn đã nộp: banner ghi ngày gửi, nhãn Trễ hạn và dòng hình thức xử lý nộp ở lần nhắc thứ 3.',
       wen: 'Opens on the submitted state: the banner shows the date, the Late label and the measure for reminder 3.' },
-    { id: 'nv19', g: 'r-nv', fresh: true, emp: 'y16', role: 'nv', date: '2027-02-03', screen: 'E-05',
+    { id: 'nv19', g: 'r-nv', sub: 'nv-latedone', fresh: true, emp: 'y16', role: 'nv', date: '2027-02-03', screen: 'E-05',
       vi: 'Đã nộp bổ sung ở lần nhắc thứ 4', en: 'Late self assessment submitted at reminder 4',
       wvi: 'Mở ra là màn đã nộp: banner ghi ngày gửi, nhãn Trễ hạn và dòng hình thức xử lý nộp ở lần nhắc thứ 4.',
       wen: 'Opens on the submitted state: the banner shows the date, the Late label and the measure for reminder 4.' },
     /* Không nộp sau 4 lần nhắc nhở có ba trường hợp (chị chốt 08/10/2026), mỗi trường hợp một cặp Nhân viên - QLTT:
        đủ mục tiêu thì QLTT vẫn đánh giá (nv20 - lm08); thiếu mục tiêu thì dừng (nv21 - lm17); QLTT cũng không đánh giá tới hết
        hạn thì dừng (nv25 - lm27). */
-    { id: 'nv20', g: 'r-nv', emp: 'e13', role: 'nv', date: '2027-02-04', screen: 'E-05',
+    { id: 'nv20', g: 'r-nv', sub: 'nv-nosubmit', emp: 'e13', role: 'nv', date: '2027-02-04', screen: 'E-05',
       vi: 'Không nộp sau 4 lần nhắc, đủ mục tiêu: QLTT vẫn đánh giá', en: 'Not submitted after 4 reminders, goals complete: the manager still reviews',
       wvi: 'Một khối vàng: hạn nộp bổ sung đã kết thúc, QLTT sẽ tiếp tục đánh giá dựa trên mục tiêu đã duyệt tới hết 08/02, và hình thức kỷ luật; các ô đều khóa.',
       wen: 'One yellow notice: the late window has closed, the line manager continues on approved goals until 08/02, and disciplinary action; all fields are locked.' },
     // Cùng hồ sơ với nv06 nhưng đã qua hạn nộp bổ sung. fresh: bản nháp làm thử ở nv06 không lọt sang đây.
-    { id: 'nv21', g: 'r-nv', fresh: true, emp: 'y10', role: 'nv', date: '2027-02-05', screen: 'E-05',
+    { id: 'nv21', g: 'r-nv', sub: 'nv-nosubmit', fresh: true, emp: 'y10', role: 'nv', date: '2027-02-05', screen: 'E-05',
       vi: 'Không nộp sau 4 lần nhắc, thiếu mục tiêu: Không đánh giá', en: 'Not submitted after 4 reminders, goal missing: not evaluated',
       wvi: 'Khối vàng Dừng quy trình đánh giá cuối năm: câu đầu nói quy trình dừng, không có điểm; Lý do nói không nộp sau 4 lần nhắc và còn thiếu mục tiêu phát triển; rồi hình thức xử lý.',
       wen: 'A yellow Review stopped block: the review stops with no rating; the reason names the missed reminders and the missing development goal; then the measure.' },
-    { id: 'nv25', g: 'r-nv', emp: 'e2', role: 'nv', date: '2027-02-12', screen: 'E-05',
+    { id: 'nv25', g: 'r-nv', sub: 'nv-nosubmit', emp: 'e2', role: 'nv', date: '2027-02-12', screen: 'E-05',
       vi: 'Không nộp sau 4 lần nhắc, QLTT không đánh giá: Không đánh giá', en: 'Not submitted after 4 reminders, no manager review: not evaluated',
       wvi: 'Khối vàng Dừng quy trình đánh giá cuối năm: câu đầu nói quy trình dừng, không có điểm; Lý do nói không nộp sau 4 lần nhắc và QLTT không đánh giá tới hết 08/02; rồi hình thức xử lý.',
       wen: 'A yellow Review stopped block: the review stops with no rating; the reason names the missed reminders and no manager review by 08/02; then the measure.' },
@@ -770,16 +838,16 @@
        Tình huống M-05 không có sub. */
     { id: 'lm01', g: 'r-lm', sub: 'lm-pre', emp: 'e10', role: 'lm', date: '2027-01-14', screen: 'M-06', pair: 'nv07',
       vi: 'NV đã hoàn thành Tự đánh giá', en: 'Employee completed the self assessment',
-      wvi: 'Banner xanh Nhân viên đã hoàn thành Tự đánh giá; QLTT chỉ xem, khối Lưu ý nói ngày mở bước QLTT.',
-      wen: 'Green banner for the completed self assessment; view only, the note gives the opening date of the manager step.' },
+      wvi: 'Box xanh Nhân viên đã hoàn thành Tự đánh giá, còn chỉnh sửa tới 18/01. Chưa tới bước QLTT nên chưa báo chờ QLTT; QLTT chỉ xem.',
+      wen: 'Green box: the employee completed the self assessment and can edit until 18/01. The manager step has not opened, so nothing awaits the manager; view only.' },
     { id: 'lm02', g: 'r-lm', sub: 'lm-pre', emp: 'y6', role: 'lm', date: '2027-01-08', screen: 'M-06', pair: 'nv09',
       vi: 'NV chưa hoàn thành Tự đánh giá, có LWD', en: 'Employee not self-assessed yet, last working day set',
-      wvi: 'Banner xám Nhân viên chưa hoàn thành Tự đánh giá; khối Lưu ý nhắc Nhân viên và QLTT hoàn thành đánh giá khi nhân viên còn làm việc.',
-      wen: 'Grey banner for the pending self assessment; the note says the employee and manager must finish while the employee is still working.' },
+      wvi: 'Box vàng chỉ có một dòng Nhân viên chưa Tự đánh giá, hạn chót 18/01. Chưa tới bước QLTT nên không nhắc việc của QLTT; Ngày làm cuối ở nhãn dưới thẻ nhân viên.',
+      wen: 'Yellow box with one line: not self-assessed yet, due 18/01. The manager step has not opened, so no manager task is shown; the last working day is the badge under the employee card.' },
     { id: 'lm03', g: 'r-lm', sub: 'lm-pre', emp: 'e4', role: 'lm', date: '2027-01-12', screen: 'M-06',
       vi: 'NV nghỉ thai sản', en: 'Employee on maternity leave',
-      wvi: 'Khối hướng dẫn ba bước cho nhân viên thai sản; chưa thêm mục tiêu hay chấm được cho tới ngày mở bước QLTT.',
-      wen: 'The three-step maternity guide; goals and ratings wait until the manager step opens.' },
+      wvi: 'Box vàng một dòng Nhân viên đang nghỉ thai sản, không bắt buộc Tự đánh giá. Từ 19/01 (lm07) mới có khối hướng dẫn ba bước.',
+      wen: 'One-line yellow box: on maternity leave, self assessment not required. The three-step guide appears from 19/01 (lm07).' },
     { id: 'lm04', g: 'r-lm', sub: 'lm-in-std', emp: 'e1', role: 'lm', date: '2027-01-22', screen: 'M-06',
       vi: 'NV đã hoàn thành Tự đánh giá, QLTT chưa đánh giá', en: 'Self assessment done, manager not reviewed yet',
       wvi: 'Luồng chuẩn: chấm từng mục tiêu, giá trị cốt lõi, nhận xét và điểm toàn diện. Bấm Gửi khi còn thiếu để xem popup thiếu thông tin và viền đỏ.',
@@ -796,6 +864,10 @@
       vi: 'NV nghỉ thai sản, QLTT thêm mục tiêu và đánh giá', en: 'Maternity leave, the manager adds goals and reviews',
       wvi: 'Khối hướng dẫn ba bước; QLTT thêm mục tiêu bằng file hoặc nhập tay, mục tiêu tự Đã duyệt, không sửa hay xóa được.',
       wen: 'The three-step guide; the manager adds goals by file or by hand, approved at once and not editable.' },
+    { id: 'lm28', g: 'r-lm', sub: 'lm-in-std', emp: 'y2', role: 'lm', date: '2027-01-22', screen: 'M-06', pair: 'nv26',
+      vi: 'NV nghỉ thai sản, đủ mục tiêu, không tự đánh giá', en: 'Maternity leave, goals complete, no self assessment',
+      wvi: 'Khối hướng dẫn ba bước, không có banner vì nhân viên không tự đánh giá; QLTT chấm từ đầu, cột điểm nhân viên để trống.',
+      wen: 'The three-step guide, no banner since there is no self assessment; the manager rates from scratch with an empty employee column.' },
     { id: 'lm08', g: 'r-lm', sub: 'lm-in-std', emp: 'e13', role: 'lm', date: '2027-02-04', screen: 'M-06', pair: 'nv20',
       vi: 'NV quá hạn sau 4 lần nhắc, đủ mục tiêu: QLTT vẫn đánh giá', en: 'Not submitted after 4 reminders, goals complete: the manager still reviews',
       wvi: 'Banner xám Nhân viên không Tự đánh giá; QLTT chấm dựa trên mục tiêu, cột điểm nhân viên để trống.',
@@ -826,8 +898,8 @@
       wen: 'Late banner with the date and the Late label; the lower tier shows the reminder, no measure yet. The manager rates as usual.' },
     { id: 'lm15', g: 'r-lm', sub: 'lm-in-late', emp: 'y12', role: 'lm', date: '2027-01-29', screen: 'M-06',
       vi: 'NV đã nộp bổ sung ở lần nhắc 3, giới hạn điểm 3', en: 'Late submission at reminder 3, rating capped at 3',
-      wvi: 'Hai mục tiêu nhân viên gửi sau hạn có nhãn Mục tiêu nộp trễ. Tầng dưới banner ghi lần nhắc và hình thức xử lý; khối vàng giới hạn điểm 3 trong ô Đánh giá toàn diện, chấm cao hơn 3 phải tick xác nhận khi gửi.',
-      wen: 'The lower tier shows the reminder and the measure; a yellow cap notice sits in the overall rating, and rating above 3 needs a confirmation tick.' },
+      wvi: 'Hai mục tiêu nhân viên gửi sau hạn có nhãn Mục tiêu nộp trễ. Tầng dưới banner ghi lần nhắc và hình thức xử lý; khối vàng giới hạn điểm 3 trong ô Đánh giá toàn diện, chấm cao hơn 3 thì popup gửi nhắc hình thức xử lý (không ô tick).',
+      wen: 'The lower tier shows the reminder and the measure; a yellow cap notice sits in the overall rating, and rating above 3 shows the measure in the submit popup (no tick).' },
     { id: 'lm16', g: 'r-lm', sub: 'lm-in-late', emp: 'y16', role: 'lm', date: '2027-02-04', screen: 'M-06', pair: 'nv19',
       vi: 'NV đã nộp bổ sung ở lần nhắc 4, cắt giảm thưởng', en: 'Late submission at reminder 4, bonus cut',
       wvi: 'Tầng dưới banner ghi hình thức cắt giảm thưởng và tạm hoãn; ô điểm không có khối giới hạn điểm.',
@@ -838,52 +910,60 @@
       wen: 'A yellow Review stopped block on top; the goal and overall blocks still show as usual but view only, with an empty development group.' },
     { id: 'lm18', g: 'r-lm', sub: 'lm-in-done', emp: 'e10', role: 'lm', date: '2027-01-27', screen: 'M-06', pair: 'nv08',
       vi: 'QLTT đã gửi, còn thời gian chỉnh sửa', en: 'Review submitted, still editable',
-      wvi: 'Banner QLTT đã hoàn thành có Ngày gửi, liên kết Lịch sử chỉnh sửa và nút Chỉnh sửa; bấm Chỉnh sửa để xem popup xác nhận và khối đang chỉnh sửa.',
-      wen: 'The completed banner shows the date, the edit history link and Edit; Edit opens the confirmation and the editing block.' },
+      wvi: 'Box xanh QLTT đã hoàn thành đánh giá, chỉnh sửa được tới 08/02. Bấm Chỉnh sửa để xem popup xác nhận và khối đang chỉnh sửa; icon Lịch sử chỉnh sửa cạnh nút tải.',
+      wen: 'Green box: the manager review is completed and editable until 08/02. Edit opens the confirmation and the editing block; the edit history icon sits next to download.' },
     { id: 'lm19', g: 'r-lm', sub: 'lm-in-done', emp: 'y16', role: 'lm', date: '2027-02-06', screen: 'M-06',
       vi: 'QLTT đã gửi trên hồ sơ nộp bổ sung', en: 'Review submitted on a late profile',
-      wvi: 'Banner QLTT đã hoàn thành hai tầng: tầng trên Ngày gửi và Lịch sử chỉnh sửa, tầng dưới ngày nhân viên nộp bổ sung, nhãn Trễ hạn, lần nhắc và hình thức xử lý.',
-      wen: 'Two-tier completed banner: the date and edit history on top, the late submission date, Late label, reminder and measure below.' },
+      wvi: 'Box xanh hai tầng: tầng trên QLTT đã hoàn thành và giờ gửi, tầng dưới ngày nhân viên nộp bổ sung, nhãn Trễ hạn, lần nhắc và hình thức xử lý.',
+      wen: 'Two-tier green box: the completed review and its time on top; the late submission, Late label, reminder and measure below.' },
+    { id: 'lm29', g: 'r-lm', sub: 'lm-in-done', emp: 'y17', role: 'lm', date: '2027-02-05', screen: 'M-06',
+      vi: 'QLTT cũng là Quản lý cấp 2, đã gửi', en: 'Line manager is also second level, submitted',
+      wvi: 'Bấm Chỉnh sửa rồi Gửi lại đánh giá: popup xác nhận có dòng báo khi bắt đầu thời gian QL cấp 2 đánh giá, điểm toàn diện của QLTT được điền sẵn vào cột QL cấp 2. Popup Gửi đánh giá lần đầu cũng có dòng này.',
+      wen: 'Click Edit then Resubmit review: the confirm popup says the overall rating is pre-filled in the second-level column when the second-level review opens. The first Submit popup has the same line.' },
+    { id: 'lm30', g: 'r-lm', sub: 'lm-in-done', emp: 'y18', role: 'lm', date: '2027-02-02', screen: 'M-06',
+      vi: 'Đổi QLTT: Quản lý trước đã gửi', en: 'Line manager changed: previous manager submitted',
+      wvi: 'HRBP đổi QLTT ngày 30/01. Dòng phụ ghi Gửi lúc 16:30 ngày 27/01/2027 bởi Quản lý trước (huy.tran); QLTT mới bấm Chỉnh sửa để sửa và gửi lại, sau đó chỉ còn mốc gửi mới. Lịch sử chỉnh sửa ghi domain người gửi.',
+      wen: 'HRBP changed the line manager on 30/01. The banner says submitted on 27/01/2027 by the previous line manager (huy.tran); the new manager can Edit and resubmit.' },
     { id: 'lm20', g: 'r-lm', sub: 'lm-post', emp: 'e10', role: 'lm', date: '2027-02-09', screen: 'M-06',
       vi: 'QLTT đã gửi, hết thời gian chỉnh sửa', en: 'Review submitted, editing closed',
-      wvi: 'Banner không còn nút Chỉnh sửa, vẫn có Lịch sử chỉnh sửa và nút tải; dải quy trình đã sang bước Quản lý cấp 2.',
-      wen: 'No Edit button, the edit history and download stay; the strip has moved on to the second-level step.' },
+      wvi: 'Qua hạn QLTT: box vàng Đang chờ QL cấp 2 đánh giá, nút Chỉnh sửa mất, vẫn có icon Lịch sử chỉnh sửa và nút tải.',
+      wen: 'Past the manager deadline: yellow box awaiting the second-level manager, no Edit; the edit history icon and download stay.' },
     { id: 'lm21', g: 'r-lm', sub: 'lm-post', emp: 'y12', role: 'lm', date: '2027-02-09', screen: 'M-06',
       vi: 'QLTT không đánh giá trước hạn', en: 'Manager missed the deadline',
       wvi: 'QLTT chưa gửi mà đã hết hạn: màn chỉ để xem, khối Lưu ý nói bước QLTT đã kết thúc.',
       wen: 'The manager did not submit before the deadline: view only, the note says the step has ended.' },
     { id: 'lm27', g: 'r-lm', sub: 'lm-post', emp: 'e2', role: 'lm', date: '2027-02-09', screen: 'M-06', pair: 'nv25',
       vi: 'NV quá hạn sau 4 lần nhắc, QLTT không đánh giá trước hạn: Không đánh giá', en: 'Not submitted, no manager review by the deadline: not evaluated',
-      wvi: 'Nhân viên không nộp bổ sung, đủ mục tiêu, nhưng QLTT không đánh giá tới hết 08/02: khối vàng Dừng quy trình đánh giá cuối năm, hồ sơ không có điểm để đồng bộ; màn chỉ để xem.',
-      wen: 'No late submission, goals complete, but no manager review by 08/02: a yellow Review stopped block, no rating to sync; view only.' },
+      wvi: 'Nhân viên không nộp bổ sung, đủ mục tiêu, nhưng QLTT không đánh giá tới hết 08/02: khối vàng Dừng quy trình đánh giá cuối năm, hồ sơ không có điểm nào; màn chỉ để xem.',
+      wen: 'No late submission, goals complete, but no manager review by 08/02: a yellow Review stopped block, no rating at all; view only.' },
     { id: 'lm22', g: 'r-lm', sub: 'lm-post', emp: 'e1', role: 'lm', date: '2027-02-20', screen: 'M-06',
       vi: 'Quản lý cấp 2 đã đánh giá', en: 'Second-level manager has rated',
-      wvi: 'Banner của QLTT giữ nguyên; dải quy trình ở bước Quản lý cấp 2; thẻ Đánh giá toàn diện bốn ô có điểm và nhận xét của Quản lý cấp 2, ô Trưởng đơn vị còn trống.',
-      wen: 'The manager banner stays the same; the strip is at the second-level step and the upper-level block shows that review.' },
+      wvi: 'Box xanh QL cấp 2 đã hoàn thành đánh giá, còn chỉnh sửa tới 22/02; thẻ Đánh giá toàn diện có điểm và nhận xét của QL cấp 2, ô HOD còn trống.',
+      wen: 'Green box: the second-level review is completed and editable until 22/02; the overall card shows that review, the HOD panel is empty.' },
     { id: 'lm23', g: 'r-lm', sub: 'lm-post', emp: 'e1', role: 'lm', date: '2027-03-03', screen: 'M-06',
       vi: 'Trưởng đơn vị đã đánh giá', en: 'Head of department has rated',
-      wvi: 'Thẻ Đánh giá toàn diện đủ bốn ô có điểm. Điểm cuối cùng vẫn là dấu gạch.',
-      wen: 'The upper-level block adds the HOD review. The final rating is still a dash.' },
+      wvi: 'Box xanh HOD đã hoàn thành đánh giá, còn chỉnh sửa tới 08/03. Thẻ Đánh giá toàn diện đủ bốn ô có điểm; Điểm cuối cùng vẫn là dấu gạch.',
+      wen: 'Green box: the HOD review is completed and editable until 08/03. All four panels have ratings; the final rating is still a dash.' },
     { id: 'lm24', g: 'r-lm', sub: 'lm-post', emp: 'e1', role: 'lm', date: '2027-04-06', screen: 'M-06',
       vi: 'Đã công bố kết quả', en: 'Results published',
       wvi: 'Banner Đã công bố kết quả đánh giá cuối năm 2026, Ngày công bố và Điểm cuối cùng có số.',
       wen: 'The published banner with its date and the final rating.' },
-    { id: 'lm25', g: 'r-lm', emp: 'y6', role: 'lm', date: '2027-01-25', screen: 'M-05',
+    { id: 'lm25', g: 'r-lm', sub: 'lm-list', emp: 'y6', role: 'lm', date: '2027-01-25', screen: 'M-05',
       vi: 'Danh sách có đủ ba nhóm cần lưu ý', en: 'Roster showing all three flags at once',
       wvi: 'Cùng một danh sách có nhân viên thai sản, nhân viên có badge LWD và nhóm phải nộp trễ.',
       wen: 'One roster with a maternity case, an LWD badge and the people who must submit late.' },
-    { id: 'lm26', g: 'r-lm', emp: 'e14', role: 'lm', date: '2027-02-12', screen: 'M-05',
-      vi: 'Quá hạn - hệ thống đồng bộ điểm', en: 'Overdue - score synced by the system',
-      wvi: 'Badge HR system cạnh điểm của quản lý, không có nhận xét kèm theo.',
-      wen: 'An HR system badge next to the manager score, with no comment attached.' },
+    { id: 'lm26', g: 'r-lm', sub: 'lm-list', emp: 'e14', role: 'lm', date: '2027-02-12', screen: 'M-05',
+      vi: 'Quá hạn - QLTT không đánh giá', en: 'Overdue - no line manager rating',
+      wvi: 'Ô điểm QLTT để trống (—), không tag; hồ sơ vẫn đi tiếp vì nhân viên đã tự đánh giá.',
+      wen: 'The line manager score stays empty (—), with no tag; the profile moves on since the employee self-assessed.' },
 
     /* ── Quản lý cấp 2 ── */
     /* Tình huống M-06 của Quản lý cấp 2, Trưởng đơn vị dùng đúng người trong danh sách của vai đó (05/10/2026):
        Quản lý cấp 2 e5 (LWD), e6 (thai sản), e7 (nộp bổ sung lần 3); Trưởng đơn vị e8 đến e12. */
     { id: 'lm2-01', g: 'r-lm2', sub: 'lm2-pre', emp: 'e5', role: 'lm2', date: '2027-02-05', screen: 'M-06',
       vi: 'Quản lý cấp 2 chưa tới bước, QLTT đã gửi', en: 'Before the second-level step, manager submitted',
-      wvi: 'Banner QLTT đã hoàn thành; dải quy trình chưa tới bước Quản lý cấp 2; khối Lưu ý nhắc LWD 31/03/2027.',
-      wen: 'The manager completed banner; the process strip is before the second-level step; the note shows the LWD.' },
+      wvi: 'Box xanh QLTT đã hoàn thành đánh giá, còn chỉnh sửa tới 08/02. Chưa tới bước QL cấp 2 nên chưa báo chờ QL cấp 2.',
+      wen: 'Green box: the manager review is completed and editable until 08/02. The second-level step has not opened, so nothing awaits it.' },
     { id: 'lm2-02', g: 'r-lm2', sub: 'lm2-in', emp: 'e5', role: 'lm2', date: '2027-02-17', screen: 'M-06',
       vi: 'Quản lý cấp 2 chưa đánh giá, có điểm NV và QLTT', en: 'Not rated yet, employee and manager rated',
       wvi: 'Banner QLTT đã hoàn thành; dải quy trình ở bước Quản lý cấp 2; thẻ bốn ô, ô Quản lý cấp 2 còn trống; khối Lưu ý nhắc LWD.',
@@ -893,58 +973,70 @@
       wvi: 'Banner QLTT đã hoàn thành, tầng dưới ghi ngày nộp bổ sung và hình thức giới hạn điểm 3; ô Quản lý trực tiếp có tag Cao hơn mức tối đa 3. Màn chỉ để xem; Quản lý cấp 2 chấm ở danh sách nhân viên.',
       wen: 'The late banner with the cap measure; the line manager panel carries the Above the maximum of 3 tag.' },
     { id: 'lm2-04', g: 'r-lm2', sub: 'lm2-in', emp: 'e6', role: 'lm2', date: '2027-02-17', screen: 'M-06',
-      vi: 'NV nghỉ thai sản, điểm QLTT do hệ thống lấy', en: 'Maternity leave, manager score synced by the system',
-      wvi: 'Nhân viên thai sản vẫn tự nguyện Tự đánh giá; ô Quản lý trực tiếp ghi (HR system) vì QLTT quá hạn không chấm. Màn chỉ để xem; Quản lý cấp 2 chấm ở danh sách nhân viên.',
-      wen: 'The employee on maternity leave self-assessed anyway; the line manager panel shows (HR system).' },
+      vi: 'NV nghỉ thai sản tự đánh giá, QLTT không đánh giá', en: 'Maternity leave, self-assessed, no line manager rating',
+      wvi: 'Nhân viên thai sản vẫn tự nguyện Tự đánh giá; ô Quản lý trực tiếp để trống vì QLTT quá hạn không chấm. Màn chỉ để xem; Quản lý cấp 2 chấm ở danh sách nhân viên.',
+      wen: 'The employee on maternity leave self-assessed anyway; the line manager panel stays empty.' },
     { id: 'lm2-05', g: 'r-lm2', sub: 'lm2-in', emp: 'e5', role: 'lm2', date: '2027-02-20', screen: 'M-06',
       vi: 'Quản lý cấp 2 đã đánh giá', en: 'Second-level rating saved',
-      wvi: 'Banner Quản lý cấp 2 đã hoàn thành đánh giá cuối năm, Ngày lưu điểm; không có Chỉnh sửa hay Lịch sử chỉnh sửa vì Quản lý cấp 2 chỉ xem ở màn này.',
-      wen: 'The completed banner with the save date; no Edit or edit history, since the second-level manager only views this screen.' },
+      wvi: 'Box xanh QL cấp 2 đã hoàn thành đánh giá, chỉnh sửa được tới 22/02; không có nút Chỉnh sửa vì QL cấp 2 sửa ở danh sách M-05.',
+      wen: 'Green box: the second-level review is completed and editable until 22/02; no Edit button, since it is edited in the M-05 list.' },
     { id: 'lm2-06', g: 'r-lm2', sub: 'lm2-post', emp: 'e6', role: 'lm2', date: '2027-02-23', screen: 'M-06',
       vi: 'Quản lý cấp 2 không đánh giá trước hạn', en: 'Second-level manager missed the deadline',
-      wvi: 'Hết hạn mà chưa chấm: ô Quản lý cấp 2 hiện điểm hệ thống tự lấy kèm (HR system) như ô Quản lý trực tiếp.',
-      wen: 'Deadline passed without a rating: the second-level panel shows the system-synced score with (HR system).' },
-    { id: 'lm2-07', g: 'r-lm2', emp: 'e15', role: 'lm2', date: '2027-02-27', screen: 'M-05',
-      vi: 'Quá hạn - đồng bộ điểm từ quản lý', en: 'Overdue - score synced from the manager',
-      wvi: 'Đồng bộ ở tầng thứ hai, vẫn dùng chung một nhãn HR system.',
-      wen: 'Second-level sync, still using the same shared HR system label.' },
+      wvi: 'Hết hạn mà chưa chấm: ô Quản lý cấp 2 để trống như ô Quản lý trực tiếp.',
+      wen: 'Deadline passed without a rating: the second-level panel stays empty, like the line manager panel.' },
+    { id: 'lm2-07', g: 'r-lm2', sub: 'lm2-list', emp: 'e15', role: 'lm2', date: '2027-02-27', screen: 'M-05',
+      vi: 'Quá hạn - Quản lý cấp 2 không đánh giá', en: 'Overdue - no second-level rating',
+      wvi: 'Ô điểm Quản lý cấp 2 để trống (—), không tag; hồ sơ vẫn đi tiếp.',
+      wen: 'The second-level score stays empty (—), with no tag; the profile moves on.' },
+    { id: 'lm2-09', g: 'r-lm2', sub: 'lm2-list', emp: 'y19', role: 'lm2', date: '2027-02-16', screen: 'M-05',
+      vi: 'Đổi QL cấp 2: QL cấp 2 trước đã lưu điểm', en: 'Second level changed: previous manager rated',
+      wvi: 'Đoàn Minh Tuấn: ô điểm QL cấp 2 là 3.5, dưới ghi (long.pham). QL cấp 2 mới bấm ô để sửa; lưu xong thì dòng domain mất, Lịch sử chỉnh sửa trong popup ghi domain từng lần lưu.',
+      wen: 'Đoàn Minh Tuấn: the second-level score is 3.5 with (long.pham) below. The new manager clicks to edit; after saving the domain line goes away.' },
+    { id: 'lm2-08', g: 'r-lm2', sub: 'lm2-list', emp: 'y17', role: 'lm2', date: '2027-02-12', screen: 'M-05',
+      vi: 'QLTT cũng là Quản lý cấp 2: điểm được điền sẵn', en: 'Line manager is also second level: rating pre-filled',
+      wvi: 'Hồ Minh Khang: khi bắt đầu thời gian QL cấp 2 đánh giá, điểm QLTT được điền sẵn vào cột Quản lý cấp 2, không có nhãn. Bấm ô điểm để sửa tới hết hạn Quản lý cấp 2.',
+      wen: 'Hồ Minh Khang: after the line manager deadline the rating is copied to the second-level column, with no label. Click the score to edit it until the second-level deadline.' },
 
     /* ── Trưởng đơn vị ── */
     { id: 'hod01', g: 'r-hod', sub: 'hod-pre', emp: 'e12', role: 'hod', date: '2027-02-20', screen: 'M-06',
       vi: 'Trưởng đơn vị chưa tới bước, Quản lý cấp 2 đã đánh giá', en: 'Before the HOD step, second level rated',
-      wvi: 'Banner Quản lý cấp 2 đã hoàn thành; dải quy trình chưa tới bước Trưởng đơn vị; ô Trưởng đơn vị còn trống.',
-      wen: 'The second-level completed banner; the process strip is before the HOD step; the HOD panel is empty.' },
+      wvi: 'Box xanh QL cấp 2 đã hoàn thành đánh giá, còn chỉnh sửa tới 22/02. Chưa tới bước HOD nên chưa báo chờ HOD; ô HOD còn trống.',
+      wen: 'Green box: the second-level review is completed and editable until 22/02. The HOD step has not opened; the HOD panel is empty.' },
     { id: 'hod02', g: 'r-hod', sub: 'hod-in', emp: 'e12', role: 'hod', date: '2027-02-24', screen: 'M-06',
       vi: 'Trưởng đơn vị chưa đánh giá, có điểm NV, QLTT và Quản lý cấp 2', en: 'Not rated yet, all lower levels rated',
       wvi: 'Banner Quản lý cấp 2 đã hoàn thành; dải quy trình ở bước Trưởng đơn vị; thẻ bốn ô, ô Trưởng đơn vị còn trống; màn chỉ để xem.',
       wen: 'The second-level completed banner; four panels with an empty HOD panel; view only.' },
     { id: 'hod03', g: 'r-hod', sub: 'hod-in', emp: 'e12', role: 'hod', date: '2027-02-27', screen: 'M-06',
       vi: 'Trưởng đơn vị đã đánh giá', en: 'HOD rating saved',
-      wvi: 'Banner Trưởng đơn vị đã hoàn thành đánh giá cuối năm, Ngày lưu điểm; không có Chỉnh sửa hay Lịch sử chỉnh sửa vì Trưởng đơn vị chỉ xem ở màn này.',
-      wen: 'The completed banner with the save date; no Edit or edit history, since the HOD only views this screen.' },
+      wvi: 'Box xanh HOD đã hoàn thành đánh giá, chỉnh sửa được tới 08/03; không có nút Chỉnh sửa vì HOD sửa ở danh sách M-05.',
+      wen: 'Green box: the HOD review is completed and editable until 08/03; no Edit button, since it is edited in the M-05 list.' },
     { id: 'hod04', g: 'r-hod', sub: 'hod-post', emp: 'e10', role: 'hod', date: '2027-03-09', screen: 'M-06',
       vi: 'Trưởng đơn vị không đánh giá trước hạn', en: 'HOD missed the deadline',
-      wvi: 'Hết hạn mà chưa chấm: ô Trưởng đơn vị để trống vì không đồng bộ từ Quản lý cấp 2 sang Trưởng đơn vị; màn chỉ để xem.',
-      wen: 'Deadline passed without a rating: the HOD panel stays empty since nothing syncs from the second level; view only.' },
-    { id: 'hod05', g: 'r-hod', emp: 'e1', role: 'hod', date: '2027-02-27', screen: 'M-05',
+      wvi: 'Hết hạn mà chưa chấm: ô Trưởng đơn vị để trống; màn chỉ để xem.',
+      wen: 'Deadline passed without a rating: the HOD panel stays empty; view only.' },
+    { id: 'hod05', g: 'r-hod', sub: 'hod-list', emp: 'e1', role: 'hod', date: '2027-02-27', screen: 'M-05',
       vi: 'Lưới điểm toàn đơn vị', en: 'Department-wide score grid',
       wvi: 'Lưới đủ bốn cột điểm; danh sách có hồ sơ nộp bổ sung vượt mức tối đa (dấu cảnh báo), thai sản và LWD.',
       wen: 'The four-column grid, with a late profile above the cap, a maternity case and an LWD.' },
-    { id: 'hod06', g: 'r-hod', emp: 'e9', role: 'hod', date: '2027-03-01', screen: 'M-05',
+    { id: 'hod06', g: 'r-hod', sub: 'hod-list', emp: 'e9', role: 'hod', date: '2027-03-01', screen: 'M-05',
       vi: 'HRBP tải điểm hộ - chờ duyệt', en: 'HRBP uploaded scores - awaiting approval',
       wvi: 'Điểm chưa duyệt nằm ở màn phê duyệt riêng, không hiện ở lưới chính. Duyệt điểm của Nguyễn Thị Hoa (3.5, tối đa 3) thì có popup xác nhận vượt mức.',
       wen: 'Unapproved scores sit in their own approval screen, not in the main grid. Approving the 3.5 above the cap of 3 asks for confirmation.' },
-    { id: 'hod07', g: 'r-hod', emp: 'e16', role: 'hod', date: '2027-03-12', screen: 'M-05',
-      vi: 'Quá hạn - không đồng bộ', en: 'Overdue - no sync',
-      wvi: 'Hết timeline HOD mà HOD không chấm: hồ sơ sang Chờ công bố kết quả kèm tag Không có điểm HOD, không đồng bộ điểm.',
-      wen: 'The HOD timeline ended without a rating: the profile moves to Awaiting publication with a No HOD rating tag, no sync.' },
+    { id: 'hod07', g: 'r-hod', sub: 'hod-list', emp: 'e16', role: 'hod', date: '2027-03-12', screen: 'M-05',
+      vi: 'Quá hạn - HOD không đánh giá', en: 'Overdue - no HOD rating',
+      wvi: 'Hết timeline HOD mà HOD không chấm: hồ sơ sang Chờ công bố kết quả, ô điểm HOD để trống (—).',
+      wen: 'The HOD timeline ended without a rating: the profile moves to Awaiting publication with an empty HOD score (—).' },
     /* Nhiều nhân viên cùng vượt điểm trần (chị yêu cầu 08/10/2026). Đinh Thị Linh (e10) dùng chung cho nhiều tình huống khác nên
        phần nộp bổ sung chỉ ghi trong `acts` của tình huống này: thanh demo ghi vào khi chọn tình huống, gỡ khi sang tình huống
        khác (yer-demo.js, scenarioActs). null là xóa thao tác đó để duyệt lại từ đầu. */
-    { id: 'hod08', g: 'r-hod', emp: 'e9', role: 'hod', date: '2027-03-01', screen: 'M-05',
+    { id: 'hod09', g: 'r-hod', sub: 'hod-list', emp: 'y20', role: 'hod', date: '2027-03-02', screen: 'M-05',
+      vi: 'Đổi HOD: HOD trước đã lưu điểm', en: 'HOD changed: previous HOD rated',
+      wvi: 'Trịnh Bảo Ngọc: ô điểm HOD là 4, dưới ghi (minh.le). HOD mới bấm ô để sửa; lưu xong thì dòng domain mất.',
+      wen: 'Trịnh Bảo Ngọc: the HOD score is 4 with (minh.le) below. The new HOD clicks to edit; after saving the domain line goes away.' },
+    { id: 'hod08', g: 'r-hod', sub: 'hod-list', emp: 'e9', role: 'hod', date: '2027-03-01', screen: 'M-05',
       vi: 'Nhiều nhân viên vượt điểm trần', en: 'Several employees above the cap',
-      wvi: 'Nguyễn Thị Hoa và Đinh Thị Linh cùng nộp bổ sung ở lần nhắc thứ 3 (tối đa 3.0) mà điểm QL cấp 2 và điểm HRBP upload là 3.5. Tick cả hai rồi bấm Duyệt điểm: khối Lưu ý liệt kê hai người, ô tick ghi Xác nhận giữ điểm của 2 nhân viên trên.',
-      wen: 'Two employees submitted late at reminder 3 (cap 3.0) with 3.5 from the second-level manager and the HRBP upload. Tick both and approve: the note lists both and the tick reads Confirm keeping the ratings of these 2 employees.',
+      wvi: 'Nguyễn Thị Hoa và Đinh Thị Linh cùng nộp bổ sung ở lần nhắc thứ 3 (tối đa 3.0) mà điểm QL cấp 2 và điểm HRBP upload là 3.5. Tick cả hai rồi bấm Duyệt điểm: khối Lưu ý dạng bảng, mỗi người một dòng, không ô tick.',
+      wen: 'Two employees submitted late at reminder 3 (cap 3.0) with 3.5 from the second-level manager and the HRBP upload. Tick both and approve: the note is a table with one row per employee, no tick.',
       acts: { e10: {
         self: lateSeed('s16', '2027-01-28', scoresOf('e10', [3, 3]), 3).self,
         selfLog: null,

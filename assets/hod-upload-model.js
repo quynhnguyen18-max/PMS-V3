@@ -49,15 +49,19 @@
   function lateMeta(item, score) {
     var round = Number(item && item.lateRound) || 0;
     if (!round) return { late:false, round:null, label:'Đúng hạn', measure:'Không áp dụng', warning:false, cap:null };
-    var base = { late:true, round:round, label:'Nộp trễ - Lần nhắc thứ ' + round, warning:false, cap:null };
+    // Tag `Nộp trễ n ngày` và tooltip giống danh sách M-05 (chị chốt 15/12/2026, H5); n là ngày làm việc (`lateDays` của dữ liệu)
+    var days = Number(item && item.lateDays) || 0;
+    var base = { late:true, round:round, days:days, label:'Nộp trễ - Lần nhắc thứ ' + round, warning:false, cap:null,
+      tag: days ? 'Nộp trễ ' + days + ' ngày' : 'Nộp trễ hạn',
+      tagTip: 'Nhân viên hoàn thành Tự đánh giá trễ hạn ' + (days ? days + ' ngày làm việc ' : '') + '(nộp bổ sung ở lần nhắc thứ ' + round + ').' };
     if (round === 3) {
-      base.measure = 'Điểm đánh giá toàn diện tối đa là 3';
+      base.measure = 'Giới hạn điểm đánh giá toàn diện tối đa là 3';
       base.cap = 3;
       base.warning = score != null && score !== '' && Number(score) > 3;
       return base;
     }
     if (round === 4) {
-      base.measure = 'Cắt giảm một phần tiền thưởng và tạm hoãn thăng chức, tăng lương trong 6 tháng';
+      base.measure = 'Có thể áp dụng hình thức cắt giảm một phần tiền thưởng và tạm hoãn thăng chức, tăng lương trong 6 tháng tiếp theo';
       return base;
     }
     base.measure = 'Chưa áp dụng hình thức xử lý';
@@ -75,6 +79,8 @@
       if (criteria.department && item.department !== criteria.department) return false;
       if (criteria.team && item.team !== criteria.team) return false;
       if (criteria.approver && item.hodDomain.toLocaleLowerCase('vi').indexOf(String(criteria.approver).trim().toLocaleLowerCase('vi')) < 0) return false;
+      // Ô tìm kiếm ngoài của H-08: tên hoặc domain nhân viên (chị chốt 15/12/2026)
+      if (criteria.search && (item.name + ' ' + item.domain).toLocaleLowerCase('vi').indexOf(String(criteria.search).trim().toLocaleLowerCase('vi')) < 0) return false;
       if (criteria.employee && item.domain.toLocaleLowerCase('vi').indexOf(String(criteria.employee).trim().toLocaleLowerCase('vi')) < 0) return false;
       if (!query) return true;
       return [item.employeeId, item.name, item.domain, item.division, item.department, item.team, item.manager, item.managerDomain, item.hod, item.hodDomain]

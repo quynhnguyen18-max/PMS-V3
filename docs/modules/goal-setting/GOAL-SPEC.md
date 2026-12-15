@@ -125,7 +125,8 @@ Tab đổi tên từ `Mục tiêu` thành `Danh sách mục tiêu` ngày 27/09/2
 
 - **GS-43** Sắp xếp: có mục tiêu chờ duyệt lên đầu, người nghỉ việc hoặc nghỉ thai sản xuống cuối. (code M-05)
 - **GS-44** Nhãn nhân thân dưới tên: `Đã nộp đơn nghỉ việc`, `Đang nghỉ thai sản`. (code M-05)
-- **GS-45** Bộ lọc (popover `Bộ lọc`): QLTT chỉ có ô Nhân viên. LM2 thêm Division, Department, Team, Quản lý trực tiếp. HOD thêm Division, Department, Quản lý trực tiếp, Quản lý cấp 2. Lọc theo chuỗi con. (code M-05, commit 07f5f94)
+- **GS-45a** Ô `Chu kỳ` và nút `Đổi chế độ xem` nằm trên thanh cấp trang của M-05 (dưới tiêu đề, trên thanh tab), dùng chung ba tab (chị chốt 15/12/2026, YER-SPEC §40.3b). Bỏ dòng mô tả dưới tiêu đề.
+- **GS-45** Ô tìm kiếm (placeholder `Tìm kiếm`, tìm theo tên hoặc domain) đặt ngoài, bên trái nút `Bộ lọc` (chị chốt 15/12/2026, YER-SPEC §47). Popover `Bộ lọc`: LM2 có Division, Department, Team, QLTT; HOD có Division, Department, QLTT, QL cấp 2; QLTT không có nút này, chỉ có ô tìm kiếm. Lọc theo chuỗi con. (code M-05, `listSearchHtml`, `filterPopoverHtml`)
 - **GS-46a** Quản lý **không thấy mục tiêu `Nháp`** ở mọi màn (M-01b, Split View của M-05): nhân viên chưa gửi thì chưa phải việc của quản lý. Số đếm `mục tiêu` cũng không tính Nháp. (chị chốt 27/09/2026)
 - **GS-46** Nút chức năng: QLTT và nhân viên có mục tiêu chờ duyệt → `Xem & duyệt mục tiêu`, còn lại `Xem mục tiêu`. Mở `M-01b` (indirect thêm `ro=1`). (code M-05)
 - **GS-47** `Split View`: danh sách nhân viên bên trái, bảng mục tiêu bên phải, có `Mở toàn trang` sang `M-01b`. (commit 0d5d4bd, 94b102e)

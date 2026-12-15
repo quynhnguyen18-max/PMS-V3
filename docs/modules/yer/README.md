@@ -89,6 +89,11 @@ Tài liệu gốc liên quan: `docs/shared/PMS_PRD_v1.md` §6, `docs/shared/PM P
   cùng một kiểu xám (§47).
 - [x] **Nút Quy trình (07/10/2026, chị chọn phương án 1):** nút `Quy trình - Bước k/n` mở popover các bước ở E-05 và M-06
   (§40.3b, `PMSUi.procMenu`).
+- [x] **Hàng nút M-06, thai sản, tiêu đề tới lượt (16/12/2026):** hàng nút xếp theo mức quan trọng, mục để xem là chữ không khung (§40.3b); icon AI Summary hai ngôi sao ở M-05, M-06 (`PMSUi.aiIcon`); thai sản trước timeline QLTT chỉ một dòng; tới lượt vai đang xem thì tiêu đề `[Vai] cần hoàn thành đánh giá - hạn chót …` (§42).
+- [x] **Box trạng thái theo hạn của vai (16/12/2026):** vai của bước đang mở đã gửi thì mọi người xem thấy xanh `… đã hoàn thành … - còn chỉnh sửa tới 18:00 ngày …` (`PMSYer.doneTitle`), qua hạn mới `Đang chờ …`; bước của vai đang xem chưa mở thì không hiện việc của vai đó; mọi box nền nhạt, viền đậm hơn, bo bốn góc; nút `Chỉnh sửa` nền hồng; Lịch sử chỉnh sửa thành icon cạnh nút tải (`PMSUi.historyBtn`); mốc gửi có giờ, hạn có 18:00 (`atText`, `dueText`, `selfSentText`) (§42).
+- [x] **Một box trạng thái ở màn chi tiết (15/12/2026, góp ý UT H9):** Lưu ý gộp vào tầng dưới box; tông vàng khi chưa xong, xanh khi đã xong hoặc đã công bố (chốt 16/12/2026); bỏ Ngày làm cuối khỏi khối (đã có badge); câu nhân viên thấy gì vào cuối thẻ Đánh giá toàn diện.
+- [x] **Box xanh màn chi tiết (15/12/2026, góp ý UT C3):** tiêu đề `Đang chờ [vai] (domain) đánh giá - hạn chót 18:00 ngày …` (`PMSYer.waitingTitle`), dòng phụ là việc đã xong, bỏ dòng `Tiếp theo`; M-06 hiện điểm NV, QLTT, QL cấp 2, HOD, cuối cùng; popover Tiến trình ghi `Hạn chót 18:00 ngày …` (§42, §40.3).
+- [x] **Tiến trình dạng chữ (15/12/2026, góp ý UT C2 + H6):** `Tiến trình k/n` không viền, icon hành trình nhấp nháy tới khi mở; đầu cụm bên phải hàng nút ở E-05, M-06, M-05; M-05 một hàng: trái nút ghi điểm, phải Tiến trình + Tìm + Lọc + Đổi chế độ xem; ô tìm kiếm `Tìm kiếm` 160px; tạm bỏ nút Quay lại ở M-06 (§40.3b).
 - [x] **Bỏ dải quy trình, nút Tiến trình đánh giá (08/10/2026):** bỏ thẻ `Quy trình và Thời gian đánh giá cuối năm 2026` ở E-05, M-05,
   M-06, chỉ giữ nút; nút đổi tên `Tiến trình đánh giá` (không ghi bước), popover `Tiến trình đánh giá cuối năm 2026` không ghi số bước;
   M-05 có thêm nút này ở cuối hàng chọn vai; component `PMSUi.steps` gỡ khỏi `yer-ui.js`; hạn chót bước từng vai (Nhân viên tới HOD)
@@ -113,7 +118,7 @@ Tài liệu gốc liên quan: `docs/shared/PMS_PRD_v1.md` §6, `docs/shared/PM P
   mục tiêu` ở nhóm Mục tiêu công việc và Mục tiêu phát triển (§33, §48).
 - [x] **Bộ trạng thái mới (08/10/2026):** trạng thái đổi theo timeline (`[Vai] đã đánh giá` trong timeline của vai, tooltip hạn chỉnh
   sửa; timeline vai sau mở mới `Chờ [vai sau] đánh giá`), `Chờ NV nộp bổ sung`, `Không cần tự đánh giá`, `Dừng đánh giá`, `Chờ công bố
-  kết quả` (HOD không chấm thì kèm tag `Không có điểm HOD`); luật ở `PMSYer.status` + `cyclePhase` (§47). Thanh demo M-05 có dòng
+  kết quả`; luật ở `PMSYer.status` + `cyclePhase` (§47). Thanh demo M-05 có dòng
   đếm trạng thái ở ngày đang chọn (§44). Bộ lọc không hiện số 0.
 - [x] **Nhãn Không đánh giá, câu Lưu ý M-06 (08/10/2026):** trạng thái `Dừng đánh giá` đổi thành `Không đánh giá` ở cột Trạng thái của
   lưới M-05 và dòng đếm trạng thái của thanh demo (cùng nhãn ở `PMSYer.status`), tên tình huống demo đổi theo; khối vàng `Dừng quy trình
@@ -123,9 +128,30 @@ Tài liệu gốc liên quan: `docs/shared/PMS_PRD_v1.md` §6, `docs/shared/PM P
 - [x] **Nút Tiến trình đánh giá, đợt 2 (08/10/2026):** nút màu xám như Bộ lọc, Split View ở cả E-05, M-05, M-06; M-05 chuyển nút xuống
   hàng Bộ lọc, Split View; popover rộng vừa nội dung, hết khoảng trống giữa tên bước và hạn (§40.3b).
 - [x] **Màn HRBP Quản lý hiệu quả công việc (13/10/2026):** H-08 quản lý danh sách nhân viên theo Chu kỳ và Phạm vi: Thiết lập mục tiêu, Đánh giá giữa năm, Đánh giá cuối năm. Hai kỳ đánh giá hỗ trợ tải điểm HOD bằng tệp Excel, xem điểm HRBP upload và điểm HOD độc lập, theo dõi trạng thái duyệt, xem chi tiết và tải PDF/Excel. HRBP mở màn hình nhân viên hoặc quản lý thật ở tab mới dưới chế độ chỉ xem để hỗ trợ thao tác. Hồ sơ nộp trễ có nhãn và hình thức xử lý; chỉ điểm vượt mức của hồ sơ nộp ở lần nhắc thứ 3 sinh cảnh báo và yêu cầu xác nhận (§9, §27.3).
+- [x] **Rà nội dung Banner và Box gửi sếp duyệt (18/10/2026):** banner Nhân viên ghi hạn chỉnh sửa đủ `18:00 ngày`; dòng `Tiếp theo:`
+  có ở mọi banner Nhân viên (đúng hạn và nộp bổ sung), đi theo từng bước tới khi công bố, luật ở `PMSYer.nextStep` (§42); bước 1 của
+  khối quá hạn là `Bổ sung mục tiêu nếu còn thiếu…` khi đã đủ mục tiêu (§27.1); một câu hình thức xử lý cho mọi hồ sơ hết 4 lần nhắc
+  (§27.1); thai sản qua hạn Tự đánh giá mà chưa
+  làm chỉ có khối Lưu ý với `Tiếp theo:` (§40.5b), tình huống mới `nv26` - `lm28`, `y2` bỏ bản tự đánh giá tự nguyện (§46). Thai sản
+  mà QLTT cũng không đánh giá thì dừng quy trình như F3, không có hình thức xử lý (§40.5b); hồ sơ không tự đánh giá đã công bố vẫn có
+  banner Đã công bố (§42). Box Lưu ý của QLTT báo Nhân viên còn thiếu loại mục tiêu nào trong thời gian Tự đánh giá (§48, 19/10/2026).
 - [x] **Tab Danh sách mục tiêu của E-05 (23/10/2026):** nhãn tab một mẫu chung `Cần thiết lập mục tiêu` cho mọi trường hợp thiếu
   mục tiêu (§18.4); tình huống `nv02` dựng tab từ mục tiêu của hồ sơ thay cho bản tĩnh, giữ `Thu hồi` và khối Lưu ý gốc
   (`goalsFromData`, `PMSYer.goalTabFromData`, §27.1). Các tình huống khác chưa đổi.
+- [x] **Chỉnh sau UT, A1: bỏ tự đồng bộ điểm (15/12/2026):** cấp quản lý không đánh giá thì ô điểm chỉ để `—`, không
+  tag (bỏ cả tag `Không có điểm HOD`), bỏ nhãn `(HR system)` ở mọi màn; QL cấp 2, HOD vẫn tự chấm khi cấp trước trống; popup Duyệt điểm cấp trước tách người
+  cấp trước không chấm; QLTT cũng là QL cấp 2 thì điểm được điền sẵn vào cột QL cấp 2 khi bắt đầu timeline QL cấp 2, báo ở popup gửi
+  (§6). Ba popup ghi điểm hàng loạt gom lưu ý vào một khối dạng bảng; bỏ mọi ô tick xác nhận giữ điểm vượt mức (cả popup chấm
+  từng người M-05 và popup gửi M-06); dấu cảnh báo vượt mức chuyển từ ô điểm
+  sang cạnh tag nộp trễ (nay là `Nộp trễ n ngày`, 15/12/2026) ở cột Nhân viên (§9, §27.3).
+- [x] **Chỉnh sau UT, A2: HRBP đổi người đánh giá trong kỳ (15/12/2026):** người mới thấy và ghi đè kết quả người cũ; M-05 ghi
+  `(domain cũ)` dưới điểm, M-06 banner ghi `bởi Quản lý trước (domain)`, lịch sử ghi người lưu (`by`); `Y.scorer`,
+  `Y.prevPicScorer`, `picChanges` (§13.3). Tình huống mới `lm30`, `lm2-09`, `hod09` (hồ sơ `y18`, `y19`, `y20`). Noti đổi PIC làm sau.
+- [x] **Thanh demo sắp lại (15/12/2026):** một ô chọn tình huống chung cho E-05, M-05, M-06, nhóm theo vai rồi theo mốc, ◀ ▶ đi cả
+  danh sách và tự đổi màn (§44.1). Domain người đánh giá ghi trong ngoặc đơn ở thẻ Đánh giá toàn diện, E-05 và popup M-05 (§48).
+- [x] **Chỉnh sau UT, B1: thuật ngữ (15/12/2026):** QLTT, QL cấp 2, HOD, Ngày làm cuối, Đổi chế độ xem, NV báo cáo trực tiếp /
+  gián tiếp trên mọi tab của E-05, M-05, M-06 (tiếng Việt); thanh demo giữ chữ cũ (§19.1). Tình huống
+  mới `lm29`, `lm2-08` (hồ sơ `y17`); sửa `lm26`, `lm2-04`, `lm2-06`, `lm2-07`, `hod04`, `hod07`.
 - [x] **Góp ý E-05 đợt 3 (28/09/2026):** màn quá hạn giữ bố cục thường, các ô khóa, khối thông báo lần nhắc đang mở rồi xác nhận mới mở popup nộp bổ sung; hạn chấm QLTT riêng cho hồ sơ nộp bổ sung (3 ngày làm việc từ ngày nộp); banner nộp trễ một nhãn và dòng hình thức xử lý, không có lịch sử chỉnh sửa; ô QLTT có `Điểm toàn diện: - Chưa công bố`; bớt viền khối cuối trang; 16 tình huống Nhân viên, bỏ nhóm `Hồ sơ khác` (§6, §8.2, §27.1, §27.3, §40.5a, §42, §44.1, §46).
 - [x] **Góp ý E-05 đợt 2 (27/09/2026):** bốn lần nhắc nộp bổ sung, đếm ngày làm việc, xác nhận đã đọc, khối nộp trễ sau khi gửi (§27.3); nhân viên đọc nhận xét Quản lý cấp 2 và Trưởng đơn vị (§7); tab `Danh sách mục tiêu` và nhãn xanh (§18.4); câu chữ cảnh báo thiếu mục tiêu, lưu nháp, thai sản, chỉnh sửa (§5, §8.1, §40.5); lịch sử chỉnh sửa theo lần gửi (§8.2); 11 tình huống Nhân viên và ghi chú `Hồ sơ khác` (§44.1, §46).
 - [x] **Giai đoạn 3 (xong 27/09/2026):** tokens gộp vào `assets/tokens.css`, mọi màn nạp file này và chỉ giữ biến bố cục riêng; `assets/tokens.test.js` chặn khai lại token, tên biến riêng, icon không có trong Boxicons 2.1.4 và middot. Quyết định chung ghi ở `DESIGN-SYSTEM.md` §2, §19 rule 1, 6, 20, 24, 25. Các màu hồng, cam, xanh tự chế trong `yer-ui.js`, `yer-employee.js`, `yer-manager-detail.js` quy về token. Trang demo mascot và thanh demo `yer-demo.js` nằm ngoài phạm vi DS.

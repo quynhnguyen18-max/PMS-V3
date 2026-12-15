@@ -11,7 +11,7 @@
     { key: 'nv',   vi: 'Nhân viên',            en: 'Employee' },
     { key: 'lm',   vi: 'Quản lý trực tiếp',    en: 'Line Manager' },
     { key: 'lm2',  vi: 'Quản lý cấp 2',        en: 'Second-level Manager' },
-    { key: 'hod',  vi: 'Trưởng đơn vị',        en: 'Head of Department' },
+    { key: 'hod',  vi: 'Trưởng đơn vị',        en: 'Head of Division' },
     { key: 'hrbp', vi: 'HRBP',                 en: 'HRBP' },
     { key: 'lod',  vi: 'L&OD',                 en: 'L&OD' },
     { key: 'tr',   vi: 'Total Reward',         en: 'Total Reward' },
@@ -46,6 +46,9 @@
     '#pms-demo select{background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.18);',
     'border-radius:6px;padding:4px 8px;font-size:12px;font-family:inherit;max-width:290px}',
     '#pms-demo select option{color:#18181b}',
+    // Dòng tiêu đề vai và mốc trong ô chọn tình huống (15/12/2026): không chọn được nhưng phải đọc rõ, không bị làm mờ
+    '#pms-demo select option.dm-opt-role{background:#fde7f1;color:#b0115e;font-weight:800}',
+    '#pms-demo select option.dm-opt-sub{background:#f4f4f5;color:#3f3f46;font-weight:700}',
     '#pms-demo .dm-date{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;min-width:86px;text-align:center}',
     '#pms-demo input[type=range]{width:210px;accent-color:#ff2e93}',
     '#pms-demo button{background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.18);',
@@ -225,7 +228,8 @@
         return e ? e.name : sc.emp;
       }
       // Mã tình huống đứng đầu để dễ dò và trao đổi, rồi tình trạng hồ sơ và tên nhân viên (không dùng gạch dài, DS §19.0)
-      function optionText(sc) { return sc.id + ' - ' + label(sc) + ' (' + empName(sc) + ')'; }
+      // Có tên màn trong ngoặc vuông vì một ô chọn dùng chung cho cả ba màn (15/12/2026)
+      function optionText(sc) { return sc.id + ' - [' + (sc.screen || DEFAULT_SCREEN[sc.role]) + '] ' + label(sc) + ' (' + empName(sc) + ')'; }
       function onScenario(e) {
         var v = String(e.target.value || '');
         var sc = scById[v.slice(3)];
@@ -238,59 +242,60 @@
       }
 
       var scenarioOptions = '';
-      // Danh sách tình huống của màn chi tiết theo đúng thứ tự nhóm, dùng cho dropdown và nút ◀ ▶
+      /* Thanh demo sắp lại 15/12/2026 (YER-SPEC §44, chị chọn theo vai rồi theo mốc): MỘT ô chọn tình huống chung cho E-05, M-05,
+         M-06, đủ mọi tình huống, nhóm theo PMS_YER_SUBGROUPS (vai, rồi Trước / Trong / Sau bước, rồi Danh sách M-05). Chọn tình
+         huống thì tự sang đúng màn. Nhóm của Nhân viên và nhóm Danh sách xếp theo ngày; nhóm khác giữ thứ tự đã chốt. */
       var subOrder = (window.PMS_YER_SUBGROUPS || []).map(function (x) { return x.id; });
-      var detailList = sortedScenarios.filter(function (sc) { return sc.screen === 'M-06' && sc.sub; })
-        .sort(function (a, b) { return subOrder.indexOf(a.sub) - subOrder.indexOf(b.sub) || (rank[a.id] - rank[b.id]); });
-      if (managerDetail) {
-        // Màn chi tiết chỉ liệt kê use case của đúng vai đang xem; không cho một
-        // lựa chọn âm thầm đổi cả vai trò và màn hình như thanh demo cũ.
-        /* Màn chi tiết (chốt 02/10/2026): một dropdown cho cả ba vai, chia nhóm theo vai và nhóm con của QLTT.
-           Chọn tình huống thì vai đổi theo, vẫn ở M-06; không còn ô Vai trò riêng. */
-        /* Chốt lại 04/10/2026: nhóm theo vai đang xem và đúng tên bước trên dải quy trình (PMS_YER_SUBGROUPS),
-           mỗi tình huống là một giao diện ở một ngày; số thứ tự liên tục để đi lần lượt bằng ◀ ▶. */
-        if (!current || current.screen !== 'M-06') {
-          scenarioOptions += '<option value="" selected disabled>' +
-            (lg === 'en' ? 'Select a scenario' : 'Chọn tình huống') + '</option>';
-        }
-        // Đang xem tình huống nào thì đánh dấu đã xem; mục đã xem có dấu ✓ đứng đầu
-        if (current && current.screen === 'M-06') markSeen(current.id);
-        var seen = seenList();
-        detailList.forEach(function (sc, i) {
-          var sb = (window.PMS_YER_SUBGROUPS || []).filter(function (x) { return x.id === sc.sub; })[0];
-          var prev = detailList[i - 1];
-          if (!prev || prev.sub !== sc.sub) scenarioOptions += (prev ? '</optgroup>' : '') + '<optgroup label="' + (sb ? label(sb) : '') + '">';
-          scenarioOptions += '<option value="sc:' + sc.id + '"' + (current && current.id === sc.id ? ' selected' : '') + '>' +
-            (seen.indexOf(sc.id) >= 0 ? '✓ ' : '') + optionText(sc) + '</option>';
+      var byDate = /^nv-|-list$/;
+      var allList = sortedScenarios.filter(function (sc) { return sc.sub && subOrder.indexOf(sc.sub) >= 0; })
+        .sort(function (a, b) {
+          return subOrder.indexOf(a.sub) - subOrder.indexOf(b.sub) ||
+            (byDate.test(a.sub) ? window.PMSYer.cmp(a.date, b.date) : 0) || (rank[a.id] - rank[b.id]);
         });
-        if (detailList.length) scenarioOptions += '</optgroup>';
-      } else if (!managerList) {
-        // Màn Nhân viên chỉ liệt kê tình huống của vai Nhân viên (§44.1)
-        if (!current) {
-          scenarioOptions += '<option value="" selected disabled>' +
-            (lg === 'en' ? 'Select a scenario' : 'Chọn tình huống') + '</option>';
-        }
-        scenarioOptions += groups.filter(function(g){ return g.role === 'nv'; }).map(function(g){
-          var rows = sortedScenarios.filter(function(sc){ return sc.g === g.id; });
-          if(!rows.length) return '';
-          return '<optgroup label="' + label(g) + '">' + rows.map(function(sc){
-            return '<option value="sc:' + sc.id + '"' + (current && current.id === sc.id ? ' selected' : '') + '>' + optionText(sc) + '</option>';
-          }).join('') + '</optgroup>';
-        }).join('');
-        // Không còn nhóm Hồ sơ khác: hồ sơ lẻ giữ nguyên ngày hệ thống của tình huống trước nên
-        // màn hiển thị không khớp với câu chuyện của hồ sơ. Mọi hồ sơ demo đều là tình huống có số.
+      if (!current) {
+        scenarioOptions += '<option value="" selected disabled>' +
+          (lg === 'en' ? 'Select a scenario' : 'Chọn tình huống') + '</option>';
       }
+      // Đang xem tình huống nào thì đánh dấu đã xem; mục đã xem có dấu ✓ đứng đầu
+      if (current) markSeen(current.id);
+      var seen = seenList();
+      /* Tiêu đề nhóm hiện rõ ngay trong danh sách (chị góp ý 15/12/2026: nhãn optgroup chỉ thấy như dòng cách): dòng VAI in hoa nền
+         hồng, dòng mốc nền xám, cả hai không chọn được; tình huống thụt vào dưới mốc. Tên mốc là phần sau `Vai - ` của nhóm. */
+      var nbsp = '\u00a0';
+      allList.forEach(function (sc, i) {
+        var sb = (window.PMS_YER_SUBGROUPS || []).filter(function (x) { return x.id === sc.sub; })[0];
+        var prev = allList[i - 1];
+        if (!prev || prev.g !== sc.g) {
+          var gr = groups.filter(function (g) { return g.id === sc.g; })[0];
+          scenarioOptions += '<option disabled class="dm-opt-role">' + (gr ? label(gr) : '').toUpperCase() + '</option>';
+        }
+        if (!prev || prev.sub !== sc.sub) {
+          var full = sb ? label(sb) : '';
+          var cut = full.indexOf(' - ');
+          scenarioOptions += '<option disabled class="dm-opt-sub">' + nbsp + nbsp + (cut >= 0 ? full.slice(cut + 3) : full) + '</option>';
+        }
+        scenarioOptions += '<option value="sc:' + sc.id + '"' + (current && current.id === sc.id ? ' selected' : '') + '>' +
+          nbsp + nbsp + nbsp + nbsp + (seen.indexOf(sc.id) >= 0 ? '✓ ' : '') + optionText(sc) + '</option>';
+      });
 
       var visibleRoles = managerScreen
         ? ROLES.filter(function (r) { return MANAGER_ROLES.indexOf(r.key) >= 0; })
         : ROLES;
-      var scenarioControl = managerDetail
-        ? '<label>' + (lg === 'en' ? 'Scenario' : 'Tình huống') +
-            '<select id="dm-emp">' + scenarioOptions + '</select></label>'
-        : !managerList
-          ? '<label>' + (lg === 'en' ? 'Scenario' : 'Tình huống') +
-              '<select id="dm-emp">' + scenarioOptions + '</select></label>'
-          : '';
+      var scenarioControl = '<label>' + (lg === 'en' ? 'Scenario' : 'Tình huống') +
+        '<select id="dm-emp">' + scenarioOptions + '</select></label>';
+      // ◀ ô chọn ▶, bộ đếm và dấu đã xem dùng chung cho ba màn
+      var pos = current ? allList.indexOf(current) : -1;
+      var navControl =
+        '<button id="dm-prev" aria-label="' + (lg === 'en' ? 'Previous scenario' : 'Tình huống trước') + '"' + (pos <= 0 ? ' disabled' : '') + '>' +
+          '<i class="bx bx-chevron-left"></i></button>' +
+        scenarioControl +
+        '<button id="dm-next" aria-label="' + (lg === 'en' ? 'Next scenario' : 'Tình huống tiếp theo') + '"' + (pos >= allList.length - 1 ? ' disabled' : '') + '>' +
+          '<i class="bx bx-chevron-right"></i></button>' +
+        '<span class="dm-count">' + (pos >= 0 ? (pos + 1) + '/' + allList.length : '') + '</span>' +
+        '<span class="dm-seen">' + (lg === 'en' ? 'Viewed ' : 'Đã xem ') + allList.filter(function (x) { return seenList().indexOf(x.id) >= 0; }).length +
+          '</span>' +
+        '<button id="dm-seen-clear" class="dm-quiet" title="' + (lg === 'en' ? 'Clear the viewed marks to review again' : 'Xóa dấu đã xem để review lại từ đầu') + '">' +
+          (lg === 'en' ? 'Clear viewed' : 'Xóa dấu đã xem') + '</button>';
       var visibleSteps = window.PMS_YER_TIMELINE.steps.filter(function (st) {
         return !managerScreen || MANAGER_STEPS.indexOf(st.key) >= 0;
       });
@@ -326,20 +331,10 @@
       if (managerDetail) {
         /* Thanh demo của màn chi tiết (chốt lại 04/10/2026): một hàng điều khiển, một dòng `Cần xem`.
            Mỗi tình huống là một giao diện ở một ngày; ◀ ▶ đi lần lượt hết danh sách, bộ đếm cho biết đang ở đâu. */
-        var pos = current ? detailList.indexOf(current) : -1;
         bar.innerHTML =
           '<div class="dm-row">' +
             '<span class="dm-tag"><i class="bx bx-slider-alt"></i> ' + (lg === 'en' ? 'Demo mode' : 'Chế độ demo') + '</span>' +
-            '<button id="dm-prev" aria-label="' + (lg === 'en' ? 'Previous scenario' : 'Tình huống trước') + '"' + (pos <= 0 ? ' disabled' : '') + '>' +
-              '<i class="bx bx-chevron-left"></i></button>' +
-            scenarioControl +
-            '<button id="dm-next" aria-label="' + (lg === 'en' ? 'Next scenario' : 'Tình huống tiếp theo') + '"' + (pos >= detailList.length - 1 ? ' disabled' : '') + '>' +
-              '<i class="bx bx-chevron-right"></i></button>' +
-            '<span class="dm-count">' + (pos >= 0 ? (pos + 1) + '/' + detailList.length : '') + '</span>' +
-            '<span class="dm-seen">' + (lg === 'en' ? 'Viewed ' : 'Đã xem ') + detailList.filter(function (x) { return seenList().indexOf(x.id) >= 0; }).length +
-              '</span>' +
-            '<button id="dm-seen-clear" class="dm-quiet" title="' + (lg === 'en' ? 'Clear the viewed marks to review again' : 'Xóa dấu đã xem để review lại từ đầu') + '">' +
-              (lg === 'en' ? 'Clear viewed' : 'Xóa dấu đã xem') + '</button>' +
+            navControl +
             '<span class="dm-date">' + fmtDate(s.date, lg) + '</span>' +
             '<div class="dm-spacer"></div>' +
             '<button id="dm-pair"><i class="bx bx-transfer"></i> ' + (lg === 'en' ? 'Employee side' : 'Xem phía Nhân viên') + '</button>' +
@@ -349,16 +344,6 @@
           (current ? '<div class="dm-hint"><strong>' + (lg === 'en' ? 'What to check:' : 'Cần xem:') + '</strong>' +
             (lg === 'en' ? current.wen : current.wvi) + '</div>' : '');
         bindCommon();
-        function go(sc) {
-          if (!sc) return;
-          S.setSession({ emp: sc.emp, role: sc.role, date: sc.date, scenario: sc.id, from: null });
-          freshStart(sc);
-          scenarioActs(sc);
-          render(); notify('emp');
-        }
-        bar.querySelector('#dm-prev').addEventListener('click', function () { go(detailList[pos - 1]); });
-        bar.querySelector('#dm-seen-clear').addEventListener('click', function () { clearSeen(); render(); });
-        bar.querySelector('#dm-next').addEventListener('click', function () { go(detailList[pos < 0 ? 0 : pos + 1]); });
         bar.querySelector('#dm-pair').addEventListener('click', function () {
           // Cùng hồ sơ, cùng ngày, sang màn Nhân viên; nhớ tình huống để quay lại được
           S.setSession({ role: 'nv', emp: s.emp, scenario: counterpart ? counterpart.id : null, from: current ? current.id : null });
@@ -376,7 +361,7 @@
               return '<option value="' + r.key + '"' + (r.key === s.role ? ' selected' : '') + '>' + label(r) + '</option>';
             }).join('') + '</select>' +
           '</label>' +
-          scenarioControl +
+          navControl +
           '<div class="dm-spacer"></div>' +
           // Màn Nhân viên: quay về đúng tình huống Quản lý đã mở sang, hoặc tình huống Quản lý của cùng hồ sơ
           (!managerScreen && (s.from || counterpart) ? '<button id="dm-pair"><i class="bx bx-transfer"></i> ' +
@@ -428,6 +413,18 @@
       function bindCommon() {
         var sel = bar.querySelector('#dm-emp');
         if (sel) sel.addEventListener('change', onScenario);
+        // ◀ ▶ đi lần lượt cả danh sách, sang màn khác nếu tình huống thuộc màn khác
+        function go(sc) {
+          if (!sc) return;
+          S.setSession({ emp: sc.emp, role: sc.role, date: sc.date, scenario: sc.id, from: null });
+          freshStart(sc);
+          scenarioActs(sc);
+          if (goScreen(sc.screen || DEFAULT_SCREEN[sc.role])) return;
+          render(); notify('emp');
+        }
+        bar.querySelector('#dm-prev').addEventListener('click', function () { go(allList[pos - 1]); });
+        bar.querySelector('#dm-next').addEventListener('click', function () { go(allList[pos < 0 ? 0 : pos + 1]); });
+        bar.querySelector('#dm-seen-clear').addEventListener('click', function () { clearSeen(); render(); });
         var one = bar.querySelector('#dm-reset-one');
         if (one) one.addEventListener('click', function () {
           // Chỉ xóa thao tác trên hồ sơ đang xem, dữ liệu dựng sẵn giữ nguyên

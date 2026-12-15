@@ -37,8 +37,8 @@
      `18:00 ngày dd/mm/yyyy` và in đậm khi nằm trong HTML (chốt 04/10/2026) */
   var ROLE_NAME = {
     lm: ['QLTT', 'The line manager'],
-    lm2: ['Quản lý cấp 2', 'The second-level manager'],
-    hod: ['Trưởng đơn vị', 'The head of department']
+    lm2: ['QL cấp 2', 'The second-level manager'],
+    hod: ['HOD', 'The head of department']
   };
   function roleName(r) { return L(ROLE_NAME[r || role()][0], ROLE_NAME[r || role()][1]); }
   // Tên vai đứng giữa câu tiếng Anh viết thường (`the line manager`); đầu câu dùng roleName()
@@ -46,45 +46,48 @@
   // Tên vai viết đủ trong popup xác nhận (Quản lý trực tiếp, Quản lý cấp 2, Trưởng đơn vị)
   function roleFull(r) {
     var k = r || role();
-    return k === 'lm' ? L('Quản lý trực tiếp', 'line manager') : k === 'lm2' ? L('Quản lý cấp 2', 'second-level manager') : L('Trưởng đơn vị', 'head of department');
+    return k === 'lm' ? L('QLTT', 'line manager') : k === 'lm2' ? L('QL cấp 2', 'second-level manager') : L('HOD', 'head of department');
   }
-  /* Bố cục chung của mọi popup xác nhận ghi điểm hàng loạt (chị chốt wording 08/10/2026), dùng cho Duyệt điểm cấp trước, Cập nhật
+  /* Bố cục chung của mọi popup xác nhận ghi điểm hàng loạt (chị chốt wording 08/10/2026), dùng cho Đồng thuận điểm cấp trước, Cập nhật
      điểm từ file, Duyệt điểm HRBP upload:
      - Câu dẫn nói hệ thống sẽ làm gì; có người bị ghi đè thì thêm dòng `(m nhân viên sẽ bị ghi đè điểm cũ).` ngay dưới. Ghi đè là hệ
        quả bình thường của thao tác nên nằm trong câu dẫn, không phải lưu ý.
-     - Khối `Lưu ý` (khung vàng) chỉ dành cho điểm vượt điểm trần (§27.3), ô tick nằm trong chính khối đó và là việc duy nhất phải
-       xác nhận. Không có điểm vượt thì không có khối.
+     - MỘT khối `Lưu ý` (khung vàng, chị chốt 15/12/2026) dạng bảng Nhân viên | Lưu ý: điểm vượt điểm trần (§27.3) và, ở popup
+       Đồng thuận điểm cấp trước, người cấp trước không đánh giá nên không đồng thuận được; khi đó câu dẫn nói rõ số người được duyệt
+       (count). Không có lưu ý thì không có khối. Không còn ô tick xác nhận: bấm nút chính là xác nhận.
      source: nguồn điểm trong câu (`của Quản lý trực tiếp`, `HRBP upload`, `trong file`); en: nguồn điểm tiếng Anh. */
-  function applyLead(source, en, replaced) {
+  function applyLead(source, en, replaced, count) {
+    var forN = count ? L(' cho ' + count + ' nhân viên', ' for ' + count + ' employee' + (count === 1 ? '' : 's')) : '';
     return '<p class="yer-approve-lead">' +
-      L('Hệ thống sẽ áp dụng điểm ' + source + ' làm điểm của ' + roleFull() + '.',
-        'The system will apply the ' + en + ' rating as the ' + roleFull() + ' rating.') +
+      L('Hệ thống sẽ áp dụng điểm ' + source + ' làm điểm của ' + roleFull() + forN + '.',
+        'The system will apply the ' + en + ' rating as the ' + roleFull() + ' rating' + forN + '.') +
       (replaced ? '<span class="yer-approve-sub">' + L('(' + replaced + ' nhân viên sẽ bị ghi đè điểm cũ).',
         '(' + replaced + ' employee' + (replaced === 1 ? '' : 's') + ' will have the previous rating overwritten).') + '</span>' : '') +
       '</p>';
   }
-  // over: [{ p, score }] là các điểm sắp ghi cao hơn điểm trần của hồ sơ nộp bổ sung
-  function capBlock(over, ackId) {
-    if (!over.length) return '';
-    var m = Y.lateMeasure(over[0].p);
-    var cap = Number(m.cap).toFixed(1);
-    // Một người thì câu tick nói rõ số điểm giữ lại; nhiều người thì nói số người (chị chốt 08/10/2026, tình huống demo hod08)
-    var ackText = over.length === 1
-      ? L('Xác nhận giữ ' + numText(over[0].score) + ' điểm', 'Confirm keeping ' + numText(over[0].score))
-      : L('Xác nhận giữ điểm của ' + over.length + ' nhân viên trên', 'Confirm keeping the ratings of these ' + over.length + ' employees');
-    return '<div class="yer-cm-cap yer-note-box"><i class="bx bx-error"></i><div>' +
+  /* Khối `Lưu ý` của popup ghi điểm hàng loạt (chị chốt 15/12/2026): gom mọi lưu ý vào MỘT khối vàng, dạng bảng hai cột
+     Nhân viên | Lưu ý, mỗi người một dòng, câu ngắn; tên nhân viên in đậm. Không còn ô tick xác nhận giữ điểm vượt mức (bỏ 15/12/2026):
+     bấm nút chính là xác nhận. items: [{ p, html }] (html đã escape). */
+  function noteBox(items) {
+    if (!items.length) return '';
+    return '<div class="yer-cm-cap yer-note-box"><i class="bx bx-error"></i><div class="yer-note-body">' +
       '<strong class="yer-note-hd">' + L('Lưu ý', 'Note') + '</strong>' +
-      '<p class="yer-note-tx">' + L('Theo quy định, nhân viên hoàn thành Tự đánh giá trễ hạn và nộp bổ sung ở lần nhắc thứ ' + m.round +
-          ' sẽ giới hạn điểm toàn diện tối đa ' + cap + '. Nhân viên sau đây đang vượt điểm trần:',
-        'Under policy, employees who completed the self assessment late at reminder ' + m.round +
-          ' have the overall rating capped at ' + cap + '. These employees are above the cap:') + '</p>' +
-      '<ul class="yer-cap-list">' + over.map(function (r) {
-        return '<li><strong>' + esc(r.p.emp.name) + '</strong> <span class="er-login">(' + esc(r.p.emp.login) + ')</span>: ' +
-          '<strong>' + esc(numText(r.score)) + '</strong>' + L(' điểm', '') + '</li>';
-      }).join('') + '</ul>' +
-      '<label class="yer-cap-ack"><input type="checkbox" id="' + ackId + '"><span>' + esc(ackText) + '</span></label>' +
-      '</div></div>';
+      '<table class="yer-note-tbl"><tbody>' + items.map(function (it) {
+        return '<tr><td class="yer-note-emp"><strong>' + esc(it.p.emp.name) + '</strong> <span class="er-login">(' + esc(it.p.emp.login) + ')</span></td>' +
+          '<td>' + it.html + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
   }
+  // over: [{ p, score }] là các điểm sắp ghi cao hơn điểm trần của hồ sơ nộp bổ sung (§27.3)
+  function capItems(over) {
+    return over.map(function (r) {
+      var m = Y.lateMeasure(r.p);
+      return { p: r.p, html: L('Điểm <strong>' + esc(numText(r.score)) + '</strong> cao hơn mức tối đa <strong>' + Number(m.cap).toFixed(1) +
+          '</strong> (nộp bổ sung ở lần nhắc thứ ' + m.round + ')',
+        'Rating <strong>' + esc(numText(r.score)) + '</strong> is above the maximum of <strong>' + Number(m.cap).toFixed(1) +
+          '</strong> (late submission at reminder ' + m.round + ')') };
+    });
+  }
+  function capBlock(over) { return noteBox(capItems(over)); }
   function at18(d) {
     var t = esc(Y.fmt(d, lg()));
     return L('<strong>18:00 ngày ' + t + '</strong>', '<strong>18:00 on ' + t + '</strong>');
@@ -233,31 +236,41 @@
     return Math.abs(value % 1) > 0 ? Number(value).toFixed(1) : String(value);
   }
 
-  // `(HR system)` là chữ thường trong ngoặc, không viền, không nền (chốt 30/09/2026)
-  /* (HR system): quá hạn của một cấp mà cấp đó không đánh giá thì hệ thống tự lấy điểm của cấp trước (§6).
-     Rê chuột vào nhãn để đọc giải thích. */
-  function syncTag() {
-    var text = L('Quá hạn mà cấp này không đánh giá nên hệ thống tự lấy điểm của cấp trước, không kèm nhận xét.',
-      'This level did not rate before its deadline, so the system copied the previous level rating, without a comment.');
-    return '<span class="yer-sync-tag" tabindex="0" aria-label="' + esc(text) + '" data-tip="' + esc(text) +
-      '" onmouseenter="tip(this,this.dataset.tip)" onmouseleave="hideTip()">(HR system)</span>';
-  }
-
   /* p: hồ sơ, truyền vào ở các cột điểm của cấp quản lý để đánh dấu điểm cao hơn mức tối đa theo hình thức
      xử lý (§27.3). Chỉ là cảnh báo, hệ thống không chặn điểm. */
   function capMark(p, value) {
     if (!p || !Y.overRatingCap(p, value)) return '';
-    var text = Y.lateMeasureText(p, lg());
+    return capMarkHtml(Y.lateMeasureText(p, lg()));
+  }
+
+  /* Dấu cảnh báo vượt mức đặt cạnh tag `Nộp trễ n ngày` ở cột Nhân viên (chị chốt 15/12/2026): đây là cảnh báo về tình trạng
+     của nhân viên, không đặt ở ô điểm. Rê chuột: chỉ câu hình thức xử lý, không liệt kê điểm vượt mức (chị chốt 15/12/2026, §27.3). */
+  function capFlag(p) {
+    var a = [['lm', L('QLTT', 'line manager'), p.lm && p.lm.overall ? p.lm.overall.score : null],
+      ['lm2', L('QL cấp 2', 'second-level manager'), p.lm2 ? p.lm2.score : null],
+      ['hod', 'HOD', p.hod ? p.hod.score : null],
+      // Màn Duyệt điểm HRBP upload: điểm HRBP tải lên chưa duyệt cũng được cảnh báo ở cột Nhân viên
+      ['up', L('HRBP upload', 'HRBP upload'), (function () { var c = Y.calibrationState(p); return c && c.has && !c.approved ? c.score : null; })()]]
+      .filter(function (x) { return x[2] != null && Y.overRatingCap(p, x[2]); });
+    if (!a.length) return '';
+    return capMarkHtml(Y.lateMeasureText(p, lg()));
+  }
+  function capMarkHtml(text) {
     return '<i class="bx bx-error yer-cap-mark" role="img" aria-label="' + esc(text) + '" data-tip="' + esc(text) +
       '" onmouseenter="tip(this,this.dataset.tip)" onmouseleave="hideTip()"></i>';
   }
 
-  /* Số điểm luôn nằm đúng giữa hàng ở mọi cột: nhãn (HR system) treo dưới số, icon cảnh báo treo bên phải số,
-     cả hai đặt tuyệt đối nên không đẩy số lệch lên hay lệch sang (chốt 30/09/2026). */
-  function scoreCell(value, synced, p) {
+  /* Số điểm luôn nằm đúng giữa hàng ở mọi cột (chốt 30/09/2026). Dấu cảnh báo vượt mức không đặt ở ô điểm nữa mà ở cột
+     Nhân viên (capFlag, chị chốt 15/12/2026). Không còn nhãn điểm do hệ thống tự lấy: cấp không đánh giá thì ô trống (§6, chị chốt 15/12/2026). */
+  function scoreCell(value, by) {
     if (value == null || value === '') return '<span class="myr-score empty">—</span>';
-    return '<span class="yer-sc"><span class="myr-score">' + esc(numText(value)) + '</span>' + capMark(p, value) +
-      (synced ? syncTag() : '') + '</span>';
+    return '<span class="yer-sc"><span class="myr-score">' + esc(numText(value)) + '</span>' + byTag(by) + '</span>';
+  }
+  /* Điểm do người cũ chấm trước khi HRBP đổi PIC (§13.3, chị chốt 15/12/2026): dòng nhỏ `(domain)` treo dưới số; người mới lưu
+     lại điểm thì dòng này mất. by: người cũ (Y.prevPicScorer) hoặc null. */
+  function byTag(by) {
+    if (!by || !by.login) return '';
+    return '<span class="yer-sc-by" title="' + esc(L('Điểm do ', 'Rated by ') + by.name + L(' chấm trước khi đổi người đánh giá', ' before the evaluator changed')) + '">(' + esc(by.login) + ')</span>';
   }
 
   function empTags(p) {
@@ -266,20 +279,21 @@
     if (p.resignFrom && !p.resigned) {
       // LWD = Last Working Day, dùng chung một cách gọi với màn của Nhân viên
       tags.push('<span class="emp-tag emp-tag-resigned" title="' +
-        esc(L('Ngày làm việc cuối cùng', 'Last working day')) + '">LWD: ' +
+        esc(L('Ngày làm cuối', 'Last working day')) + '">' + L('Ngày làm cuối: ', 'LWD: ') +
         esc(Y.fmt(p.resignFrom, lg())) + '</span>');
     }
     if (p.resigned) tags.push('<span class="emp-tag emp-tag-resigned">' + L('Đã nghỉ việc', 'Resigned') + '</span>');
     // ENH-E10: thai sản không bắt buộc tự đánh giá
     if (p.maternity) tags.push('<span class="emp-tag emp-tag-maternity">' + L('Đang nghỉ thai sản', 'On maternity leave') + '</span>');
     // ENH-E02: hồ sơ nộp trễ đi theo luồng riêng
-    if (p.lateSubmission) tags.push('<span class="emp-tag emp-tag-late">' + L('Nộp trễ hạn', 'Submitted late') + '</span>');
+    // Tag `Nộp trễ n ngày` kèm tooltip số ngày làm việc và lần nhắc (chị chốt 15/12/2026, H5); câu chữ ở model
+    if (p.lateSubmission) tags.push('<span class="emp-tag emp-tag-late" data-tip="' + esc(Y.lateTagTip(p, lg())) +
+      '" onmouseenter="tip(this,this.dataset.tip)" onmouseleave="hideTip()">' + esc(Y.lateTagText(p, lg())) + '</span>' + capFlag(p));
     // Hết mọi lần nhắc mà không nộp bổ sung, đủ mục tiêu: QLTT vẫn chấm, cột điểm NV trống (chốt 02/10/2026)
     var st = Y.status(p, 'vi');
     if (st.noSelf && p.lateWindowOpen === false && Y.cmp(p.now, Y.step('self').to) > 0)
       tags.push('<span class="emp-tag emp-tag-noself">' + L('Không tự đánh giá', 'No self assessment') + '</span>');
-    // Hết timeline HOD mà HOD không chấm: hồ sơ vẫn đi tiếp (chị chốt 08/10/2026)
-    if (st.noHod) tags.push('<span class="emp-tag emp-tag-noself">' + L('Không có điểm HOD', 'No HOD rating') + '</span>');
+    // Cấp quản lý không chấm trước hạn: ô điểm chỉ để `—`, không tag (chị chốt 15/12/2026, §6)
     if (!tags.length) return '';
     return '<div class="myr-emp-tags">' + tags.join('') + '</div>';
   }
@@ -344,13 +358,13 @@
         esc(L('Chọn tất cả nhân viên đủ điều kiện', 'Select all eligible employees')) + '"></th>');
     }
     cols.push(sortTh('emp', L('Nhân viên', 'Employee')));
-    if (r === 'lm2' || r === 'hod') cols.push(sortTh('lm1', L('Quản lý trực tiếp', 'Line manager')));
-    if (r === 'hod') cols.push(sortTh('lm2name', L('Quản lý cấp 2', 'Second-level manager')));
+    if (r === 'lm2' || r === 'hod') cols.push(sortTh('lm1', L('QLTT', 'Line manager')));
+    if (r === 'hod') cols.push(sortTh('lm2name', L('QL cấp 2', 'Second-level manager')));
     cols.push(sortTh('status', L('Trạng thái', 'Status')));
     cols.push(sortTh('self', L('Điểm của NV', 'Employee'), '', 'score'));
     cols.push(sortTh('lm', L('Điểm của QLTT', 'Line manager'), '', 'score'));
     cols.push(sortTh('lm2', L('Điểm của QL cấp 2', 'Second level'), r === 'lm2' ? rateInfo() : '', 'score'));
-    cols.push(sortTh('hod', L('Điểm của Trưởng đơn vị', 'Head of dept'), r === 'hod' ? rateInfo() : '', 'score'));
+    cols.push(sortTh('hod', L('Điểm của HOD', 'Head of dept'), r === 'hod' ? rateInfo() : '', 'score'));
     cols.push(sortTh('final', L('Điểm cuối cùng', 'Final'), '', 'score'));
     cols.push('<th class="score">' + L('Chức năng', 'Action') + '</th>');
     return '<tr>' + cols.join('') + '</tr>';
@@ -372,7 +386,7 @@
     } else {
       var review = Y.managerReviewState(role(), p);
       // Nút bút nói luôn hạn cuối được sửa, lấy từ cùng helper với màn chi tiết (§8.3)
-      var until = active ? L(' (tới ', ' (until ') + Y.fmt(Y.managerEditWindow(role(), p).to, lg()) + ')' : '';
+      var until = active ? L(' (tới ', ' (until ') + Y.dueText(Y.managerEditWindow(role(), p).to, lg()) + ')' : '';
       label = active
         ? (review.submitted ? L('Xem và chỉnh sửa', 'View and edit') : L('Xem và đánh giá', 'View and review')) + until
         : L('Xem', 'View');
@@ -408,7 +422,7 @@
     if (role() === 'hod') return p.lm2 ? p.lm2.score : null;
     return null;
   }
-  // Tên cấp trước trên nút và popup duyệt điểm: viết như tên cột điểm (chị chốt 05/10/2026, thay LM1/LM2)
+  // Tên cấp trước trên nút và popup Đồng thuận điểm: viết như tên cột điểm (chị chốt 05/10/2026, thay LM1/LM2)
   function prevLabel() { return role() === 'lm2' ? L('QLTT', 'line manager') : L('QL cấp 2', 'second-level manager'); }
 
   function lockReason(p) {
@@ -417,7 +431,7 @@
     if (win.state === 'closed') return L('Đã hết hạn lúc 18:00 ngày ', 'Closed at 18:00 on ') + Y.fmt(win.to, lg());
     return role() === 'lm2'
       ? L('Chỉ mở sau khi QLTT gửi đánh giá', 'Opens once the line manager submits')
-      : L('Chỉ mở sau khi Quản lý cấp 2 lưu điểm', 'Opens once the second-level manager saves a rating');
+      : L('Chỉ mở sau khi QL cấp 2 lưu điểm', 'Opens once the second-level manager saves a rating');
   }
 
   var SCORE_OPTIONS = ['1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'];
@@ -435,15 +449,15 @@
     var label = L('AI Summary: tóm tắt nhanh đánh giá', 'AI Summary: quick review summary');
     return '<button type="button" class="yer-ai-btn" aria-label="' + esc(label) + '" data-tip="' + esc(label) +
       '" onmouseenter="tip(this,this.dataset.tip)" onmouseleave="hideTip()" data-ai-emp="' + esc(p.id) + '">' +
-      '<i class="bx bxs-magic-wand"></i></button>';
+      U.aiIcon() + '</button>';
   }
 
   function ratingCell(p) {
     var mine = myEntry(p);
     var blocked = p.stopped || p.resigned;
     var inner;
-    if (blocked || (mine && mine.synced)) {
-      inner = scoreCell(mine ? mine.score : null, mine && mine.synced);
+    if (blocked) {
+      inner = scoreCell(mine ? mine.score : null);
     } else {
       /* Bấm vào ô là mở popup chấm điểm và nhận xét ngay (chốt 30/09/2026). Muốn sửa thì bấm lại ô này.
          Hết quyền sửa: đã có điểm thì vẫn bấm được để xem ở chế độ chỉ xem, chưa có thì ô khóa. */
@@ -459,13 +473,18 @@
         (active || has ? '' : ' disabled') + '>' +
         '<span>' + (has ? esc(numText(mine.score)) : esc(L('Chọn điểm', 'Rate'))) + '</span>' +
         (active ? '<i class="bx bx-chevron-down"></i>' : '') + '</button>' +
-        (has ? '<span class="yer-sc-mark">' + capMark(p, mine.score) + '</span>' : '');
+        (has ? byTag(Y.prevPicScorer(p, role())) : '');
     }
     return '<div class="yer-rt-cell">' + inner + '</div>';
   }
 
+  /* Tick được mọi dòng còn quyền chấm, kể cả dòng cấp trước không đánh giá (chị chốt 15/12/2026): không còn tự đồng bộ nên
+     cấp trước có thể trống; popup Đồng thuận điểm tách riêng nhóm này và nhắc người xem tự đánh giá (§6). */
+  function canTick(p) {
+    return gridRole() && canAct(p);
+  }
   function canApprove(p) {
-    return gridRole() && canAct(p) && prevScore(p) != null;
+    return canTick(p) && prevScore(p) != null;
   }
 
   function rowHtml(p) {
@@ -476,10 +495,10 @@
     var actors = Y.actors(p);
     var cells = [];
     if (gridRole()) {
-      var ok = canApprove(p);
+      var ok = canTick(p);
       cells.push('<td class="myr-check-cell"><input class="myr-row-check" type="checkbox" data-check-emp="' + esc(p.id) +
         '" aria-label="' + esc(L('Chọn ', 'Select ') + p.emp.name) + '" title="' +
-        esc(ok ? L('Chọn để duyệt điểm', 'Select to approve') : L('Chưa đủ điều kiện duyệt điểm', 'Not eligible for approval')) + '"' +
+        esc(ok ? L('Chọn để đồng thuận điểm', 'Select to agree') : L('Không còn trong thời gian đánh giá', 'Outside the review window')) + '"' +
         (state.selected[p.id] ? ' checked' : '') + (ok ? '' : ' disabled') + '></td>');
     }
     cells.push('<td><div class="myr-emp"><div class="myr-emp-info">' +
@@ -490,9 +509,9 @@
     if (r === 'hod') cells.push(mgrCell(actors.lm2));
     cells.push('<td><span class="myr-status ' + st.tone + '"' + (st.tip ? btnTip(st.tip) : '') + '>' + esc(st.label) + '</span></td>');
     cells.push('<td class="score">' + scoreCell(p.self && p.self.overall ? p.self.overall.score : null) + '</td>');
-    cells.push('<td class="score">' + scoreCell(p.lm && p.lm.overall ? p.lm.overall.score : null, p.lm && p.lm.synced, p) + '</td>');
-    cells.push('<td class="score">' + (r === 'lm2' ? ratingCell(p) : scoreCell(p.lm2 ? p.lm2.score : null, p.lm2 && p.lm2.synced, p)) + '</td>');
-    cells.push('<td class="score">' + (r === 'hod' ? ratingCell(p) : scoreCell(p.hod ? p.hod.score : null, false, p)) + '</td>');
+    cells.push('<td class="score">' + scoreCell(p.lm && p.lm.overall ? p.lm.overall.score : null, Y.prevPicScorer(p, 'lm')) + '</td>');
+    cells.push('<td class="score">' + (r === 'lm2' ? ratingCell(p) : scoreCell(p.lm2 ? p.lm2.score : null, Y.prevPicScorer(p, 'lm2'))) + '</td>');
+    cells.push('<td class="score">' + (r === 'hod' ? ratingCell(p) : scoreCell(p.hod ? p.hod.score : null, Y.prevPicScorer(p, 'hod'))) + '</td>');
     cells.push('<td class="score">' + scoreCell(p.final ? p.final.score : null) + '</td>');
     cells.push(actionCell(p));
     return '<tr data-emp="' + esc(p.id) + '">' + cells.join('') + '</tr>';
@@ -506,23 +525,29 @@
   /* Ghi điểm của vai đang xem kèm một dòng lịch sử (§47). source: grid, approve-prev, upload (chỉ để truy vết) */
   function saveMine(p, score, comment, source) {
     var mine = myEntry(p);
-    var text = comment != null ? comment : (mine && !mine.synced ? mine.comment || '' : '');
+    var text = comment != null ? comment : (mine ? mine.comment || '' : '');
     var at = S.session().date, time = clock();
     // Điểm cao hơn mức tối đa chỉ lưu được sau khi người chấm xác nhận (§27.3); ghi lại để truy vết
     var capConfirmed = Y.overRatingCap(p, score) ? { max: Y.lateMeasure(p).cap, score: score, at: at } : null;
-    S.setAct(p.id, role(), { score: score, comment: text, at: at, time: time, source: 'manual', capConfirmed: capConfirmed });
+    // Ghi người lưu (`by`): sau khi đổi PIC, bản lưu của người mới thay bản của người cũ (§13.3)
+    var by = Y.actors(p)[role()] || null;
+    S.setAct(p.id, role(), { score: score, comment: text, at: at, time: time, source: 'manual', capConfirmed: capConfirmed, by: by });
     S.setAct(p.id, role() + 'Log', { items: Y.nextManagerLog(role(), p,
-      { at: at, time: time, score: score, comment: text, source: source || 'grid' }) });
+      { at: at, time: time, score: score, comment: text, source: source || 'grid', by: by }) });
   }
 
   /* Lịch sử chỉnh sửa trong popup, mới nhất ở trên, thu gọn mặc định */
   function historyHtml(p) {
     var items = (role() === 'lm2' ? p.lm2Log : p.hodLog) || [];
     if (!items.length) return '';
+    // Có lần lưu của người khác (đã đổi PIC, §13.3) thì mỗi dòng ghi domain người lưu
+    var cur = Y.actors(p)[role()] || {};
+    var many = items.some(function (it) { return it.by && it.by.login !== cur.login; });
     return '<details class="yer-cm-log"><summary><i class="bx bx-history"></i>' +
       L('Lịch sử chỉnh sửa', 'Edit history') + ' (' + items.length + ')</summary><ol>' +
       items.slice().reverse().map(function (it) {
         return '<li><div class="yer-cm-log-hd"><strong>' + esc(Y.fmt(it.at, lg())) + (it.time ? ' ' + esc(it.time) : '') + '</strong> - ' +
+          (many ? esc((it.by || cur).login || '') + ' - ' : '') +
           L('Điểm toàn diện: ', 'Overall rating: ') + '<strong>' + esc(numText(it.score)) + '</strong></div>' +
           (it.comment ? '<div class="yer-cm-log-tx">' + esc(it.comment) + '</div>' : '') + '</li>';
       }).join('') + '</ol></details>';
@@ -539,16 +564,6 @@
   }
 
   // Nút chính của popup vừa mở chỉ bấm được khi đã tick ô xác nhận
-  function lockUntilAck(ackId) {
-    var ovs = document.querySelectorAll('.pms-ov');
-    var btn = ovs.length ? ovs[ovs.length - 1].querySelector('.pms-btn-default') : null;
-    var ack = el(ackId);
-    if (!btn || !ack) return;
-    btn.disabled = !ack.checked;
-    btn.title = L('Tick xác nhận ở trên để tiếp tục', 'Tick the confirmation above to continue');
-    ack.addEventListener('change', function () { btn.disabled = !ack.checked; });
-  }
-
   function findProfile(id) {
     return Y.profile(id, S.session().date);
   }
@@ -559,22 +574,22 @@
   function openComment(p, keep) {
     var mine = myEntry(p) || {};
     var active = canAct(p);
-    var draftScore = keep ? keep.score : (mine.synced ? null : mine.score);
-    var draftText = keep ? keep.comment : (mine.synced ? '' : mine.comment || '');
+    var draftScore = keep ? keep.score : mine.score;
+    var draftText = keep ? keep.comment : (mine.comment || '');
     var a = Y.actors(p);
-    var who = role() === 'lm2' ? L('Quản lý cấp 2', 'Second-level manager') : L('Trưởng đơn vị', 'Head of department');
+    var who = role() === 'lm2' ? L('QL cấp 2', 'Second-level manager') : L('HOD', 'Head of department');
     /* Điểm các cấp trước để tham khảo: mỗi người một cột (thẻ), cùng khung: vai, điểm, domain (chốt 30/09/2026) */
-    function ref(label, person, value, synced, cap) {
+    function ref(label, person, value, cap) {
       // Thẻ tham khảo gọn (chị chốt 05/10/2026): dòng trên là vai và domain, dòng dưới là điểm; điểm của cấp quản lý
       // cao hơn mức tối đa có cùng dấu cảnh báo như ở danh sách
       return '<div class="yer-cm-ref"><div class="yer-cm-ref-lbl">' + esc(label) +
-        (person && person.login ? ' <span class="yer-cm-ref-dom">- ' + esc(person.login) + '</span>' : '') + '</div>' +
+        (person && person.login ? ' <span class="yer-cm-ref-dom">(' + esc(person.login) + ')</span>' : '') + '</div>' +
         '<div class="yer-cm-ref-val">' + esc(value != null ? numText(value) : '—') + (cap && value != null ? capMark(p, value) : '') +
-        (synced ? syncTag() : '') + '</div></div>';
+        '</div></div>';
     }
     var refs = ref(L('Điểm của nhân viên', 'Employee rating'), p.emp, p.self && p.self.overall ? p.self.overall.score : null) +
-      ref(L('Điểm của QLTT', 'Line manager rating'), a.lm, p.lm && p.lm.overall ? p.lm.overall.score : null, p.lm && p.lm.synced, true) +
-      (role() === 'hod' ? ref(L('Điểm của QL cấp 2', 'Second-level rating'), a.lm2, p.lm2 ? p.lm2.score : null, p.lm2 && p.lm2.synced, true) : '');
+      ref(L('Điểm của QLTT', 'Line manager rating'), a.lm, p.lm && p.lm.overall ? p.lm.overall.score : null, true) +
+      (role() === 'hod' ? ref(L('Điểm của QL cấp 2', 'Second-level rating'), a.lm2, p.lm2 ? p.lm2.score : null, true) : '');
     var until = Y.fmt(Y.managerEditWindow(role(), p).to, lg());
     var html =
       '<div class="yer-cm-emp"><span class="yer-cm-emp-lbl">' + L('Nhân viên:', 'Employee:') + '</span> <strong>' + esc(p.emp.name) +
@@ -599,8 +614,9 @@
             roleName() + ' can adjust the rating until <strong>18:00 on ' + esc(until) + '</strong>') + '</span>' : '<span></span>') +
         '<span id="yer-cm-count" class="yer-cm-count">' + String(draftText).length + ' / 1000</span></div>' +
       historyHtml(p);
-    var cur = { score: draftScore, comment: draftText, ack: !!(keep && keep.ack) };
-    // Hồ sơ bị giới hạn điểm 3 (nộp ở lần nhắc thứ 3): nhắc ngay trên ô điểm; vượt mức tối đa thì phải tick xác nhận (§27.3)
+    var cur = { score: draftScore, comment: draftText };
+    /* Hồ sơ bị giới hạn điểm 3 (nộp ở lần nhắc thứ 3): nhắc ngay trên ô điểm; vượt mức tối đa thì thêm dòng `Điểm đang chọn…`.
+       Không còn ô tick xác nhận (chị chốt 15/12/2026, đồng bộ với popup ghi điểm hàng loạt): bấm Xác nhận là giữ điểm (§27.3). */
     function drawCap() {
       var node = el('yer-cm-cap');
       if (!node) return;
@@ -610,11 +626,8 @@
       var cap = Y.ratingCapText(p, cur.score, lg());
       var over = active && Y.overRatingCap(p, cur.score);
       node.innerHTML = '<i class="bx bx-error"></i><div>' + text +
-        (over ? '<div class="yer-cap-over">' + esc(cap.over) + '</div>' +
-          '<label class="yer-cap-ack"><input type="checkbox" id="yer-cm-cap-ack"' + (cur.ack ? ' checked' : '') + '><span>' + esc(cap.ack) + '</span></label>' : '') +
+        (over ? '<div class="yer-cap-over">' + esc(cap.over) + '</div>' : '') +
         '</div>';
-      var ack = el('yer-cm-cap-ack');
-      if (ack) ack.addEventListener('change', function () { cur.ack = ack.checked; });
     }
     dialog({
       title: active ? L('Đánh giá toàn diện của ', 'Overall review by ') + who : L('Đánh giá toàn diện của bạn', 'Your overall review'),
@@ -625,11 +638,6 @@
         { label: L('Xác nhận', 'Confirm'), variant: 'default', icon: 'bx-check', act: function () {
             if (cur.score == null || cur.score === '') {
               U.toast(L('Cần chọn điểm toàn diện trước khi lưu', 'Select an overall rating before saving'));
-              openComment(p, cur);
-              return;
-            }
-            if (Y.overRatingCap(p, cur.score) && !cur.ack) {
-              U.toast(L('Cần tick xác nhận giữ điểm cao hơn mức tối đa', 'Tick the confirmation to keep a rating above the maximum'));
               openComment(p, cur);
               return;
             }
@@ -645,7 +653,7 @@
       readonly: !active,
       defInto: '#yer-cm-def',
       onChange: function (v) {
-        cur.score = v; cur.ack = false; drawCap();
+        cur.score = v; drawCap();
         var def = el('yer-cm-def');
         if (def) def.dataset.shown = '1';
       }
@@ -674,45 +682,63 @@
   function empLine(p) {
     return '<div class="myr-emp-name">' + esc(p.emp.name) + ' <span class="er-login">(' + esc(p.emp.login) + ')</span></div>' + empTags(p);
   }
-  function prevSynced(p) { return role() === 'lm2' ? !!(p.lm && p.lm.synced) : !!(p.lm2 && p.lm2.synced); }
-  function hasMine(p) { var m = myEntry(p); return !!(m && !m.synced && m.score != null); }
-  function myScoreCell(p) { var m = myEntry(p); return scoreCell(m ? m.score : null, m && m.synced, p); }
+  function hasMine(p) { var m = myEntry(p); return !!(m && m.score != null); }
+  function myScoreCell(p) { var m = myEntry(p); return scoreCell(m ? m.score : null); }
 
-  /* Duyệt điểm cấp trước (chị chốt lại 07/10/2026, thay popup có sẵn danh sách của 05/10/2026): tick chọn nhân viên trên bảng,
+  /* Đồng thuận điểm cấp trước (tên cũ Duyệt điểm cấp trước, đổi 15/12/2026; chị chốt lại 07/10/2026, thay popup có sẵn danh sách của 05/10/2026): tick chọn nhân viên trên bảng,
      nút chỉ bấm được khi đã tick, số trên nút là số người đã tick. Bấm nút mở MỘT popup xác nhận: số nhân viên được duyệt,
      và các trường hợp điểm cao hơn mức tối đa của hồ sơ nộp trễ (nếu có) kèm ô tick xác nhận (§27.3). */
-  function approveCandidates() { return baseRoster().filter(canApprove); }
+  function approveCandidates() { return baseRoster().filter(canTick); }
   function approveSelected() {
     return approveCandidates().filter(function (p) { return state.selected[p.id]; });
+  }
+
+  /* Nhân viên đã tick mà cấp trước không đánh giá (chị chốt 15/12/2026, §6): không duyệt được, ghi một dòng trong khối Lưu ý. */
+  function noPrevItems(list, prevName) {
+    return list.map(function (p) {
+      return { p: p, html: L('Chưa có điểm của ' + esc(prevName) + ' nên không đồng thuận được, cần tự đánh giá',
+        'No ' + esc(prevName) + ' rating to agree with; please rate yourself') };
+    });
   }
 
   function openApprove() {
     var picked = approveSelected();
     if (!picked.length) return;
     var prevName = roleFull(role() === 'lm2' ? 'lm' : 'lm2');
-    var rows = picked.map(function (p) { return { p: p, score: Number(prevScore(p)) }; });
+    var ok = picked.filter(function (p) { return prevScore(p) != null; });
+    var noPrev = picked.filter(function (p) { return prevScore(p) == null; });
+    var rows = ok.map(function (p) { return { p: p, score: Number(prevScore(p)) }; });
     var over = rows.filter(function (r) { return Y.overRatingCap(r.p, r.score); });
     // Người đã có điểm của vai đang xem: duyệt là ghi đè điểm đó, nói ở dòng dưới câu dẫn (chị chốt 08/10/2026)
-    var replaced = picked.filter(hasMine).length;
+    var replaced = ok.filter(hasMine).length;
+    if (!rows.length) {
+      // Mọi người đã tick đều thiếu điểm cấp trước: chỉ báo, không có nút Đồng thuận điểm
+      dialog({
+        title: L('Không thể đồng thuận điểm của ' + prevName, 'Cannot agree with the ' + prevName + ' ratings'),
+        className: 'yer-pick-dlg',
+        html: noteBox(noPrevItems(noPrev, prevName)),
+        buttons: [{ label: L('Đóng', 'Close'), variant: 'default' }]
+      });
+      return;
+    }
     dialog({
-      // `Xác nhận duyệt điểm của Quản lý trực tiếp` / `... của Quản lý cấp 2` (chị chốt 08/10/2026)
-      title: L('Xác nhận duyệt điểm của ' + prevName, 'Confirm approving the ' + prevName + ' ratings'),
+      // `Xác nhận đồng thuận điểm của QLTT` / `... của QL cấp 2` (chị chốt 08/10/2026, đổi `duyệt` thành `đồng thuận` 15/12/2026)
+      title: L('Xác nhận đồng thuận điểm của ' + prevName, 'Confirm agreeing with the ' + prevName + ' ratings'),
       className: 'yer-pick-dlg',
-      html: applyLead('của ' + prevName, prevName, replaced) + capBlock(over, 'yer-approve-cap-ack'),
+      html: applyLead('của ' + prevName, prevName, replaced, noPrev.length ? rows.length : 0) + noteBox(capItems(over).concat(noPrevItems(noPrev, prevName))),
       buttons: [
         { label: L('Hủy', 'Cancel'), variant: 'quiet' },
-        { label: L('Duyệt điểm', 'Approve'), variant: 'default', icon: 'bx-check-double', act: function () { saveApproved(rows); } }
+        { label: L('Đồng thuận điểm', 'Agree'), variant: 'default', icon: 'bx-check-double', act: function () { saveApproved(rows); } }
       ]
     });
-    if (over.length) lockUntilAck('yer-approve-cap-ack');
   }
 
   function saveApproved(rows) {
     rows.forEach(function (r) { saveMine(r.p, r.score, null, 'approve-prev'); });
     state.selected = {};
     refreshRows();
-    U.toast(L('Đã duyệt điểm ' + prevLabel() + ' cho ' + rows.length + ' nhân viên.',
-      'Approved ' + prevLabel() + ' ratings for ' + rows.length + ' employees.'));
+    U.toast(L('Đã đồng thuận điểm ' + prevLabel() + ' cho ' + rows.length + ' nhân viên.',
+      'Agreed with the ' + prevLabel() + ' ratings for ' + rows.length + ' employees.'));
   }
 
   var ROLE_COL = { lm2: 'Điểm LM2', hod: 'Điểm HOD' };
@@ -727,7 +753,7 @@
       var mine = myEntry(p);
       var row = [p.id, p.emp.name, p.emp.login, p.lm && p.lm.overall ? p.lm.overall.score : ''];
       if (role() === 'hod') row.push(p.lm2 ? p.lm2.score : '');
-      row.push(mine && !mine.synced ? mine.score : '', mine && !mine.synced ? mine.comment || '' : '');
+      row.push(mine ? mine.score : '', mine ? mine.comment || '' : '');
       rows.push(row);
     });
     var blob = new Blob(['﻿' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -797,7 +823,7 @@
   /* Dòng có điểm và nhận xét giống hệt điểm đang có thì ghi `Không đổi` và không tính vào số cập nhật */
   function unchanged(r) {
     var m = myEntry(r.p);
-    return !!(m && !m.synced && Number(m.score) === r.score && (r.comment == null || r.comment === (m.comment || '')));
+    return !!(m && Number(m.score) === r.score && (r.comment == null || r.comment === (m.comment || '')));
   }
   function previewUpload(name, valid, errors) {
     var changed = valid.filter(function (r) { return !unchanged(r); });
@@ -806,7 +832,7 @@
       var same = unchanged(r);
       return '<tr><td>' + empLine(r.p) + '</td>' +
         '<td class="score">' + myScoreCell(r.p) + '</td>' +
-        '<td class="score">' + scoreCell(r.score, false, r.p) +
+        '<td class="score">' + scoreCell(r.score) +
           (same ? '<span class="yer-pick-same">' + L('Không đổi', 'Unchanged') + '</span>' : '') + '</td></tr>';
     }).join('');
     var over = changed.filter(function (r) { return Y.overRatingCap(r.p, r.score); });
@@ -828,7 +854,7 @@
           { label: L('Điểm mới', 'New'), cls: 'score' }
         ], rows, false) : '') +
         (errors.length ? '<ul class="yer-pick-err">' + errors.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
-        capBlock(over, 'yer-upload-cap-ack'),
+        capBlock(over),
       buttons: n ? [
         { label: L('Hủy', 'Cancel'), variant: 'quiet' },
         { label: L('Cập nhật điểm', 'Update ratings'), variant: 'default', icon: 'bx-upload', act: function () {
@@ -838,7 +864,6 @@
           } }
       ] : [{ label: L('Đóng', 'Close'), variant: 'quiet' }]
     });
-    if (n && over.length) lockUntilAck('yer-upload-cap-ack');
   }
 
   function openUpload() {
@@ -931,14 +956,14 @@
       (c.comment ? '. ' + L('Nhận xét: ', 'Comment: ') + c.comment : '') : '';
     var upload = c.has
       ? '<span class="yer-sc"><span class="calib-upload-score" data-tip="' + esc(tipText) + '" onmouseenter="tip(this,this.dataset.tip)" onmouseleave="hideTip()">' +
-          esc(numText(c.score)) + '</span>' + capMark(p, c.score) +
+          esc(numText(c.score)) + '</span>' +
         '<span class="yer-calib-meta' + (c.approved ? ' ok' : '') + '">' + (c.approved
           ? L('Đã duyệt', 'Approved')
           // Dưới điểm chỉ ghi người tải lên; thời gian tải xem ở tooltip của điểm (chị chốt 08/10/2026)
           : esc(String(c.by).replace(/^.*\((.*)\)$/, '$1'))) + '</span></span>'
       : '<span class="myr-score empty">—</span>';
-    var hodCell = scoreCell(p.hod ? p.hod.score : null, false, p);
-    // Nhãn `Khác điểm tải lên` nằm trong khung số như nhãn (HR system) để điểm không bị đẩy lên
+    var hodCell = scoreCell(p.hod ? p.hod.score : null);
+    // Nhãn `Khác điểm tải lên` nằm trong khung số, treo dưới số, để điểm không bị đẩy lên
     if (c.conflict) hodCell = '<span class="yer-sc">' + hodCell + '<span class="yer-calib-conflict">' + L('Khác điểm tải lên', 'Differs from upload') + '</span></span>';
     return '<tr data-calib-row="' + esc(p.id) + '">' +
       '<td class="myr-check-cell"><input class="myr-row-check" type="checkbox" data-calib-emp="' + esc(p.id) + '" aria-label="' +
@@ -949,8 +974,8 @@
         empMeta(p) + empTags(p) + '</div></td>' +
       mgrCell(a.lm) + mgrCell(a.lm2) +
       '<td class="score">' + scoreCell(p.self && p.self.overall ? p.self.overall.score : null) + '</td>' +
-      '<td class="score">' + scoreCell(p.lm && p.lm.overall ? p.lm.overall.score : null, p.lm && p.lm.synced, p) + '</td>' +
-      '<td class="score">' + scoreCell(p.lm2 ? p.lm2.score : null, p.lm2 && p.lm2.synced, p) + '</td>' +
+      '<td class="score">' + scoreCell(p.lm && p.lm.overall ? p.lm.overall.score : null, Y.prevPicScorer(p, 'lm')) + '</td>' +
+      '<td class="score">' + scoreCell(p.lm2 ? p.lm2.score : null, Y.prevPicScorer(p, 'lm2')) + '</td>' +
       '<td class="score calib-upload-col">' + upload + '</td>' +
       '<td class="score">' + hodCell + '</td>' +
       '<td class="myr-action-cell"><button type="button" class="myr-action-btn" aria-label="' + esc(L('Xem', 'View')) + '" data-tip="' +
@@ -961,21 +986,20 @@
   function calibToolbarHtml() {
     var list = baseRoster();
     var f = calib.filters;
-    var n = Object.keys(f).filter(function (k) { return String(f[k]).trim(); }).length;
+    var n = Object.keys(f).filter(function (k) { return k !== 'emp' && String(f[k]).trim(); }).length;
     function field(key, placeholder, options) {
       return '<input class="f-combo" list="yer-cdl-' + key + '" data-calib-filter="' + key + '" placeholder="' + esc(placeholder) +
         '" value="' + esc(f[key]) + '"><datalist id="yer-cdl-' + key + '">' +
         options.map(function (o) { return '<option value="' + esc(o) + '">'; }).join('') + '</datalist>';
     }
-    return '<div class="filter-shell"><div class="filter-toolbar">' +
+    return '<div class="filter-shell"><div class="filter-toolbar">' + searchHtml('yer-calib-search', f.emp) +
       '<div class="filter-menu" id="yer-calib-filter">' +
         '<button type="button" class="btn btn-outline btn-sm filter-toggle" id="yer-calib-filter-btn" aria-expanded="' + calib.filterOpen + '">' +
           '<i class="bx bx-filter-alt"></i> ' + L('Bộ lọc', 'Filters') +
           '<span class="filter-count" id="yer-calib-filter-count"' + (n ? '' : ' hidden') + '>' + n + '</span><i class="bx bx-chevron-down"></i></button>' +
         (calib.filterOpen ? '<div class="filter-popover"><div class="filter-popover-grid">' +
-          field('emp', L('Nhân viên', 'Employee'), list.map(function (p) { return p.emp.name + ' (' + p.emp.login + ')'; })) +
-          field('lm1', L('Quản lý trực tiếp', 'Line manager'), uniq(list.map(function (p) { return personText(Y.actors(p).lm); }))) +
-          field('lm2', L('Quản lý cấp 2', 'Second-level manager'), uniq(list.map(function (p) { return personText(Y.actors(p).lm2); }))) +
+          field('lm1', L('QLTT', 'Line manager'), uniq(list.map(function (p) { return personText(Y.actors(p).lm); }))) +
+          field('lm2', L('QL cấp 2', 'Second-level manager'), uniq(list.map(function (p) { return personText(Y.actors(p).lm2); }))) +
           '</div><div class="filter-popover-foot"><span class="filter-hint">' + L('Có thể chọn nhiều điều kiện', 'You can combine conditions') + '</span>' +
           '<button type="button" class="filter-clear" id="yer-calib-filter-clear"' + (n ? '' : ' disabled') + '>' + L('Xóa bộ lọc', 'Clear filters') + '</button></div></div>' : '') +
       '</div>' +
@@ -994,17 +1018,17 @@
   function calibNoteHtml() {
     var win = Y.managerEditWindow('hod', { now: S.session().date });
     var when = win.state === 'open'
-      ? L('Trưởng đơn vị duyệt được tới hết ' + at18(win.to) + '. Trong thời gian này HRBP có thể tải lại điểm và Trưởng đơn vị duyệt lại.',
+      ? L('HOD duyệt được tới hết ' + at18(win.to) + '. Trong thời gian này HRBP có thể tải lại điểm và HOD duyệt lại.',
           'The head of department can approve until ' + at18(win.to) + '. HRBP may re-upload in this window and the head of department approves again.')
       : win.state === 'future'
-        ? L('Bước Trưởng đơn vị đánh giá mở từ ', 'The head of department step opens on ') + '<strong>' + esc(Y.fmt(win.from, lg())) + '</strong>' + L(' nên chưa duyệt được.', ', so approval is locked.')
-        : L('Bước Trưởng đơn vị đánh giá đã kết thúc lúc ' + at18(win.to) + ' nên không duyệt được nữa.', 'The head of department step closed at ' + at18(win.to) + ', so approval is closed.');
+        ? L('Bước HOD đánh giá mở từ ', 'The head of department step opens on ') + '<strong>' + esc(Y.fmt(win.from, lg())) + '</strong>' + L(' nên chưa duyệt được.', ', so approval is locked.')
+        : L('Bước HOD đánh giá đã kết thúc lúc ' + at18(win.to) + ' nên không duyệt được nữa.', 'The head of department step closed at ' + at18(win.to) + ', so approval is closed.');
     // Nhiều ý thì gạch đầu dòng (DS §19, chốt 04/10/2026); hạn duyệt đứng cuối
     var items = [
       // Hai ý MECE (chị chốt 08/10/2026): cột này là gì, rồi làm gì với nó; hạn duyệt đứng cuối
-      L('Cột <strong class="yer-upd">Điểm HRBP upload</strong> là điểm HRBP tải lên thay cho Trưởng đơn vị. Điểm này chỉ trở thành điểm của Trưởng đơn vị sau khi được duyệt.',
+      L('Cột <strong class="yer-upd">Điểm HRBP upload</strong> là điểm HRBP tải lên thay cho HOD. Điểm này chỉ trở thành điểm của HOD sau khi được duyệt.',
         'The <strong class="yer-upd">HRBP upload</strong> column holds the rating HRBP uploaded for the head of department. It becomes the head of department rating only once approved.'),
-      L('Tick chọn nhân viên và bấm <strong>Duyệt điểm</strong> để ghi nhận điểm HRBP upload làm điểm của Trưởng đơn vị.',
+      L('Tick chọn nhân viên và bấm <strong>Duyệt điểm</strong> để ghi nhận điểm HRBP upload làm điểm của HOD.',
         'Tick employees and choose <strong>Approve</strong> to record the HRBP upload as the head of department rating.'),
       when
     ];
@@ -1016,7 +1040,7 @@
     return '<div class="calib-hd">' +
         '<button type="button" class="calib-back" id="yer-calib-back"><i class="bx bx-left-arrow-alt"></i> ' + L('Quay lại', 'Back') + '</button>' +
         '<div class="calib-hd-info"><div class="calib-hd-title">' + L('Duyệt điểm HRBP upload', 'Approve HRBP uploads') + '</div>' +
-          '<div class="calib-hd-sub">' + L('Đánh giá cuối năm 2026 - HOD - Indirect reports', 'Year-End Review 2026 - HOD - Indirect reports') + '</div></div>' +
+          '<div class="calib-hd-sub">' + L('Đánh giá cuối năm 2026 - HOD - NV báo cáo gián tiếp', 'Year-End Review 2026 - HOD - Indirect reports') + '</div></div>' +
       '</div>' +
       '<div class="calib-body">' + calibNoteHtml() +
         /* Nút Duyệt điểm cùng hàng với Bộ lọc (chị chốt 08/10/2026), cùng kiểu nút Duyệt điểm của danh sách chính: chưa tick thì xám,
@@ -1031,10 +1055,10 @@
           '<col style="width:7%"><col style="width:8%"><col style="width:12%"><col style="width:12%"><col style="width:9%">' +
         '</colgroup><thead><tr>' +
           '<th class="myr-check-cell"><input id="yer-calib-all" class="myr-row-check" type="checkbox" aria-label="' + esc(L('Chọn tất cả', 'Select all')) + '"></th>' +
-          '<th>' + L('Nhân viên', 'Employee') + '</th><th>' + L('Quản lý trực tiếp', 'Line manager') + '</th><th>' + L('Quản lý cấp 2', 'Second-level manager') + '</th>' +
+          '<th>' + L('Nhân viên', 'Employee') + '</th><th>' + L('QLTT', 'Line manager') + '</th><th>' + L('QL cấp 2', 'Second-level manager') + '</th>' +
           '<th class="score">' + L('Điểm của NV', 'Employee') + '</th><th class="score">' + L('Điểm của QLTT', 'Line manager') + '</th>' +
           '<th class="score">' + L('Điểm của QL cấp 2', 'Second level') + '</th><th class="score calib-upload-col">' + L('Điểm HRBP upload', 'HRBP upload') + '</th>' +
-          '<th class="score yer-calib-hod-col">' + L('Điểm của Trưởng đơn vị', 'Head of dept') + '</th><th class="score">' + L('Chức năng', 'Action') + '</th>' +
+          '<th class="score yer-calib-hod-col">' + L('Điểm của HOD', 'Head of dept') + '</th><th class="score">' + L('Chức năng', 'Action') + '</th>' +
         '</tr></thead><tbody id="yer-calib-tbody"></tbody></table></div>' +
       '</div>';
   }
@@ -1066,7 +1090,7 @@
     var node = el('yer-calib-screen');
     if (node) node.style.display = 'none';
     calib.filters = { emp: '', lm1: '', lm2: '' };
-    renderFilterRow(); // dựng lại nút Duyệt điểm HRBP upload theo số hồ sơ còn chờ duyệt
+    renderBulkRow(); // dựng lại nút Duyệt điểm HRBP upload theo số hồ sơ còn chờ duyệt
     refreshRows();
   }
 
@@ -1132,13 +1156,12 @@
     dialog({
       title: L('Xác nhận duyệt điểm HRBP upload', 'Confirm approving the HRBP uploads'),
       className: 'yer-pick-dlg',
-      html: applyLead('HRBP upload', 'HRBP upload', replaced) + capBlock(over, 'yer-calib-cap-ack'),
+      html: applyLead('HRBP upload', 'HRBP upload', replaced) + capBlock(over),
       buttons: [
         { label: L('Hủy', 'Cancel'), variant: 'quiet' },
         { label: L('Duyệt điểm', 'Approve'), variant: 'default', icon: 'bx-check-shield', act: function () { applyCalib(picked); } }
       ]
     });
-    if (over.length) lockUntilAck('yer-calib-cap-ack');
   }
 
   function applyCalib(picked) {
@@ -1146,9 +1169,10 @@
     picked.forEach(function (p) {
       var c = Y.calibrationState(p);
       var hodComment = c.comment || (p.hod && p.hod.comment) || '', time = clock();
-      S.setAct(p.id, 'hod', { score: c.score, comment: hodComment, at: now, time: time, source: 'hrbp-upload',
+      var hodBy = Y.actors(p).hod || null;
+      S.setAct(p.id, 'hod', { score: c.score, comment: hodComment, at: now, time: time, source: 'hrbp-upload', by: hodBy,
         capConfirmed: Y.overRatingCap(p, c.score) ? { max: Y.lateMeasure(p).cap, score: c.score, at: now } : null });
-      S.setAct(p.id, 'hodLog', { items: Y.nextManagerLog('hod', p, { at: now, time: time, score: c.score, comment: hodComment, source: 'hrbp-upload' }) });
+      S.setAct(p.id, 'hodLog', { items: Y.nextManagerLog('hod', p, { at: now, time: time, score: c.score, comment: hodComment, source: 'hrbp-upload', by: hodBy }) });
       S.setAct(p.id, 'hrbpUpload', { approved: true, approvedAt: now });
     });
     calib.selected = {};
@@ -1157,7 +1181,7 @@
   }
 
   function downloadCalib(fmt) {
-    var head = ['Nhân viên', 'Domain', 'Quản lý trực tiếp', 'Quản lý cấp 2', 'Điểm NV', 'Điểm QLTT', 'Điểm QL cấp 2', 'Điểm HRBP upload', 'Người tải lên', 'Trạng thái duyệt', 'Điểm HOD'];
+    var head = ['Nhân viên', 'Domain', 'QLTT', 'QL cấp 2', 'Điểm NV', 'Điểm QLTT', 'Điểm QL cấp 2', 'Điểm HRBP upload', 'Người tải lên', 'Trạng thái duyệt', 'Điểm HOD'];
     var rows = calibRoster().map(function (p) {
       var a = Y.actors(p), c = Y.calibrationState(p);
       return [p.emp.name, p.emp.login, a.lm ? a.lm.name : '', a.lm2 ? a.lm2.name : '',
@@ -1197,15 +1221,17 @@
       input.addEventListener('input', function () {
         calib.filters[input.dataset.calibFilter] = input.value;
         renderCalibRows();
-        var n = Object.keys(calib.filters).filter(function (k) { return String(calib.filters[k]).trim(); }).length;
+        var n = Object.keys(calib.filters).filter(function (k) { return k !== 'emp' && String(calib.filters[k]).trim(); }).length;
         var badge = el('yer-calib-filter-count'), clear = el('yer-calib-filter-clear');
         if (badge) { badge.textContent = n; badge.hidden = n === 0; }
         if (clear) clear.disabled = n === 0;
       });
     });
+    var cs = el('yer-calib-search');
+    if (cs) cs.addEventListener('input', function () { calib.filters.emp = cs.value; renderCalibRows(); });
     var clear = el('yer-calib-filter-clear');
     if (clear) clear.addEventListener('click', function () {
-      calib.filters = { emp: '', lm1: '', lm2: '' };
+      calib.filters = { emp: calib.filters.emp, lm1: '', lm2: '' };
       renderCalibToolbar();
       renderCalibRows();
     });
@@ -1239,9 +1265,18 @@
   });
 
   /* ── thanh công cụ: duyệt điểm, upload, Bộ lọc, Split View (như tab Giữa năm) ─ */
+  // Số trên nút Bộ lọc chỉ đếm ô trong popup; từ khóa của ô tìm kiếm (emp) nằm ngoài nên không đếm (chị chốt 15/12/2026)
   function filterCount() {
     var f = state.filters;
-    return Object.keys(f).filter(function (k) { return String(f[k]).trim(); }).length;
+    return Object.keys(f).filter(function (k) { return k !== 'emp' && String(f[k]).trim(); }).length;
+  }
+
+  /* Ô tìm kiếm theo tên hoặc domain, đặt ngoài, bên trái nút Bộ lọc (chị chốt 15/12/2026, thay ô `Nhân viên` trong popup,
+     thay rule 30/09/2026 không có ô tìm riêng). Mẫu DS COMPONENTS §18 `.search-box`, CSS ở M-05. */
+  function searchHtml(id, value) {
+    return '<div class="search-box list-search"><i class="bx bx-search"></i><input type="search" id="' + id + '" placeholder="' +
+      esc(L('Tìm kiếm', 'Search')) + '" aria-label="' +
+      esc(L('Tìm nhân viên theo tên hoặc domain', 'Search employees by name or domain')) + '" value="' + esc(value || '') + '"></div>';
   }
 
   function uniq(list) {
@@ -1257,14 +1292,13 @@
   function filterFields() {
     var list = baseRoster();
     var r = role();
-    var fields = combo('emp', 'emp', L('Nhân viên', 'Employee'),
-      list.map(function (p) { return p.emp.name + ' (' + p.emp.login + ')'; }));
+    var fields = '';
     if (r !== 'lm') {
       fields += combo('div', 'div', 'Division', uniq(list.map(function (p) { return p.emp.div; })));
       fields += combo('dept', 'dept', 'Department', uniq(list.map(function (p) { return p.emp.dept; })));
       if (r === 'lm2') fields += combo('team', 'team', 'Team', uniq(list.map(function (p) { return p.emp.team; })));
-      fields += combo('lm1', 'lm1', L('Quản lý trực tiếp', 'Line manager'), uniq(list.map(function (p) { return personText(Y.actors(p).lm); })));
-      if (r === 'hod') fields += combo('lm2', 'lm2', L('Quản lý cấp 2', 'Second-level manager'), uniq(list.map(function (p) { return personText(Y.actors(p).lm2); })));
+      fields += combo('lm1', 'lm1', L('QLTT', 'Line manager'), uniq(list.map(function (p) { return personText(Y.actors(p).lm); })));
+      if (r === 'hod') fields += combo('lm2', 'lm2', L('QL cấp 2', 'Second-level manager'), uniq(list.map(function (p) { return personText(Y.actors(p).lm2); })));
     }
     return fields;
   }
@@ -1275,7 +1309,7 @@
     if (role() !== 'hod') return '';
     var n = calibPendingCount();
     var win = Y.managerEditWindow('hod', { now: S.session().date });
-    var why = win.state === 'closed' ? L('Đã hết hạn duyệt ngày ', 'Approval closed on ') + Y.fmt(win.to, lg())
+    var why = win.state === 'closed' ? L('Đã hết hạn duyệt lúc ', 'Approval closed at ') + Y.dueText(win.to, lg())
       : win.state === 'future' ? L('Mở từ ', 'Opens on ') + Y.fmt(win.from, lg())
       : L('Chưa có điểm HRBP upload cần duyệt', 'No HRBP upload awaiting approval');
     // Nút khóa cùng một kiểu xám với nút Duyệt điểm cấp trước (.yer-btn-off), rê chuột vẫn thấy lý do (chốt 07/10/2026)
@@ -1295,7 +1329,7 @@
       // Chưa tick nhân viên thì nút xám, không có số; rê chuột thấy hướng dẫn tick chọn (chốt 07/10/2026). Trạng thái do syncBulk đặt
       '<button type="button" id="yer-mgr-approve" class="btn btn-cta-outline btn-sm myr-bulk-approve yer-btn-off" aria-disabled="true"' +
         btnTip('') + '>' +
-        '<i class="bx bx-check-double"></i> ' + L('Duyệt điểm ', 'Approve ') + prevLabel() +
+        '<i class="bx bx-check-double"></i> ' + L('Đồng thuận điểm ', 'Agree with ') + prevLabel() + L('', ' ratings') +
         ' <span id="yer-mgr-approve-count" class="myr-bulk-count" hidden></span></button>' +
       '<button type="button" class="btn btn-cta-outline btn-sm" id="yer-mgr-upload"' +
         btnTip(L('Cập nhật điểm nhiều nhân viên bằng file', 'Update ratings for many employees from a file')) + '><i class="bx bx-upload"></i> ' +
@@ -1305,18 +1339,20 @@
   function filterRowHtml() {
     var n = filterCount();
     var single = role() === 'lm';
-    return '<div class="filter-shell"><div class="filter-toolbar">' + bulkHtml() +
-      '<div class="filter-menu" id="yer-mgr-filter">' +
+    var fields = filterFields();
+    // Nhóm xem bên phải hàng nút: Tìm kiếm, Bộ lọc (chị chốt 15/12/2026); nút ghi điểm dựng riêng (bulkHtml)
+    return '<div class="filter-shell"><div class="filter-toolbar">' + searchHtml('yer-mgr-search', state.filters.emp) +
+      (fields ? '<div class="filter-menu" id="yer-mgr-filter">' +
         '<button type="button" class="btn btn-outline btn-sm filter-toggle" id="yer-mgr-filter-btn" aria-expanded="' + state.filterOpen + '">' +
           '<i class="bx bx-filter-alt"></i> ' + L('Bộ lọc', 'Filters') +
           '<span class="filter-count" id="yer-mgr-filter-count"' + (n ? '' : ' hidden') + '>' + n + '</span>' +
           '<i class="bx bx-chevron-down"></i></button>' +
         (state.filterOpen ? '<div class="filter-popover' + (single ? ' is-single' : '') + '">' +
-          '<div class="filter-popover-grid">' + filterFields() + '</div>' +
+          '<div class="filter-popover-grid">' + fields + '</div>' +
           '<div class="filter-popover-foot"><span class="filter-hint">' + L('Có thể chọn nhiều điều kiện', 'You can combine conditions') + '</span>' +
           '<button type="button" class="filter-clear" id="yer-mgr-filter-clear"' + (n ? '' : ' disabled') + '>' + L('Xóa bộ lọc', 'Clear filters') + '</button></div>' +
         '</div>' : '') +
-      '</div></div></div>';
+      '</div>' : '') + '</div></div>';
   }
 
   /* ── dựng panel ──────────────────────────────────────── */
@@ -1326,22 +1362,24 @@
       '<div class="role-sw-row yer-mgr-controls" id="yer-mgr-roles">' +
         '<div class="role-main-group">' +
           '<button type="button" class="role-main-btn' + (r === 'lm' ? ' on' : '') + '" data-role="lm">' +
-            '<i class="bx bx-user-check"></i><span>Direct reports</span></button>' +
+            '<i class="bx bx-user-check"></i><span>' + L('NV báo cáo trực tiếp', 'Direct reports') + '</span></button>' +
           '<button type="button" class="role-main-btn' + (r !== 'lm' ? ' on' : '') + '" data-scope="indirect">' +
-            '<i class="bx bx-sitemap"></i><span>Indirect reports</span></button>' +
+            '<i class="bx bx-sitemap"></i><span>' + L('NV báo cáo gián tiếp', 'Indirect reports') + '</span></button>' +
         '</div>' +
         '<div class="role-sub-group"' + (r === 'lm' ? ' style="display:none"' : '') + '>' +
           '<span class="role-sub-lbl">' + L('Vai trò:', 'Role:') + '</span>' +
-          '<button type="button" class="role-sub-btn' + (r === 'lm2' ? ' on' : '') + '" data-role="lm2">LM2</button>' +
+          '<button type="button" class="role-sub-btn' + (r === 'lm2' ? ' on' : '') + '" data-role="lm2">' + L('QL cấp 2', 'LM2') + '</button>' +
           '<button type="button" class="role-sub-btn' + (r === 'hod' ? ' on' : '') + '" data-role="hod">HOD</button>' +
         '</div>' +
       '</div>' +
-      '<div class="list-toolbar">' +
+      /* Một hàng nút (chị chốt 15/12/2026, góp ý UT C2 + H6; bỏ phương án hai hàng): trái là nhóm ghi điểm; phải là Tiến trình đứng
+         đầu, rồi nhóm xem (Tìm kiếm, Bộ lọc, Đổi chế độ xem). */
+      '<div class="list-toolbar yer-mgr-actions">' +
+        '<div id="yer-mgr-bulk-row"' + (state.split ? ' style="display:none"' : '') + '>' + bulkHtml() + '</div>' +
+        U.procMenu(stepItems(), { title: L('Tiến trình đánh giá cuối năm 2026', 'Year-End Review 2026 progress'), link: true }) +
         '<div id="yer-mgr-filter-row"' + (state.split ? ' style="display:none"' : '') + '>' + filterRowHtml() + '</div>' +
-        // Nút Tiến trình đánh giá cùng hàng Bộ lọc, Split View (chị chốt 08/10/2026); vẫn hiện khi đang ở Split View
-        U.procMenu(stepItems(), { title: L('Tiến trình đánh giá cuối năm 2026', 'Year-End Review 2026 progress') }) +
         '<button type="button" class="btn btn-outline btn-sm split-view-btn" id="yer-mgr-split" aria-pressed="' + state.split + '">' +
-          '<i class="bx bx-columns"></i>Split View</button>' +
+          '<i class="bx bx-columns"></i>' + L('Đổi chế độ xem', 'Split View') + '</button>' +
       '</div>' +
       '<div class="myr-table-wrap yer-mgr-table-wrap" id="yer-mgr-list"' + (state.split ? ' style="display:none"' : '') + '>' +
         '<table class="myr-table yer-mgr-table yer-role-' + r + '">' +
@@ -1398,10 +1436,10 @@
       btn.classList.toggle('yer-btn-off', n === 0);
       btn.setAttribute('aria-disabled', n === 0 ? 'true' : 'false');
       btn.dataset.tip = n
-        ? L('Duyệt điểm ' + prevLabel() + ' cho các nhân viên đã chọn', 'Approve the ' + prevLabel() + ' ratings for the selected employees')
+        ? L('Đồng thuận điểm ' + prevLabel() + ' cho các nhân viên đã chọn', 'Agree with the ' + prevLabel() + ' ratings for the selected employees')
         : approveCandidates().length
-          ? L('Tick chọn nhân viên trong danh sách để duyệt điểm ' + prevLabel(), 'Tick employees in the list to approve the ' + prevLabel() + ' ratings')
-          : L('Chưa có nhân viên đủ điều kiện duyệt điểm', 'No employee is eligible for approval yet');
+          ? L('Tick chọn nhân viên trong danh sách để đồng thuận điểm ' + prevLabel(), 'Tick employees in the list to agree with the ' + prevLabel() + ' ratings')
+          : L('Chưa có nhân viên đủ điều kiện đồng thuận điểm', 'No employee is eligible yet');
       if (cnt) { cnt.hidden = n === 0; cnt.textContent = n || ''; }
     }
     if (all) {
@@ -1424,6 +1462,14 @@
     if (!row) return;
     row.innerHTML = filterRowHtml();
     bindFilterRow();
+    syncBulk();
+  }
+  // Hàng nút ghi điểm dựng riêng (đổi số hồ sơ chờ duyệt HRBP upload thì dựng lại)
+  function renderBulkRow() {
+    var row = el('yer-mgr-bulk-row');
+    if (!row) return;
+    row.innerHTML = bulkHtml();
+    bindBulk();
     syncBulk();
   }
 
@@ -1475,7 +1521,7 @@
   function setSplit(on) {
     if (on) {
       var first = roster()[0];
-      if (!first) { U.toast(L('Không có nhân viên phù hợp để hiển thị Split View.', 'No employees to show in Split View.')); return; }
+      if (!first) { U.toast(L('Không có nhân viên phù hợp để đổi chế độ xem.', 'No employees to show in Split View.')); return; }
       state.split = true;
       state.filterOpen = false;
       render();
@@ -1537,12 +1583,19 @@
         syncFilterBadge();
       });
     });
+    var search = el('yer-mgr-search');
+    if (search) search.addEventListener('input', function () { state.filters.emp = search.value; refreshRows(); });
     var clear = el('yer-mgr-filter-clear');
     if (clear) clear.addEventListener('click', function () {
+      var q = state.filters.emp; // Xóa bộ lọc chỉ xóa ô trong popup, giữ từ khóa tìm kiếm
       state.filters = blankFilters();
+      state.filters.emp = q;
       renderFilterRow();
       refreshRows();
     });
+  }
+
+  function bindBulk() {
     var approve = el('yer-mgr-approve');
     if (approve) approve.addEventListener('click', function () { if (!approve.classList.contains('yer-btn-off')) openApprove(); });
     var upload = el('yer-mgr-upload');
@@ -1601,6 +1654,7 @@
       if (role() === 'lm') switchRole('lm2');
     });
     bindFilterRow();
+    bindBulk();
     bindHead();
     var split = el('yer-mgr-split');
     if (split) split.addEventListener('click', function () { setSplit(!state.split); });
@@ -1626,11 +1680,13 @@
       '.yer-mgr-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}' +
       '.yer-mgr-controls .role-sub-group{margin-left:0}' +
       '#yer-mgr-filter-row{display:flex;align-items:center}' +
+      // Một hàng nút: nhóm ghi điểm bên trái, cụm bên phải mở đầu bằng Tiến trình (15/12/2026)
+      '.yer-mgr-actions{min-height:30px}' +
+      '#yer-mgr-bulk-row{display:flex;align-items:center;margin-right:auto}' +
+      '#yer-mgr-bulk-row:empty{display:none}' +
       '#yer-mgr-filter-row .filter-shell{margin-bottom:0}' +
       '.emp-tag-late{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}' +
       '.emp-tag-noself{background:var(--z100);color:var(--z700);border-color:var(--z200)}' +
-      // (HR system): chữ thường trong ngoặc, không viền, không nền
-      '.yer-sync-tag{display:inline-block;margin-left:4px;font-size:11px;font-weight:500;color:var(--z600);white-space:nowrap}' +
       '.yer-mgr-table-wrap{overflow-x:auto}' +
       '.yer-mgr-table{min-width:980px}' +
       '.yer-mgr-table.yer-role-lm2{min-width:1080px}' +
@@ -1642,11 +1698,10 @@
       '.yer-mgr-table .myr-status{border-radius:50px;white-space:nowrap;overflow-wrap:normal;word-break:normal;padding:3px 8px;font-size:11px}' +
       // Bảng chính và bảng duyệt điểm HRBP: số điểm đứng giữa, nhãn và dấu cảnh báo đặt tuyệt đối quanh số
       '.yer-mgr-table .yer-sc,.yer-calib-table .yer-sc{position:relative;display:inline-block}' +
-      '.yer-mgr-table .yer-sc .yer-sync-tag,.yer-calib-table .yer-sc .yer-sync-tag{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin:1px 0 0;display:block;width:max-content}' +
-      // Canh theo phần chữ số chứ không theo hộp dòng: chữ số nằm cao hơn tâm hộp dòng nên icon nhích lên (chị chốt 07/10/2026)
-      '.yer-mgr-table .yer-sc .yer-cap-mark,.yer-calib-table .yer-sc .yer-cap-mark,.yer-sc-mark .yer-cap-mark{position:absolute;left:100%;top:50%;transform:translateY(calc(-50% - .5px));margin-left:3px}' +
+      // Domain người chấm cũ (đổi PIC, §13.3) treo dưới số, không đẩy số lệch (như .ql-by của bảng mục tiêu)
+      '.yer-sc-by{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;width:max-content;font-size:10.5px;font-weight:500;color:var(--z500);white-space:nowrap}' +
+      '.yer-rt-cell>.yer-sc-by{margin-top:2px}' +
       '.yer-rt-cell{position:relative}' +
-      '.yer-sc-mark{position:absolute;right:0;top:50%}' +
       '.yer-rt-cell{display:inline-flex;align-items:center;justify-content:center;gap:4px}' +
       // Ô điểm dạng nút: cùng dáng ô chọn điểm của tab Giữa năm, bấm là mở popup
       '.yer-rt-btn{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:64px;height:26px;padding:0 6px 0 9px;' +
@@ -1690,8 +1745,6 @@
       '.yer-calib-tools{display:flex;align-items:center}' +
       '.yer-icon-btn{width:30px;padding:0;justify-content:center}' +
       '.yer-icon-btn i{font-size:15px;margin:0}' +
-      // Danh sách điểm vượt mức trong khối vàng (.yer-cm-cap), dùng ở mọi popup xác nhận vượt mức
-      '.yer-cap-list{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px}' +
       '.yer-pick-dlg .yer-cm-cap{margin:12px 0 0}' +
       // Số trên nút ẩn khi chưa tick ai (.myr-bulk-count của M-05 đặt display nên phải ẩn rõ ràng)
       '.myr-bulk-count[hidden]{display:none}' +
@@ -1725,13 +1778,20 @@
       '.yer-cm-ref{padding:6px 10px;border:1px solid var(--z200);border-radius:var(--rsm);background:var(--z50);min-width:0}' +
       '.yer-cm-ref-lbl{font-size:11px;font-weight:600;color:var(--z500);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.yer-cm-ref-val{margin-top:1px;font-size:13px;font-weight:600;color:var(--z800);line-height:1.4;display:flex;align-items:baseline;gap:4px}' +
-      '.yer-cm-ref-val .yer-sync-tag,.yer-cm-ref-val .yer-cap-mark{margin:0;align-self:center}' +
+      // Bảng trong khối Lưu ý của popup ghi điểm hàng loạt (chị chốt 15/12/2026)
+      '.yer-note-body{flex:1;min-width:0}' +
+      '.yer-note-tbl{width:100%;margin-top:5px;border-collapse:collapse;font-size:12.5px;line-height:1.5}' +
+      '.yer-note-tbl td{padding:5px 8px 5px 0;vertical-align:top;border-top:1px solid var(--warn-bd);color:var(--z800)}' +
+      '.yer-note-tbl tr:first-child td{border-top:0}' +
+      '.yer-note-tbl .yer-note-emp{width:42%;white-space:nowrap}' +
+      '.yer-note-tbl .yer-note-emp strong{color:var(--z900)}' +
+      '.yer-cm-ref-val .yer-cap-mark{margin:0;align-self:center}' +
       '.yer-cm-ref-dom{font-weight:400}' +
       '.yer-cm-flbl{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--z500);margin:0 0 6px}' +
       '.yer-cm-score{margin-bottom:16px}' +
       '.yer-cm-def[data-shown="0"]{display:none}' +
       '.yer-cm-def .rt-def{margin-top:10px}' +
-      '.yer-sync-tag[data-tip]{cursor:help}' +
+      
       // Ô chọn điểm toàn diện và tên mức: cùng kiểu với M-06 (M-05 không có sẵn các class này)
       // Ô chọn điểm viền xám, đang bấm chọn thì viền hồng đậm (chị chốt 07/10/2026)
       '.yer-cm-dlg .op-select{padding:5px 26px 5px 10px;border:1px solid var(--z300);border-radius:var(--rsm);font-family:inherit;font-size:13px;' +
@@ -1765,8 +1825,6 @@
       '.yer-cm-cap:empty{display:none}' +
       '.yer-cm-cap>i{flex:none;margin-top:1px;font-size:15px;color:var(--warn)}' +
       '.yer-cap-over{margin-top:3px;font-weight:700;color:var(--z900)}' +
-      '.yer-cap-ack{display:flex;align-items:flex-start;gap:7px;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--z900);cursor:pointer}' +
-      '.yer-cap-ack input{margin:2px 0 0;width:15px;height:15px;flex:none;accent-color:var(--brand)}' +
       '.pms-btn:disabled{opacity:.5;cursor:not-allowed}' +
       // Icon cảnh báo vượt mức: to hơn chút, canh giữa theo dòng số điểm (chị chốt 07/10/2026)
       '.yer-cap-mark{margin-left:3px;font-size:16px;line-height:1;color:var(--warn);vertical-align:middle;cursor:help}' +
@@ -1782,8 +1840,6 @@
       '.yer-pick-table th.score,.yer-pick-table td.score{width:120px;text-align:center}' +
       '.yer-pick-table tbody tr:last-child td{border-bottom:0}' +
       '.yer-pick-table .yer-sc{position:relative;display:inline-block}' +
-      '.yer-pick-table .yer-sc .yer-sync-tag{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin:1px 0 0;display:block;width:max-content}' +
-      '.yer-pick-table .yer-sc .yer-cap-mark{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:3px}' +
       '.yer-pick-same{display:block;margin-top:2px;font-size:10.5px;color:var(--z500)}' +
       '.yer-pick-err{margin:10px 0 0;padding:8px 12px 8px 28px;border:1px solid var(--err-bd);border-radius:var(--rsm);background:var(--err-bg);' +
         'color:var(--err);font-size:12px;line-height:1.55}' +
@@ -1800,7 +1856,7 @@
       '.yer-upd{color:var(--upd)}' +
       '.yer-calib-table .myr-emp-name{white-space:normal}' +
       '.yer-calib-meta{display:block;margin-top:3px;font-size:10.5px;color:var(--z600);white-space:nowrap}' +
-      // Nhãn dưới điểm đặt tuyệt đối dưới số (như .yer-sync-tag) để mọi điểm trong hàng cùng một đường ngang (chị chốt 08/10/2026)
+      // Nhãn dưới điểm đặt tuyệt đối dưới số để mọi điểm trong hàng cùng một đường ngang (chị chốt 08/10/2026)
       '.yer-calib-table .yer-calib-meta,.yer-calib-table .yer-calib-conflict{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;width:max-content}' +
       // Điểm HRBP upload không đóng khung, chỉ giữ màu riêng (chị chốt 08/10/2026)
       // Nhãn dưới điểm không chiếm chỗ nên cột phải đủ rộng cho nhãn dài nhất (`Khác điểm tải lên`)
