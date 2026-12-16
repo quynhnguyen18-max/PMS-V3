@@ -535,6 +535,23 @@
     var sec = node && node.closest ? node.closest('.yer-folded') : null;
     if (sec) setFold(sec, false);
   }
+  /* Cuộn tới ô còn thiếu. Khung ô Điểm toàn diện là display:contents (không có kích thước) nên phải cuộn tới phần tử con đầu tiên có kích thước. */
+  function scrollToField(node) {
+    while (node && !node.getClientRects().length) node = node.firstElementChild;
+    if (node) node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  /* Nội dung popup thiếu thông tin khi bấm Gửi (E-05, M-06, chị chốt 17/12/2026): mỗi khối một dòng, chỉ nói thiếu
+     điểm hay nhận xét, không liệt kê tên mục tiêu hay giá trị cốt lõi vì tên dài làm rối. Ô cụ thể đã có viền đỏ. */
+  function missingHtml(groups, lead, lg) {
+    function L(vi, en) { return lg === 'en' ? en : vi; }
+    return '<p>' + lead + '</p><ul class="yer-dlg-list">' + groups.map(function (g) {
+      var parts = [];
+      if (g.score) parts.push(L('điểm đánh giá', 'rating'));
+      if (g.comment) parts.push(L('nhận xét', 'comment'));
+      return '<li><strong>' + esc(g.title) + ':</strong> ' + parts.join(L(' và ', ' and ')) + '</li>';
+    }).join('') + '</ul><p class="yer-dlg-p">' +
+      L('Các ô còn thiếu sẽ được đánh dấu viền đỏ trên màn hình.', 'Missing fields will be outlined in red on the page.') + '</p>';
+  }
   /* Icon AI Summary: hai ngôi sao lấp lánh (chị chốt 16/12/2026, thay bxs-magic-wand vì trông như cây bút chỉnh sửa). Boxicons không có hình này. */
   function aiIcon() {
     return '<svg class="yer-ai-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4.5l2.1 5.4 5.4 2.1-5.4 2.1L10 19.5l-2.1-5.4L2.500 12l5.400-2.100z"/>' +
@@ -1211,6 +1228,8 @@
     aiIcon: aiIcon,
     collapsible: collapsible,
     unfold: unfold,
+    missingHtml: missingHtml,
+    scrollToField: scrollToField,
     banner: banner,
     lateGoalChip: lateGoalChip,
     procMenu: procMenu,

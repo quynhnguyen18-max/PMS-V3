@@ -1961,16 +1961,9 @@
     // Danh sách không có dữ liệu chờ lưu: chọn điểm, duyệt, upload, popup nhận xét đều lưu ngay khi thao tác,
     // nên không gắn cảnh báo dữ liệu chưa lưu (§36) ở màn này. Bộ lọc cũng không phải dữ liệu.
     render();
-    // M-06 gửi sang (nút Đánh giá / Chỉnh sửa trong box của QL cấp 2, HOD): mở luôn popup điểm của nhân viên đó, rồi bỏ tham số để tải lại trang không mở lại
-    var rateId = new URLSearchParams(location.search).get('rate');
-    if (rateId) { history.replaceState(null, '', location.pathname); rate(rateId); }
-  }
-  function rate(id) {
-    var p = gridRole() && baseRoster().filter(function (x) { return x.id === id; })[0];
-    if (p) openComment(p);
   }
 
-  window.PMSYerManager = { render: render, rate: rate };
+  window.PMSYerManager = { render: render };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

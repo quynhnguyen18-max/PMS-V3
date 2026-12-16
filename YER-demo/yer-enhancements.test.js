@@ -878,7 +878,9 @@ test('manager detail keeps one Lưu ý box like the employee screen (§40.5a)', 
   assert.match(block, /if \(p\.resigned \|\| mySubmitted\(p\)\) return '';/);
   assert.match(block, /if \(p\.stopped\) return closedBlock\(p\);/);
   assert.match(items, /var win = guide \? '' : windowText\(p, canEdit\);/);
-  assert.match(items, /L\('Nhân viên nghỉ thai sản, không có Tự đánh giá\.'/);
+  // Câu thai sản thống nhất mọi vai: không bắt buộc Tự đánh giá (chị chốt 17/12/2026)
+  assert.match(items, /L\('Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá\.'/);
+  assert.doesNotMatch(detail, /thai sản, không có Tự đánh giá/);
   // C7 (chị chốt 16/12/2026): QLTT đánh giá nhân viên thai sản trong box trạng thái thường, tầng dưới là hai bước
   const guide = detail.slice(detail.indexOf('function maternityBanner(p)'), detail.indexOf('function waitingBlock(p, canEdit)'));
   assert.match(guide, /title: waitTitle\(p, ''\), right: bannerRight\(p\)/);
@@ -1217,6 +1219,9 @@ test('LM2 and HOD pick the rating in the grid, comment from the button next to i
   assert.match(ai, /L\('Nhân viên tự đánh giá', 'Employee self assessment'\)/);
   assert.match(ai, /L\('Các cấp quản lý đánh giá', 'Manager reviews'\)/);
   assert.ok(ai.indexOf("scores + flagHtml + '</section>'") > 0, 'luu y nam duoi diem cac cap, ngoai khoi AI');
+  // Thai sản chỉ nói một lần, ở phần Nhân viên tự đánh giá (chị chốt 17/12/2026)
+  assert.doesNotMatch(ai, /QLTT chịu trách nhiệm đánh giá chính/);
+  assert.equal(ai.split('Nhân viên nghỉ thai sản').length - 1, 1);
   assert.match(manager, /'\.yer-cm-dlg\{width:min\(720px,calc\(100vw - 32px\)\);max-width:none\}'/);
   // Nút chức năng màu xám, chỉ AI Summary nhấn màu; LM2, HOD chỉ còn nút xem chi tiết
   assert.doesNotMatch(actions, /accent/);
@@ -1974,7 +1979,11 @@ test('manager detail keeps the timeline, empty goal groups, goal popups and the 
   // §39.1: QLTT không bị đòi điểm mục tiêu đã khóa, phải có nhận xét toàn diện
   // Popup thiếu thông tin gom theo khối như E-05, ô thiếu viền đỏ (chốt 04/10/2026)
   assert.match(detail, /if \(\(p\.completedGoals \|\| \{\}\)\[g\.id\]\) return;/);
-  assert.match(detail, /if \(isLm\(\) && !\(\(draft\.overall \|\| \{\}\)\.comment \|\| ''\)\.trim\(\)\)/);
+  assert.match(detail, /var opCmt = isLm\(\) && !\(\(draft\.overall \|\| \{\}\)\.comment \|\| ''\)\.trim\(\);/);
+  // Popup chỉ nói thiếu điểm hay nhận xét của khối nào, không liệt kê tên mục tiêu (chị chốt 17/12/2026)
+  assert.match(detail, /html: U\.missingHtml\(groups, /);
+  assert.match(fs.readFileSync(path.join(root, 'assets/yer-employee.js'), 'utf8'), /html: U\.missingHtml\(groups, /);
+  assert.doesNotMatch(detail, /điểm mục tiêu '/);
   assert.match(detail, /className: 'yer-miss-dialog'/);
   assert.match(detail, /function markMissing\(groups\)/);
   // Lịch sử chỉnh sửa trong banner cho cả ba vai, QLTT có lmLog
@@ -2502,10 +2511,9 @@ test('the status box talks about the current step only and always keeps the late
   // Box không ghi mốc giờ gửi của bất kỳ vai nào (chị bỏ 16/12/2026)
   assert.doesNotMatch(det, /đã gửi Tự đánh giá '|stepLine/);
   assert.doesNotMatch(emp, /L\('Bạn đã gửi Tự đánh giá '|L\('Bạn đã nộp bổ sung Tự đánh giá '/);
-  // Nói được sửa thì phải có nút: QL cấp 2, HOD có nút mở popup điểm ở danh sách M-05, không có câu `Màn này chỉ để xem`
-  assert.match(det, /\(canRate\(p\) \? '<button class="btn btn-default btn-sm" type="button" id="yer-md-rate">/);
+  // QL cấp 2, HOD chỉ xem ở M-06: không có nút Đánh giá / Chỉnh sửa trong box (chị bỏ 17/12/2026), không có câu `Màn này chỉ để xem`
+  assert.doesNotMatch(det, /yer-md-rate|goRate/);
   assert.doesNotMatch(det, /L\('Màn này chỉ để xem/);
-  assert.match(fs.readFileSync(path.join(root, 'assets/yer-manager.js'), 'utf8'), /window\.PMSYerManager = \{ render: render, rate: rate \};/);
   assert.match(det, /if \(win\.state === 'closed'\) return '';/);
   assert.doesNotMatch(det, /đã lưu điểm|L\('Lưu điểm '/);
   assert.match(emp, /L\('Sau khi gửi, bạn có thể chỉnh sửa cho tới hạn chót\.'/);

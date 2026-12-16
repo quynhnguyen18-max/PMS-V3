@@ -274,7 +274,7 @@ Chốt ngày 27/09/2026, thay rule cũ "Nhân viên không thu hồi Self Assess
 - Sau deadline, đánh giá của vai đó chuyển sang chỉ xem.
 - **Quản lý cấp 2 và Trưởng đơn vị chỉ xem ở màn chi tiết M-06** (chị chốt 04/10/2026, nguyên tắc quan trọng): hai vai này chấm
   và sửa điểm toàn diện ở danh sách M-05 (ô điểm trên lưới, Upload điểm, Duyệt điểm cấp trước, Duyệt điểm HRBP upload). M-06 của
-  hai vai này không có `Lưu nháp`, `Lưu điểm`, liên kết `Lịch sử chỉnh sửa`, ô chọn điểm hay ô nhập nhận xét; nút `Đánh giá` / `Chỉnh sửa` trong box chỉ dẫn sang popup điểm ở M-05 (§42). Luật ở
+  hai vai này không có `Lưu nháp`, `Lưu điểm`, liên kết `Lịch sử chỉnh sửa`, ô chọn điểm hay ô nhập nhận xét, nút `Đánh giá` / `Chỉnh sửa` trong box (chị bỏ 17/12/2026). Luật ở
   model: `PMSYer.managerReviewState(role, p).canEditDetail` (chỉ đúng với QLTT); `canEdit` vẫn là quyền chấm trên danh sách M-05.
 - **Hạn của từng vai** (chốt 30/09/2026) lấy từ một helper `PMSYer.managerEditWindow(role, p)`, trả về `from`, `to`,
   `state` (`future`, `open`, `closed`). `to` là hạn chung của bước cho mọi hồ sơ, kể cả hồ sơ nộp bổ sung (bỏ hạn riêng
@@ -575,7 +575,9 @@ hoặc HOD.
 - **M-06:** người mới, trong timeline của mình, thấy dòng `Đánh giá của QLTT cũ (domain)` (`QL cấp 2 cũ`, `HOD cũ`) trong box. Lịch sử chỉnh sửa ghi `QLTT cũ (domain)` khi có người
   khác gửi. Tiêu đề ô điểm của cấp khác ghi domain người đã chấm (`Y.scorer`).
 - **E-05:** không đổi (nhân viên không xem điểm của cấp quản lý).
-- Noti đổi PIC (kèm tình trạng đánh giá lúc đổi) soạn sau, ở Google Doc mới.
+- Noti đổi PIC (kèm tình trạng đánh giá lúc đổi), chị chốt 17/12/2026: đổi **trước** timeline của vai được đổi thì gửi theo nội dung noti cũ
+  (chưa có điểm của người cũ); đổi **trong** timeline thì gửi nội dung mới; đổi **sau** timeline thì không gửi.
+  Nội dung ở Google Docs `PMS Notification - Thay đổi người phụ trách đánh giá (MYR, YER)`.
 - Tình huống demo: `lm30` (M-06, QLTT, `y18`), `lm2-09` (M-05, QL cấp 2, `y19`), `hod09` (M-05, HOD, `y20`).
 
 ## 14. AI Performance Copilot (Enh 6)
@@ -591,7 +593,8 @@ hoặc HOD.
   1. Header `Nhân viên: Tên (domain)`, có đường kẻ tách khỏi nội dung.
   2. `Điểm toàn diện các cấp`: dữ liệu, không phải AI. Bốn thẻ **nhỏ** theo thứ tự `Nhân viên`, `QLTT`, `Quản lý cấp 2`,
      `Trưởng đơn vị`: bên trái tên vai và **domain** người chấm, bên phải điểm cỡ 15px (chưa có thì `—`); điểm không nổi hơn nội dung. Ngay dưới là các dòng lưu ý về hồ sơ, độc lập với AI:
-     câu hình thức xử lý của hồ sơ nộp bổ sung (tông vàng, §27.3), thai sản, LWD.
+     câu hình thức xử lý của hồ sơ nộp bổ sung (tông vàng, §27.3), Ngày làm cuối. Thai sản **không** có lưu ý ở đây, chỉ một dòng `Nhân viên nghỉ thai sản, không bắt buộc
+     Tự đánh giá.` ở phần `Nhân viên tự đánh giá` (chị chốt 17/12/2026, tránh lặp).
   3. Khối `AI tổng hợp` (viền màu thương hiệu, mascot `think.png` 20px) chia hai phần `Nhân viên tự đánh giá` và `Các cấp quản lý
      đánh giá`. **Mỗi ý là một gạch đầu dòng**, không chia mục con (`Kết quả nổi bật`, `Phát triển`…) và **không nhắc tới điểm**:
      chỉ tổng hợp nhận xét về mục tiêu công việc, mục tiêu phát triển, hành vi (giá trị cốt lõi) và nhận xét toàn diện. Phần quản lý
@@ -1532,9 +1535,10 @@ Chốt ngày 17/09/2026.
   `--z600`; chọn điểm rồi thì trở về ô gọn như cũ. Dùng chung ở `PMSUi.rating` nên áp cho cả E-05 và M-06.
 - **Bấm Gửi khi còn thiếu** (chốt 28/09/2026, màn Nhân viên):
   - Popup tiêu đề `Bạn chưa thể gửi Tự đánh giá vì thiếu thông tin`, dòng `Bạn vui lòng bổ sung:` rồi **mỗi khối còn
-    thiếu một gạch đầu dòng**: `Mục tiêu công việc: điểm mục tiêu “…”; ô Đánh giá của Nhân viên`, `Mục tiêu hành vi:
-    điểm Tinh thần đồng đội, …`, `Đánh giá toàn diện: điểm toàn diện; ô Đánh giá toàn diện của nhân viên`. Liệt kê đủ,
-    không cắt ở 6 mục. Dòng cuối `Các ô còn thiếu sẽ được đánh dấu viền đỏ trên màn hình.`, nút `Đã hiểu`.
+    thiếu một gạch đầu dòng**, chỉ nói thiếu `điểm đánh giá`, `nhận xét` hay `điểm đánh giá và nhận xét`: `Mục tiêu công việc: điểm
+    đánh giá`, `Đánh giá toàn diện: nhận xét`. **Không liệt kê tên mục tiêu hay giá trị cốt lõi** vì tên dài làm rối (chị chốt
+    17/12/2026). Dòng cuối `Các ô còn thiếu sẽ được đánh dấu viền đỏ trên màn hình.`, nút `Đã hiểu`. E-05 và M-06 dùng chung
+    `PMSUi.missingHtml`.
   - Đóng popup (`Đã hiểu`, dấu x, Esc) thì mọi ô còn thiếu có **viền đỏ** `--err` kèm quầng `--err-bg` (COMPONENTS §14)
     và màn cuộn tới ô thiếu đầu tiên. Ô nào điền rồi thì hết đỏ ngay; đổi nhân viên thì xóa hết.
   - Ô bắt buộc: điểm từng mục tiêu chưa khóa (§13.1), nhận xét nhóm công việc và phát triển khi nhóm có mục tiêu, điểm
@@ -1611,7 +1615,7 @@ Chốt ngày 17/09/2026.
 
   - **Thông tin nộp trễ luôn phải giữ** ở mọi dòng của bảng trên: nhãn đỏ một dòng, hình thức xử lý một dòng (§27.1), **hai dòng chung một vùng ở tầng dưới, đường kẻ nằm trên nhãn** (chị chốt 16/12/2026; `lateMore`, `.yer-sb-grp`, box vàng của E-05 `.yer-late-zone`). Chủ đề khác thì ở vùng khác, ngăn bằng đường kẻ; câu được chỉnh sửa nằm dưới tiêu đề. Không nộp sau 4 lần nhắc thì luôn có nhãn đỏ `NV không nộp bổ sung Tự đánh giá sau 4 lần nhắc` và hình thức xử lý.
   - **Không ghi** mốc giờ gửi của bất kỳ vai nào; không nhắc bước đã qua; không có `[Vai] không đánh giá trước hạn chót …`.
-  - Nói được đánh giá, được sửa thì **phải có nút**: QL cấp 2, HOD trên M-06 có nút `Đánh giá` / `Chỉnh sửa` mở thẳng popup điểm của nhân viên đó ở danh sách M-05 (`M-05/index.html?rate=<id>`, trong khung chia đôi thì mở ngay tại chỗ); việc sửa vẫn ở M-05 (§8.3).
+  - QL cấp 2, HOD trên M-06: box **chỉ ghi** được chỉnh sửa tới khi nào, **không có nút** `Đánh giá` / `Chỉnh sửa` (chị bỏ 17/12/2026); hai vai này đánh giá và sửa ở danh sách M-05 (§8.3). Chỉ QLTT có nút `Chỉnh sửa` trong box.
     Không viết `Màn này chỉ để xem …`.
   - Không bao giờ báo chờ một vai chưa tới timeline; bước của vai đang xem chưa mở thì không có dòng việc của vai đó. Nhân viên chưa gửi, còn hạn: quản lý thấy `Nhân viên chưa Tự đánh giá - hạn chót …`; sau hạn là `Đang chờ nhân viên nộp bổ sung` (§27).
   - Luật ở model: `PMSYer.doneStage`, `doneTitle`, `doneUntil`, `waitingTitle`, `boxTone`; M-06 dựng bằng `banner`, `subLines`, `lateMore`.
@@ -2267,7 +2271,7 @@ Chốt ngày 22/09/2026.
        - dưới hướng dẫn, khi nhân viên không Tự đánh giá: `Nếu quá hạn chót mà QLTT không đánh giá: trên hệ thống, quy trình Đánh giá cuối năm của nhân viên sẽ dừng và các cấp quản lý không thể tiếp tục đánh giá.` (theo noti, chị chốt 16/12/2026);
        - câu chữ luôn nói rõ **ai** thiếu, **ai** làm (chị chốt 16/12/2026).
      - **Trước timeline QLTT**: box vàng một dòng `Nhân viên đang nghỉ thai sản - không bắt buộc Tự đánh giá` (mọi vai quản lý); nhân viên đã tự nguyện gửi thì là box xanh (§42).
-     - **QL cấp 2, HOD**: chỉ khi nhân viên không có Tự đánh giá mới có dòng `Nhân viên nghỉ thai sản, không có Tự đánh giá.`
+     - **QL cấp 2, HOD**: chỉ khi nhân viên chưa gửi Tự đánh giá mới có dòng `Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá.`, cùng câu với QLTT (chị chốt 17/12/2026). AI Summary của hồ sơ này cũng dùng câu đó
   3. **Nộp bổ sung** (câu chữ C6, bảng §27.1): đã nộp thì là box trạng thái (§42); chưa nộp, còn trong các lần nhắc thì là khối vàng `waitingBlock`, mọi vai đều thấy,
      các ô điểm và nhận xét khóa, không có hàng nút gửi; hết mọi lần nhắc, đủ mục tiêu thì là box trạng thái của QLTT (`pendingBanner`).
   4. ~~LWD~~: bỏ (chị chốt 15/12/2026, H9), chỉ còn badge Ngày làm cuối dưới thẻ thông tin nhân viên.
@@ -2318,9 +2322,9 @@ Bổ sung ngày 27/09/2026 theo code và theo quyết định của chị:
   banner. Hàng nút còn `Hủy chỉnh sửa` và `Gửi lại đánh giá`.
 - **Popup thiếu thông tin** (chốt 04/10/2026, cùng kiểu E-05 §8.1): QLTT bấm `Gửi đánh giá` khi còn thiếu thì popup
   `.yer-miss-dialog` tiêu đề `Chưa thể gửi đánh giá vì thiếu thông tin`, dòng
-  `Vui lòng bổ sung:` rồi **mỗi khối một gạch đầu dòng** `**[Khối]:** phần còn thiếu` (QLTT: điểm từng mục tiêu theo tên, `ô Đánh giá
-  của Quản lý trực tiếp` của từng nhóm, điểm từng giá trị cốt lõi, `điểm toàn diện`, `ô Đánh giá toàn diện của Quản lý trực tiếp`), cuối popup `Các ô còn thiếu sẽ được đánh dấu viền đỏ trên màn hình.` Đóng popup thì các ô thiếu viền đỏ (`--err`) và màn
-  cuộn tới ô đầu tiên; điền ô nào thì ô đó hết đỏ. Mục tiêu đã đánh giá hoàn thành không bị đòi (§13.1).
+  `Vui lòng bổ sung:` rồi danh sách cùng câu chữ với §8.1 (`PMSUi.missingHtml`, chị chốt 17/12/2026: chỉ nói khối nào thiếu điểm đánh giá hay
+  nhận xét, không liệt kê tên). Đóng popup thì các ô thiếu viền đỏ (`--err`) và màn
+  cuộn tới ô đầu tiên (`PMSUi.scrollToField`, kể cả khi chỉ thiếu điểm toàn diện); điền ô nào thì ô đó hết đỏ. Mục tiêu đã đánh giá hoàn thành không bị đòi (§13.1).
 - Gửi / gửi lại xong thì màn cuộn lên banner xanh, như E-05.
 - **Popup xác nhận gửi** (chốt 04/10/2026, chỉ QLTT): tiêu đề `Xác nhận gửi đánh giá cho nhân viên` (đang sửa `Xác nhận
   gửi lại đánh giá cho nhân viên`), hai gạch đầu dòng, ngày giờ in đậm, **gọi tên vai** (chị chốt 04/10/2026): `[Vai] có

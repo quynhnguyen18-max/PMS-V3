@@ -161,7 +161,7 @@ Tài liệu gốc liên quan: `docs/shared/PMS_PRD_v1.md` §6, `docs/shared/PM P
   sang cạnh tag nộp trễ (nay là `Nộp trễ n ngày`, 15/12/2026) ở cột Nhân viên (§9, §27.3).
 - [x] **Chỉnh sau UT, A2: HRBP đổi người đánh giá trong kỳ (15/12/2026):** người mới thấy và ghi đè kết quả người cũ; M-05 ghi
   `(domain cũ)` dưới điểm, M-06 banner ghi `bởi QLTT cũ (domain)`, lịch sử ghi người lưu (`by`); `Y.scorer`,
-  `Y.prevPicScorer`, `picChanges` (§13.3). Tình huống mới `lm30`, `lm2-09`, `hod09` (hồ sơ `y18`, `y19`, `y20`). Noti đổi PIC làm sau.
+  `Y.prevPicScorer`, `picChanges` (§13.3). Tình huống mới `lm30`, `lm2-09`, `hod09` (hồ sơ `y18`, `y19`, `y20`). Noti đổi PIC soạn ở Google Docs (§13.3).
 - [x] **Thanh demo sắp lại (15/12/2026):** một ô chọn tình huống chung cho E-05, M-05, M-06, nhóm theo vai rồi theo mốc, ◀ ▶ đi cả
   danh sách và tự đổi màn (§44.1). Domain người đánh giá ghi trong ngoặc đơn ở thẻ Đánh giá toàn diện, E-05 và popup M-05 (§48).
 - [x] **Chỉnh sau UT, B1: thuật ngữ (15/12/2026):** QLTT, QL cấp 2, HOD, Ngày làm cuối, Đổi chế độ xem, NV báo cáo trực tiếp /

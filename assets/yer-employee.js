@@ -941,34 +941,28 @@
     function typeName(t){ return lg()==='en' ? TYPE[t].en : TYPE[t].vi; }
     ['what','dev'].forEach(function(type){
       var list = approvedGoals(p, type);
-      var names = [], keys = [];
+      var keys = [];
       list.forEach(function(g){
         // Mục tiêu đã chốt hoàn thành thì không có ô để nhập, nên không được đòi
         if((p.completedGoals||{})[g.id]) return;
-        if(draft.goalScores[g.id] == null){ names.push('“' + g.title + '”'); keys.push('goal:' + g.id); }
+        if(draft.goalScores[g.id] == null) keys.push('goal:' + g.id);
       });
-      var parts = [];
-      if(names.length) parts.push(L('điểm mục tiêu ','rating for goal ') + names.join(', '));
-      if(list.length && !(draft.comments[type]||'').trim()){
-        parts.push(L('ô Đánh giá của Nhân viên','the Employee assessment box')); keys.push('cmt:' + type);
-      }
-      if(parts.length) groups.push({ title:typeName(type), parts:parts, keys:keys });
+      var noScore = keys.length > 0;
+      var noCmt = !!list.length && !(draft.comments[type]||'').trim();
+      if(noCmt) keys.push('cmt:' + type);
+      if(keys.length) groups.push({ title:typeName(type), score:noScore, comment:noCmt, keys:keys });
     });
-    var cvNames = [], howKeys = [], howParts = [];
-    CORE_VALUES.forEach(function(cv, i){
-      if(draft.howScores[i] == null){ cvNames.push(lg()==='en'?cv.en:cv.vi); howKeys.push('how:' + i); }
-    });
-    if(cvNames.length) howParts.push(L('điểm ','rating for ') + cvNames.join(', '));
-    if(!(draft.comments.how||'').trim()){
-      howParts.push(L('ô Đánh giá của Nhân viên','the Employee assessment box')); howKeys.push('cmt:how');
-    }
-    if(howParts.length) groups.push({ title:typeName('how'), parts:howParts, keys:howKeys });
-    var opParts = [], opKeys = [];
-    if(!draft.overall || draft.overall.score == null){ opParts.push(L('điểm toàn diện','overall rating')); opKeys.push('overall'); }
-    if(!draft.overall || !(draft.overall.comment||'').trim()){
-      opParts.push(L('ô Đánh giá toàn diện của nhân viên','the Employee overall assessment box')); opKeys.push('op-cmt');
-    }
-    if(opParts.length) groups.push({ title:L('Đánh giá toàn diện','Overall assessment'), parts:opParts, keys:opKeys });
+    var howKeys = [];
+    CORE_VALUES.forEach(function(cv, i){ if(draft.howScores[i] == null) howKeys.push('how:' + i); });
+    var howScore = howKeys.length > 0, howCmt = !(draft.comments.how||'').trim();
+    if(howCmt) howKeys.push('cmt:how');
+    if(howKeys.length) groups.push({ title:typeName('how'), score:howScore, comment:howCmt, keys:howKeys });
+    var opKeys = [];
+    var opScore = !draft.overall || draft.overall.score == null;
+    var opCmt = !draft.overall || !(draft.overall.comment||'').trim();
+    if(opScore) opKeys.push('overall');
+    if(opCmt) opKeys.push('op-cmt');
+    if(opKeys.length) groups.push({ title:L('Đánh giá toàn diện','Overall assessment'), score:opScore, comment:opCmt, keys:opKeys });
     return groups;
   }
 
@@ -998,8 +992,7 @@
     groups.forEach(function(g){ missKeys = missKeys.concat(g.keys); });
     paintMissing();
     missKeys.forEach(function(k){ U.unfold(missNode(k)); }); // ô còn thiếu nằm trong phần đang thu gọn thì mở ra
-    var first = missKeys.length ? missNode(missKeys[0]) : null;
-    if(first) first.scrollIntoView({ behavior:'smooth', block:'center' });
+    if(missKeys.length) U.scrollToField(missNode(missKeys[0]));
   }
 
   function missingGoalNames(p){
@@ -1053,11 +1046,7 @@
       U.dialog({
         className: 'yer-miss-dialog',
         title: L('Bạn chưa thể gửi Tự đánh giá vì thiếu thông tin','You cannot submit your self assessment yet: information is missing'),
-        html: '<p>' + L('Bạn vui lòng bổ sung:','Please complete:') + '</p>' +
-          '<ul class="yer-dlg-list">' + groups.map(function(g){
-            return '<li><strong>' + esc(g.title) + ':</strong> ' + esc(g.parts.join('; ')) + '</li>';
-          }).join('') + '</ul>' +
-          '<p class="yer-dlg-p">' + L('Các ô còn thiếu sẽ được đánh dấu viền đỏ trên màn hình.','Missing fields will be outlined in red on the page.') + '</p>',
+        html: U.missingHtml(groups, L('Bạn vui lòng bổ sung:','Please complete:'), lg()),
         buttons: [{ label:L('Đã hiểu','Got it'), variant:'default', act:mark }],
         onDismiss: mark
       });

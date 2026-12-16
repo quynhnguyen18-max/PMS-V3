@@ -300,9 +300,7 @@
       '<div class="sb-actions">' +
         // Chỉ QLTT, trong timeline QLTT, đã gửi (canReopen); hạn sửa đã ở tiêu đề (chị chốt 16/12/2026)
         (canReopen(p) ? '<button class="btn btn-default btn-sm" type="button" id="yer-md-edit"><i class="bx bx-edit-alt"></i>' +
-          L('Chỉnh sửa', 'Edit') + '</button>' : '') +
-        (canRate(p) ? '<button class="btn btn-default btn-sm" type="button" id="yer-md-rate"><i class="bx bx-edit-alt"></i>' +
-          (mySubmitted(p) ? L('Chỉnh sửa', 'Edit') : L('Đánh giá', 'Rate')) + '</button>' : '') + historyBtn(p) +
+          L('Chỉnh sửa', 'Edit') + '</button>' : '') + historyBtn(p) +
         '<div class="yer-dl-menu" id="yer-md-dl-menu">' +
         '<button class="btn btn-outline sb-icon-action yer-dl-toggle" type="button" id="yer-md-dl" aria-haspopup="menu" aria-expanded="false" ' +
           'aria-label="' + esc(dlLabel) + '" data-tip="' + esc(dlLabel) + '" onmouseenter="tip(this,this.dataset.tip)" onmouseleave="hideTip()">' +
@@ -444,14 +442,9 @@
     lm2: ['QLTT gửi đánh giá', 'the line manager submits their review'],
     hod: ['QL cấp 2 gửi đánh giá', 'the second-level manager submits their review']
   };
-  /* QL cấp 2, HOD đánh giá và sửa điểm ở danh sách M-05 (§8.3). Box nói được đánh giá, được sửa thì phải có nút đi tới đó (chị góp ý 16/12/2026): nút mở thẳng
-     popup điểm của đúng nhân viên. Không viết câu `Màn này chỉ để xem …` (chị bỏ: lặp ý, không có ý nghĩa với người xem). */
+  /* QL cấp 2, HOD đánh giá và sửa điểm ở danh sách M-05 (§8.3); box chỉ ghi được sửa tới khi nào, KHÔNG có nút Đánh giá / Chỉnh sửa (chị bỏ 17/12/2026).
+     Không viết câu `Màn này chỉ để xem …` (chị bỏ: lặp ý, không có ý nghĩa với người xem). */
   function canRate(p) { return !isLm() && Y.managerReviewState(role(), p).canEdit; }
-  function goRate(p) {
-    var host = isEmb() && window.parent.PMSYerManager;
-    if (host && host.rate) host.rate(p.id);
-    else location.href = '../M-05/index.html?rate=' + encodeURIComponent(p.id);
-  }
   function windowText(p, canEdit) {
     if (mySubmitted(p) || p.stopped || p.resigned) return '';
     var win = Y.managerEditWindow(role(), p);
@@ -468,7 +461,7 @@
     if (canEdit) {
       return L('Sau khi gửi đánh giá, ' + R + ' có thể chỉnh sửa ' + till + '.', 'After submitting, ' + roleLow() + ' can edit ' + till + '.');
     }
-    // QL cấp 2, HOD: nút Đánh giá nằm trong box (bannerRight), câu này chỉ nói gửi rồi có sửa được không
+    // QL cấp 2, HOD: câu này chỉ nói gửi rồi có sửa được không
     if (canRate(p)) return L('Sau khi gửi đánh giá, ' + R + ' có thể chỉnh sửa ' + till + '.', 'After submitting, ' + roleLow() + ' can edit ' + till + '.');
     if (WAIT_FOR[role()]) {
       var w = WAIT_FOR[role()];
@@ -522,11 +515,13 @@
         text: L('Xem số ngày trễ, lần nhắc và hình thức xử lý (nếu có) tại đây.', 'See the days late, the reminder and the consequence (if any) here.') });
     }
     if (mySubmitted(p) && !isEditing(p)) {
-      // Còn hạn của vai thì sửa được (QL cấp 2, HOD sửa ở danh sách qua nút trong box); hết hạn thì box đã sang bước sau nên chỉ nói tình trạng hồ sơ
+      // Còn hạn của vai thì sửa được (QL cấp 2, HOD sửa ở danh sách M-05); hết hạn thì box đã sang bước sau nên chỉ nói tình trạng hồ sơ
       var stillOpen = canReopen(p) || canRate(p);
       items.push({ sel: root + '.yer-md-submit-banner', pose: 'cheer.png',
         title: stillOpen ? L(R + ' đã hoàn thành đánh giá', R + ' completed the review') : L('Tình trạng hồ sơ', 'Profile status'),
-        text: stillOpen
+        text: stillOpen && !isLm()
+          ? L(R + ' có thể chỉnh sửa điểm, nhận xét ở danh sách nhân viên tới 18:00 ngày ' + to + '.', 'Ratings and comments can be edited in the employee list until 18:00 on ' + to + '.')
+          : stillOpen
           ? L('Bấm Chỉnh sửa để sửa điểm, nhận xét. Có thể chỉnh sửa tới 18:00 ngày ' + to + '.', 'Choose Edit to change ratings and comments. Can be edited until 18:00 on ' + to + '.')
           : L(R + ' đã hết hạn chỉnh sửa. Xem hồ sơ đang ở bước nào tại đây.', 'Editing has closed for ' + roleLow() + '. See the current step here.') });
     }
@@ -629,9 +624,9 @@
     var guide = !!(opts && opts.guide);
     var items = [];
 
-    // QLTT trong bước của mình có hướng dẫn ba bước ngay trong box (maternityBanner). Vai khác chỉ cần biết vì sao không có Tự đánh giá (C7, 16/12/2026)
+    // QLTT trong bước của mình có hướng dẫn ba bước ngay trong box (maternityBanner). Vai khác chỉ cần biết vì sao trống phần Tự đánh giá (C7, 16/12/2026); câu thống nhất mọi vai (17/12/2026)
     if (p.maternity && !p.self && !(isLm() && stepOpen(p)) && Y.stepState('lm', p.now) !== 'future') {
-      items.push(L('Nhân viên nghỉ thai sản, không có Tự đánh giá.', 'The employee is on maternity leave, with no self assessment.'));
+      items.push(L('Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá.', 'The employee is on maternity leave; the self assessment is not required.'));
     }
 
     /* Thiếu mục tiêu trong thời gian Tự đánh giá (chị chốt 19/10/2026): QLTT biết nhân viên còn thiếu loại nào được duyệt.
@@ -1204,7 +1199,6 @@
     var d = el('yer-md-draft');
     if (d) d.addEventListener('click', function () { collectEditors(); saveDraft(); });
     // Mở lại bản đã gửi để sửa; hủy thì không lưu các thay đổi vừa sửa và về chế độ xem
-    if (el('yer-md-rate')) el('yer-md-rate').addEventListener('click', function () { goRate(p); });
     var ed = el('yer-md-edit');
     if (ed) ed.addEventListener('click', function () {
       if (typeof window.hideTip === 'function') window.hideTip();
@@ -1296,37 +1290,34 @@
      key là mã ô để tô viền đỏ sau khi đóng popup (markMissing). LM2, HOD chỉ có điểm toàn diện bắt buộc. */
   function missingGroups(p) {
     var groups = [];
-    var mgr = L('ô Đánh giá của QLTT', 'the Line manager review box');
     function typeName(t) { return lg() === 'en' ? TYPE[t].en : TYPE[t].vi; }
     if (isLm()) {
       ['what', 'dev'].forEach(function (type) {
         var list = approvedGoals(p, type);
-        var names = [], keys = [];
+        var keys = [];
         list.forEach(function (g) {
           // Mục tiêu đã đánh giá hoàn thành bị khóa ô điểm nên không được đòi (§13.1)
           if ((p.completedGoals || {})[g.id]) return;
-          if (draft.goalScores[g.id] == null) { names.push('“' + g.title + '”'); keys.push('my:goal:' + g.id); }
+          if (draft.goalScores[g.id] == null) keys.push('my:goal:' + g.id);
         });
-        var parts = [];
-        if (names.length) parts.push(L('điểm mục tiêu ', 'rating for goal ') + names.join(', '));
-        if (list.length && !((draft.comments || {})[type] || '').trim()) { parts.push(mgr); keys.push('cmt:' + type); }
-        if (parts.length) groups.push({ title: typeName(type), parts: parts, keys: keys });
+        var noScore = keys.length > 0;
+        var noCmt = !!list.length && !((draft.comments || {})[type] || '').trim();
+        if (noCmt) keys.push('cmt:' + type);
+        if (keys.length) groups.push({ title: typeName(type), score: noScore, comment: noCmt, keys: keys });
       });
-      var cvNames = [], howKeys = [], howParts = [];
-      CORE_VALUES.forEach(function (cv, i) {
-        if ((draft.howScores || {})[i] == null) { cvNames.push(lg() === 'en' ? cv.en : cv.vi); howKeys.push('my:how:' + i); }
-      });
-      if (cvNames.length) howParts.push(L('điểm ', 'rating for ') + cvNames.join(', '));
-      if (!((draft.comments || {}).how || '').trim()) { howParts.push(mgr); howKeys.push('cmt:how'); }
-      if (howParts.length) groups.push({ title: typeName('how'), parts: howParts, keys: howKeys });
+      var howKeys = [];
+      CORE_VALUES.forEach(function (cv, i) { if ((draft.howScores || {})[i] == null) howKeys.push('my:how:' + i); });
+      var howScore = howKeys.length > 0, howCmt = !((draft.comments || {}).how || '').trim();
+      if (howCmt) howKeys.push('cmt:how');
+      if (howKeys.length) groups.push({ title: typeName('how'), score: howScore, comment: howCmt, keys: howKeys });
     }
-    var opParts = [], opKeys = [];
-    if (draft.overall == null || draft.overall.score == null) { opParts.push(L('điểm toàn diện', 'overall rating')); opKeys.push('my:overall'); }
+    var opKeys = [];
+    var opScore = draft.overall == null || draft.overall.score == null;
     // Nhận xét toàn diện bắt buộc với QLTT, tùy chọn với LM2 và HOD (§39.1)
-    if (isLm() && !((draft.overall || {}).comment || '').trim()) {
-      opParts.push(L('ô Đánh giá toàn diện của QLTT', 'the Line manager overall assessment box')); opKeys.push('op-cmt');
-    }
-    if (opParts.length) groups.push({ title: L('Đánh giá toàn diện', 'Overall assessment'), parts: opParts, keys: opKeys });
+    var opCmt = isLm() && !((draft.overall || {}).comment || '').trim();
+    if (opScore) opKeys.push('my:overall');
+    if (opCmt) opKeys.push('op-cmt');
+    if (opKeys.length) groups.push({ title: L('Đánh giá toàn diện', 'Overall assessment'), score: opScore, comment: opCmt, keys: opKeys });
     return groups;
   }
 
@@ -1356,8 +1347,7 @@
     groups.forEach(function (g) { missKeys = missKeys.concat(g.keys); });
     paintMissing();
     missKeys.forEach(function (k) { U.unfold(missNode(k)); }); // ô còn thiếu nằm trong phần đang thu gọn thì mở ra
-    var first = missKeys.length ? missNode(missKeys[0]) : null;
-    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (missKeys.length) U.scrollToField(missNode(missKeys[0]));
   }
 
   function submit(p) {
@@ -1370,11 +1360,7 @@
         className: 'yer-miss-dialog',
         title: isLm() ? L('Chưa thể gửi đánh giá vì thiếu thông tin', 'You cannot submit the review yet: information is missing')
                       : L('Chưa thể lưu điểm vì thiếu thông tin', 'You cannot save the rating yet: information is missing'),
-        html: '<p>' + L('Vui lòng bổ sung:', 'Please complete:') + '</p>' +
-          '<ul class="yer-dlg-list">' + groups.map(function (g) {
-            return '<li><strong>' + esc(g.title) + ':</strong> ' + esc(g.parts.join('; ')) + '</li>';
-          }).join('') + '</ul>' +
-          '<p class="yer-dlg-p">' + L('Các ô còn thiếu sẽ được đánh dấu viền đỏ trên màn hình.', 'Missing fields will be outlined in red on the page.') + '</p>',
+        html: U.missingHtml(groups, L('Vui lòng bổ sung:', 'Please complete:'), lg()),
         buttons: [{ label: L('Đã hiểu', 'Got it'), variant: 'default', act: mark }],
         onDismiss: mark
       });

@@ -37,7 +37,7 @@
      Bố cục (chốt lại 02/10/2026):
        1. Dòng `Nhân viên: Tên (domain)` tách hẳn khỏi phần nội dung.
        2. `Điểm toàn diện các cấp`: dữ liệu, không phải AI. Bốn thẻ nhỏ theo thứ tự vai, mỗi thẻ là tên vai, domain người chấm
-          và điểm (cỡ chữ vừa, không nổi hơn nội dung). Ngay dưới là lưu ý về hồ sơ (nộp bổ sung, thai sản, LWD, điểm hệ thống chép).
+          và điểm (cỡ chữ vừa, không nổi hơn nội dung). Ngay dưới là lưu ý về hồ sơ (nộp bổ sung, Ngày làm cuối).
        3. Khối AI (mascot): `Nhân viên tự đánh giá` và `Các cấp quản lý đánh giá`, mỗi ý là một gạch đầu dòng, không chia mục con.
           Chỉ tổng hợp nhận xét về mục tiêu công việc, mục tiêu phát triển, hành vi (giá trị cốt lõi) và toàn diện;
           không nhắc tới điểm trong phần này.
@@ -78,7 +78,7 @@
       flags.push({ warn: true, t: measure || (L('Nhân viên nộp Tự đánh giá trễ hạn ' + lateN + ' ngày làm việc', 'The employee submitted the self assessment ' + lateN + ' working day' + (lateN === 1 ? '' : 's') + ' late') +
         (p.lateRound ? L(' - Lần nhắc thứ ' + p.lateRound.round, ' - Reminder ' + p.lateRound.round) : '') + '.') });
     }
-    if (p.maternity) flags.push({ t: L('Nhân viên nghỉ thai sản, QLTT chịu trách nhiệm đánh giá chính.', 'On maternity leave; the line manager leads the review.') });
+    // Thai sản không có lưu ý ở đây: phần Nhân viên tự đánh giá đã có một dòng (chị bỏ vì lặp, 17/12/2026)
     if (p.resignFrom && !p.resigned) flags.push({ t: L('Nhân viên có Ngày làm cuối là ', 'Last working day: ') + Y().fmt(p.resignFrom, lg()) + '.' });
     var flagHtml = flags.length ? '<div class="yer-ai-flags">' + flags.map(function (f) {
       return '<div class="yer-ai-flag' + (f.warn ? ' warn' : '') + '"><i class="bx ' + (f.warn ? 'bx-error' : 'bx-info-circle') + '"></i><span>' + esc(f.t) + '</span></div>';
@@ -97,7 +97,9 @@
         scores + flagHtml + '</section>' +
       '<section class="yer-ai-box"><div class="yer-ai-box-hd">' + mascot() + L('AI tổng hợp', 'AI summary') + '</div>' +
         '<div class="yer-ai-part"><div class="yer-ai-part-hd"><i class="bx bx-user"></i>' + L('Nhân viên tự đánh giá', 'Employee self assessment') + '</div>' +
-          (selfItems.length ? bullets(selfItems) : empty(L('Nhân viên chưa tự đánh giá.', 'No self assessment yet.'))) + '</div>' +
+          (selfItems.length ? bullets(selfItems) : empty(p.maternity
+            ? L('Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá.', 'The employee is on maternity leave; the self assessment is not required.')
+            : L('Nhân viên chưa tự đánh giá.', 'No self assessment yet.'))) + '</div>' +
         '<div class="yer-ai-part"><div class="yer-ai-part-hd"><i class="bx bx-user-check"></i>' + L('Các cấp quản lý đánh giá', 'Manager reviews') + '</div>' +
           (mgrItems.length ? bullets(mgrItems) : empty(L('Chưa có nhận xét của cấp quản lý.', 'No manager comments yet.'))) + '</div>' +
         '<div class="yer-ai-note">' + L('Nội dung do AI tổng hợp từ đánh giá của Nhân viên và các cấp quản lý, chỉ để tham khảo.',
