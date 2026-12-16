@@ -170,8 +170,8 @@
        tầng trên là icon, tiêu đề, MỘT dòng ngày, bên phải là điểm và nút (Chỉnh sửa, icon Lịch sử chỉnh sửa, icon tải);
        tầng dưới trải hết chiều ngang, thẳng lề với tiêu đề, chứa các dòng dài. ── */
     '.submit-banner.yer-sb2{flex-wrap:wrap;row-gap:8px}',
-    /* Tông của box trạng thái (chị chốt 16/12/2026, thay bản hồng / vàng / xanh 15/12): VÀNG = bước này chưa xong, dù tới lượt người đang xem (act)
-       hay đang chờ người khác (wait), tiêu đề nói rõ ai làm; XANH = đã xong (còn hạn sửa) hoặc đã công bố. Không dùng hồng: bảng mục tiêu ngay dưới
+    /* Tông của box trạng thái (chị chốt 16/12/2026, thay bản hồng / vàng / xanh 15/12): luật ở PMSYer.boxTone. XANH = người đang xem đã xong việc
+       của mình (dù còn chờ người khác), bước đang mở đã xong, hoặc đã công bố; VÀNG = còn việc chưa xong, tới lượt (act) hay chưa tới lượt (wait). Không dùng hồng: bảng mục tiêu ngay dưới
        đã hồng nên box hồng bị chìm. Nền nhạt, viền cùng tông đậm hơn, bo đủ bốn góc. */
     '.submit-banner.yer-sb2.sb-tone{border-radius:var(--r)}',
     '.submit-banner.yer-sb2.sb-tone .sb-icon{background:var(--z0)}',
@@ -180,6 +180,7 @@
     '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .sb-icon{border-color:var(--warn-bd)}',
     '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .sb-icon i{color:var(--warn)}',
     '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .yer-sb-more{border-top-color:var(--warn-bd)}',
+    '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .sb-score-group{border-left-color:var(--warn-bd)}',
     '.submit-banner.yer-sb2.sb-done{background:var(--ok-bg);border-color:var(--ok-bd)}',
     '.submit-banner.yer-sb2.sb-done .sb-title{color:color-mix(in srgb,var(--ok) 80%,var(--z950))}',
     '.submit-banner.yer-sb2 .yer-sb-more .yer-note-list{margin:0}',
@@ -262,6 +263,17 @@
        `Tiến trình`, nhãn số bước `k/n`. Nhấp nháy tới khi người dùng mở popover ở bước đó; sang bước mới thì nhấp nháy lại. */
     '.yer-proc-link{display:inline-flex;align-items:center;gap:5px;padding:4px 6px;border:0;border-radius:var(--rsm);background:none;',
       'font:inherit;font-size:13px;font-weight:500;color:var(--z700);cursor:pointer;white-space:nowrap}',
+    /* Ô cần điền (điểm, nhận xét) viền hồng đậm để nổi hẳn so với phần chỉ xem (góp ý UT D2, 16/12/2026), E-05 và M-06. :where để viền đỏ ô thiếu
+       (.yer-miss) vẫn thắng. */
+    ':where(#yer-root,#yer-mgr-detail-root) [data-rt] select:is(.sc-select,.op-select){border:1.5px solid var(--brand)}',
+    ':where(#yer-root,#yer-mgr-detail-root) .editable-panel .ev-editor-wrap{border:1.5px solid var(--brand)}',
+    /* Thu gọn từng phần (D1) */
+    '.yer-fold-hd{cursor:pointer;user-select:none}.yer-fold{margin-left:auto}',
+    '.yer-fold-btn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin:-3px 0;padding:0;border:0;border-radius:var(--rxs);background:none;cursor:pointer}',
+    '.yer-fold-hd:hover .yer-fold-btn{background:var(--brand-ring)}.yer-fold-btn:focus-visible{outline:2px solid var(--brand-ring);outline-offset:1px}',
+    '.yer-fold-hd .yer-fold-btn i{font-size:18px;color:var(--brand);transition:transform .15s ease}.yer-folded .yer-fold-btn i{transform:rotate(180deg)}',
+    '.yer-folded>.yer-fold-hd{border-bottom-color:transparent}',
+    '.yer-folded>:not(.yer-fold-hd){height:0!important;min-height:0!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;border-top-width:0!important;border-bottom-width:0!important;overflow:hidden!important}',
     /* Mục để xem trong hàng nút (Phản hồi đã nhận, AI Summary; phương án A, chị chốt 16/12/2026): chữ không khung, cùng kiểu Tiến trình */
     '.yer-txt-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 6px;border:0;border-radius:var(--rsm);background:none;',
       'font:inherit;font-size:13px;font-weight:500;color:var(--z700);cursor:pointer;white-space:nowrap}',
@@ -453,6 +465,47 @@
       ((o.more || []).length ? '<div class="yer-sb-more">' + o.more.map(function (x) {
         return x.indexOf('<div') === 0 ? x : '<div class="sb-sub">' + x + '</div>'; }).join('') + '</div>' : '') +
     '</div>';
+  }
+  /* ── Thu gọn từng phần (góp ý UT D1, 16/12/2026), E-05 và M-06 ──
+     Mỗi nhóm mục tiêu và thẻ đánh giá có mũi tên ở cuối tiêu đề, bấm cả dải tiêu đề cũng được; mặc định mở hết. Trạng thái giữ trong trang
+     đang mở, dựng lại màn không mất. Phần thu gọn chỉ co chiều cao về 0 và khóa bằng `inert`, không dùng display:none: ô nhận xét vẫn được
+     đọc đủ nội dung, xuống dòng khi lưu. */
+  var foldMem = {};
+  function foldKey(sec) {
+    var m = sec.className.match(/yer-sec-\w+|yer-upper-card/);
+    return m ? m[0] : 'overall';
+  }
+  function setFold(sec, folded) {
+    foldMem[foldKey(sec)] = folded;
+    sec.classList.toggle('yer-folded', folded);
+    var hd = sec.firstElementChild, btn = hd.querySelector('.yer-fold-btn');
+    [].slice.call(sec.children).forEach(function (n) { if (n !== hd) n.inert = folded; });
+    if (!btn) return;
+    var en = window.PMSI18n && window.PMSI18n.lang() === 'en';
+    var label = folded ? (en ? 'Expand' : 'Mở rộng') : (en ? 'Collapse' : 'Thu gọn');
+    btn.setAttribute('aria-expanded', String(!folded));
+    btn.setAttribute('aria-label', label + ': ' + hd.textContent.replace(btn.parentNode.textContent, '').trim());
+    btn.nextElementSibling.textContent = label;
+  }
+  function collapsible(root) {
+    if (!root) return;
+    root.querySelectorAll('.rv-section,.overall-card').forEach(function (sec) {
+      var hd = sec.firstElementChild;
+      if (!hd || hd.querySelector('.yer-fold-btn')) return;
+      hd.classList.add('yer-fold-hd');
+      hd.insertAdjacentHTML('beforeend', '<span class="pms-tip yer-fold"><button type="button" class="yer-fold-btn"><i class="bx bx-chevron-up"></i></button>' +
+        '<span class="pms-tip-body" role="tooltip"></span></span>');
+      hd.addEventListener('click', function (e) {
+        if (e.target.closest('a,input,select') || (e.target.closest('button') && !e.target.closest('.yer-fold-btn'))) return;
+        setFold(sec, !sec.classList.contains('yer-folded'));
+      });
+      setFold(sec, !!foldMem[foldKey(sec)]);
+    });
+  }
+  // Mở phần chứa node nếu đang thu gọn (popup thiếu thông tin, mascot)
+  function unfold(node) {
+    var sec = node && node.closest ? node.closest('.yer-folded') : null;
+    if (sec) setFold(sec, false);
   }
   /* Icon AI Summary: hai ngôi sao lấp lánh (chị chốt 16/12/2026, thay bxs-magic-wand vì trông như cây bút chỉnh sửa). Boxicons không có hình này. */
   function aiIcon() {
@@ -763,6 +816,7 @@
     var list = (items || []).filter(function (it) { return document.querySelector(it.sel); });
     if (!list.length) return;
     tourBusy = true;
+    list.forEach(function (it) { unfold(document.querySelector(it.sel)); });
 
     var i = 0, hole, card, catcher;
 
@@ -999,6 +1053,8 @@
     rating: rating,
     historyBtn: historyBtn,
     aiIcon: aiIcon,
+    collapsible: collapsible,
+    unfold: unfold,
     banner: banner,
     lateGoalChip: lateGoalChip,
     procMenu: procMenu,

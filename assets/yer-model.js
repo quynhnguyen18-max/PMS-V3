@@ -141,6 +141,31 @@
     return out;
   }
   function lateTextHtml(key, lang) { return emphasizeLate(lateText(key, lang), lang); }
+  /* Câu chữ của luồng nộp trễ, dùng chung E-05 và M-06 (C6, chị chốt 16/12/2026). Nguyên tắc: hình thức xử lý ghi đủ nguyên văn; lần nhắc
+     chưa áp dụng hình thức nào thì không có dòng; không ghi ngày giờ của lần nhắc sau. */
+  // Nhãn đỏ: `Trễ hạn n ngày làm việc - lần nhắc thứ k`
+  function lateChip(days, round, lang) {
+    return lang === 'en' ? 'Late by ' + days + ' working day' + (days === 1 ? '' : 's') + (round ? ' - reminder ' + round : '')
+      : 'Trễ hạn ' + days + ' ngày làm việc' + (round ? ' - lần nhắc thứ ' + round : '');
+  }
+  // `Nếu nộp ở lần nhắc này: …` (lần 3, 4), HTML đã escape
+  function lateIfNowHtml(r, lang) {
+    if (!r || !r.consequence.length) return '';
+    return '<strong>' + (lang === 'en' ? 'If submitted at this reminder:' : 'Nếu nộp ở lần nhắc này:') + '</strong> ' +
+      r.consequence.map(function (k) { return lateTextHtml(k, lang); }).join(' ');
+  }
+  // `Nếu không nộp, chuyển sang lần nhắc thứ k+1: …` (từ lần 2); lần 4: không nhận bản nộp và hình thức kỷ luật
+  function lateIfNotHtml(r, lang) {
+    if (!r || r.next === 'remind') return '';
+    var en = lang === 'en';
+    if (r.next === 'discipline') {
+      return '<strong>' + (en ? 'If not submitted:' : 'Nếu không nộp:') + '</strong> ' +
+        (en ? 'Late submissions will no longer be accepted and the Company may evaluate and apply appropriate disciplinary measures according to the labor regulations.'
+            : 'Hệ thống sẽ không nhận bản nộp bổ sung và Công ty có thể đánh giá, áp dụng hình thức kỷ luật phù hợp theo Nội quy lao động.');
+    }
+    return '<strong>' + (en ? 'If not submitted, reminder ' + (r.round + 1) + ' applies:' : 'Nếu không nộp, chuyển sang lần nhắc thứ ' + (r.round + 1) + ':') + '</strong> ' +
+      lateTextHtml(r.next, lang);
+  }
   function lateSubmissionDeadline() {
     var all = lateRounds();
     return all[all.length - 1].deadline;
@@ -515,6 +540,17 @@
       : r[0] + ' đã hoàn thành đánh giá - ' + (own ? 'chỉnh sửa được tới ' : 'còn chỉnh sửa tới ') + due;
   }
 
+  /* Tông box đầu tab, trả lời câu hỏi `tôi còn phải làm gì không?` (chị chốt 16/12/2026):
+     'done' (xanh): vai đang xem đã xong việc của mình, dù còn chờ người khác; hoặc bước đang mở đã xong; hoặc đã công bố.
+     'act' / 'wait' (cùng màu vàng): vai đang xem chưa xong, đang tới lượt hoặc chưa tới lượt. */
+  function boxTone(viewer, p) {
+    if (!p) return '';
+    var own = viewer === 'nv' ? p.self && !p.selfEditing : viewer === 'lm' ? p.lm : viewer === 'lm2' ? p.lm2 : p.hod;
+    if (p.published || own || doneStage(p)) return 'done';
+    var nx = nextStep(p, 'vi');
+    return nx && nx.key === viewer && stepState(viewer, p.now) === 'open' ? 'act' : 'wait';
+  }
+
   /* ── Quyền của từng cấp Quản lý tại một thời điểm ─────────
      Danh sách và màn chi tiết phải cùng đọc helper này để icon hành động không
      nói khác với quyền chỉnh sửa thực tế. Một bản đã gửi vẫn sửa được nhiều lần
@@ -785,17 +821,18 @@
     if (managerReviewState(stage, p).pending) return 10 + pendingOrder(stage, p);
     return roleDone(role, p) ? 30 : 20;
   }
-  /* Màu trạng thái trên danh sách (chốt 02/10/2026): hồng khi hồ sơ đang chờ đúng vai đang xem và vai đó làm được ngay
-     (managerActionable), và `Chưa tự đánh giá` trong giai đoạn Tự đánh giá. Người vừa là QLTT vừa là LM2 xem từng vai ở
-     Direct reports / Indirect reports nên mỗi vai thấy hồng đúng việc của vai đó. Đã công bố là xanh, còn lại xám. */
+  /* Màu trạng thái trên danh sách M-05 (góp ý UT E4, chị chốt 16/12/2026). Một nhãn chỉ có một màu trong cùng một danh sách, đọc theo chữ:
+       incomplete (hồng): `Chờ [đúng vai đang xem]`, vai đó làm được ngay (managerActionable). Người vừa là QLTT vừa là LM2 xem từng vai ở
+                          Direct reports / Indirect reports nên mỗi vai thấy hồng đúng việc của vai đó
+       completed (xanh):  NV hoặc cấp quản lý `đã` đánh giá, đã công bố kết quả
+       waiting (vàng):    `Chưa tự đánh giá`, `Chờ` người khác, chờ công bố
+       pending (xám):     không ai phải làm gì: Chưa mở, Không cần tự đánh giá, Không đánh giá */
+  var TONE_IDLE = ['none', 'out', 'resigned', 'stopped', 'not-open', 'self-optional'];
   function managerStatusTone(role, p) {
-    if (p.published) return 'completed';
-    if (managerActionable(role, p)) return 'incomplete';
     var key = status(p, 'vi').key;
-    if ((key === 'need-self' || key === 'late-self') && managerStage(p.now) === 'self' && !managerReviewState(role, p).submitted) {
-      return 'incomplete';
-    }
-    return 'pending';
+    if (TONE_IDLE.indexOf(key) >= 0) return 'pending';
+    if (key === 'published' || DONE_STAGE[key]) return 'completed';
+    return managerActionable(role, p) ? 'incomplete' : 'waiting';
   }
 
   /* ── Nhãn trên hai tab đánh giá, dùng chung cho E-05, M-05, M-06 (§18.4, chốt 30/09/2026) ──
@@ -1103,6 +1140,7 @@
     waitingTitle: waitingTitle,
     doneStage: doneStage,
     doneTitle: doneTitle,
+    boxTone: boxTone,
     sameLmLm2: sameLmLm2,
     scorer: scorer,
     prevPicScorer: prevPicScorer,
@@ -1123,6 +1161,9 @@
     overRatingCap: overRatingCap,
     lateMeasureText: lateMeasureText,
     lateMeasureHtml: lateMeasureHtml,
+    lateChip: lateChip,
+    lateIfNowHtml: lateIfNowHtml,
+    lateIfNotHtml: lateIfNotHtml,
     lateCapNotice: lateCapNotice,
     lateCapNoticeHtml: lateCapNoticeHtml,
     lateWaiting: lateWaiting,

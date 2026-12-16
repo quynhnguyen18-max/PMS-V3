@@ -93,12 +93,12 @@ Thanh Chế độ demo sinh ra ở giai đoạn YER.
 
 - **MYR-34** Phạm vi: `Direct reports` (QLTT) và `Indirect reports` với vai con `LM2` / `HOD`, giống chu kỳ Mục tiêu. (code M-05)
 - **MYR-35** Cột: [chọn, chỉ LM2/HOD] - Nhân viên - [Quản lý trực tiếp: LM2, HOD] - [Quản lý cấp 2: HOD] - Trạng thái - Điểm của NV - Điểm của QLTT - Điểm của QL cấp 2 - Điểm của HOD - Điểm cuối cùng - Chức năng. Cột điểm căn giữa. (code M-05, commit 2a9d726)
-- **MYR-36** Trạng thái theo tiến trình: `Chưa tự đánh giá` → `Chờ QLTT đánh giá` → `Chờ QL Cấp 2 đánh giá` → `Chờ HOD đánh giá` → `Hoàn thành`. Trạng thái chờ tông xám, hoàn thành tông xanh. (commit 2a9d726)
+- **MYR-36** Trạng thái theo tiến trình: `Chưa tự đánh giá` → `Chờ QLTT đánh giá` → `Chờ QL Cấp 2 đánh giá` → `Chờ HOD đánh giá` → `Hoàn thành`. Màu như tab Cuối năm (YER-SPEC §47, chị chốt 16/12/2026): `Chờ [đúng vai đang xem]` hồng, `Chưa tự đánh giá` và chờ vai khác vàng, `Hoàn thành` xanh.
 - **MYR-37** Điểm của một cấp chỉ hiện khi timeline đã tới cấp đó; điểm cuối cùng chỉ hiện sau công bố. Chưa có thì `—`. (code M-05 `visibleMyrScore`)
 - **MYR-38** Nhãn nhân thân: `Đã nộp đơn nghỉ việc`, `Đang nghỉ thai sản`. (code M-05)
 - **MYR-39a** Ô `Chu kỳ` và nút `Đổi chế độ xem` lên thanh cấp trang của M-05, dùng chung ba tab (chị chốt 15/12/2026, như GOAL-SPEC GS-45a).
 - **MYR-39** Ô tìm kiếm và nút `Bộ lọc`: như chu kỳ Mục tiêu (GOAL-SPEC GS-45), cả màn Phê duyệt điểm hiệu chuẩn (ô tìm kiếm + Lọc theo QLTT, QL cấp 2). (đổi 15/12/2026)
-- **MYR-40** Nút chức năng: QLTT `Xem & đánh giá`, LM2/HOD `Xem`. Bấm dòng hoặc nút mở chi tiết ở `M-06` tab Giữa năm. `Split View` nhúng chi tiết trong khung bên phải. (code M-05)
+- **MYR-40** Nút chức năng: QLTT `Xem & đánh giá`, LM2/HOD `Xem`. Chỉ bấm nút mới mở chi tiết ở `M-06` tab Giữa năm, bấm cả dòng không mở (16/12/2026). Tên cột dính dưới dải tab khi cuộn (16/12/2026). `Split View` nhúng chi tiết trong khung bên phải. (code M-05)
 - **MYR-40a** Sắp xếp: người **đang chờ chính vai mình đánh giá** lên đầu (QLTT: `Chờ QLTT đánh giá`; LM2: `Chờ QL Cấp 2 đánh giá`; HOD: `Chờ HOD đánh giá`), tiếp theo các hồ sơ còn dở, `Hoàn thành` xuống cuối; cùng nhóm thì theo tên. (chị chốt 27/09/2026)
 - **MYR-41** Tab chu kỳ ở thời điểm kỳ cuối năm dùng nhãn xám `Đã hoàn tất`, cùng luật và màu với màn Nhân viên (YER-SPEC §18.4, chốt 30/09/2026).
 
@@ -110,7 +110,7 @@ Thanh Chế độ demo sinh ra ở giai đoạn YER.
 
 ### 6.3 Chi tiết đánh giá một nhân viên (`M-06` tab Giữa năm)
 
-- **MYR-45** Tiêu đề: QLTT `Chi tiết đánh giá của Nhân viên`; LM2, HOD `Chi tiết đánh giá của Nhân viên và LM1` (chỉ xem). (code M-06)
+- **MYR-45** Tiêu đề: `Chi tiết đánh giá của Nhân viên` cho mọi vai (16/12/2026, bỏ biến thể `… và LM1`); LM2, HOD chỉ xem. (code M-06)
 - **MYR-46** Hàng điều hướng: nút `Quay lại danh sách nhân viên` **tạm bỏ** (chị chốt 15/12/2026, quay lại bằng nút back của trình duyệt hoặc breadcrumb); căn phải là nút `Lưu nháp` / `Gửi đánh giá` và `Phản hồi đã nhận`. (commit 2b8eb93, 8d2e639)
 - **MYR-47** Nhân viên chưa tự đánh giá: banner xám `Nhân viên chưa hoàn thành tự đánh giá MYR 2026`, vẫn hiện các mục tiêu đã duyệt với điểm trống, ô của QLTT khóa với nhãn `Bị khóa`, ẩn PDF. (commit 0516b05, code M-06)
 - **MYR-48** Nhân viên đã tự đánh giá: banner `Nhân viên đã hoàn thành Tự đánh giá MYR 2026`; phần của Nhân viên chỉ xem (nhãn `Chỉ xem`, chữ đậm dễ đọc). (commit 07f5f94, code M-06)

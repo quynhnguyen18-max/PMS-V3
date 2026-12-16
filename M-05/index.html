@@ -27,7 +27,11 @@ input,select,textarea{font-family:inherit}
 .sidebar{width:var(--sw);position:fixed;top:0;bottom:0;left:0;background:var(--z0);border-right:1px solid var(--z200);display:flex;flex-direction:column;z-index:200;overflow-y:auto}
 .workspace{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-width:0}
 /* ── SPLIT SHELL (M-01d layout inside M-01 page) ── */
-.page-sticky-hd{position:sticky;top:0;background:var(--z50);z-index:10;padding-bottom:4px}
+/* Khối tên trang + Chu kỳ + dải tab. Khi cuộn chỉ dải tab còn dính dưới thanh trên cùng (--stick-top âm, đo bằng script); nền phủ hết bề ngang trang để
+   viền, bóng của bảng không thò ra hai bên. 12px dưới tab thuộc khối (nền đặc) để tên cột không dính vào tab; tên cột gối 2px xuống dưới khối nên không hở khe ở
+   mọi mức phóng to của trình duyệt (chị góp ý 16/12/2026) */
+.page-sticky-hd{position:sticky;top:var(--stick-top,0px);background:var(--z50);z-index:10;margin:0 -24px 6px;padding:0 24px 12px}
+.page-sticky-hd .cy-tabs{margin-bottom:0}
 .sp-shell{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:calc(100vh - 220px);border:1px solid var(--z200);border-radius:var(--r);background:var(--z0);box-shadow:var(--sh-sm);overflow:hidden}
 .sp-left{border-right:1px solid var(--z200);display:flex;flex-direction:column;background:var(--z0)}
 .sp-search-bar{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--z200)}
@@ -43,7 +47,7 @@ input,select,textarea{font-family:inherit}
 .sp-en{font-size:13px;font-weight:600;color:var(--z900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-em{font-size:11.5px;color:var(--z500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .sp-ect{font-size:10.5px;color:var(--z500);white-space:nowrap;margin-top:2px}
-.sp-ect .pnd{color:var(--info)}.sp-ect .upd{color:var(--brand)}.sp-ect .ok{color:var(--ok)}
+.sp-ect .pnd{color:var(--info)}.sp-ect .upd{color:var(--brand)}.sp-ect .ok{color:var(--ok)}.sp-ect .wt{color:var(--warn)}
 .sp-foot{padding:10px 12px;border-top:1px solid var(--z200);font-size:11.5px;color:var(--z500)}
 .sp-right{display:flex;flex-direction:column;background:var(--z50);overflow-y:auto}
 .sp-toolbar{display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:12px 14px 6px;flex-shrink:0}
@@ -204,7 +208,7 @@ input,select,textarea{font-family:inherit}
 .search-box input{width:100%;padding:7px 10px 7px 32px;border:1px solid var(--z200);border-radius:var(--rsm);font-size:13px;font-family:inherit;color:var(--z900);background:var(--z0);outline:none;transition:var(--t)}
 .search-box input:focus{border-color:var(--brand);outline:2px solid var(--brand-ring);outline-offset:1px}
 .search-box input::placeholder{color:var(--z400)}
-.list-search{width:240px;flex:0 0 auto}
+.list-search{width:160px;flex:0 0 auto} /* thu gọn (H8, 16/12/2026) */
 .list-search input{height:30px;padding-top:0;padding-bottom:0}
 .filter-menu{position:relative}
 .filter-toggle{gap:6px}
@@ -241,9 +245,14 @@ input,select,textarea{font-family:inherit}
 .myr-table-wrap .myr-table{border-collapse:separate;border-spacing:0}.myr-table-wrap thead tr:first-child th:first-child{border-top-left-radius:calc(var(--r) - 1px)}.myr-table-wrap thead tr:first-child th:last-child{border-top-right-radius:calc(var(--r) - 1px)}.myr-table-wrap tbody tr:last-child td:first-child{border-bottom-left-radius:calc(var(--r) - 1px)}.myr-table-wrap tbody tr:last-child td:last-child{border-bottom-right-radius:calc(var(--r) - 1px)}
 .myr-table{width:100%;border-collapse:collapse;table-layout:fixed}
 .myr-table th{padding:9px 6px;background:var(--brand-muted);border-bottom:1px solid var(--brand-ring);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--z500);text-align:left;white-space:normal;overflow-wrap:break-word;line-height:1.3}
+/* Cố định dòng tiêu đề khi cuộn trang (góp ý UT E1, 16/12/2026), tab Giữa năm và Cuối năm. Dính ngay dưới khối tên trang + dải tab (.page-sticky-hd, cũng dính);
+   --list-hd là chiều cao khối đó, đo bằng script. Nền đặc để dòng bên dưới không lộ qua. */
+.myr-table-wrap thead th{position:sticky;top:max(var(--list-hd,0px),var(--nh));z-index:5;background:color-mix(in srgb,var(--brand) 7%,var(--z0))}
+/* Lấp đường nối giữa hai tên cột khi trình duyệt phóng to lẻ (110%, 125%) */
+.myr-table-wrap thead th:not(:last-child){box-shadow:1px 0 0 color-mix(in srgb,var(--brand) 7%,var(--z0))}
 .myr-table th.score,.myr-table td.score{text-align:center}
 .myr-table td{padding:10px 6px;border-bottom:1px solid var(--z200);font-size:13px;color:var(--z800);vertical-align:middle;overflow-wrap:break-word}
-.myr-table tbody tr{cursor:pointer;transition:background .08s}
+.myr-table tbody tr{transition:background .08s}
 .myr-table tbody tr:hover{background:var(--z50)}
 .myr-table tbody tr:last-child td{border-bottom:0}
 .myr-emp{display:block;min-width:0}
@@ -254,6 +263,7 @@ input,select,textarea{font-family:inherit}
 .myr-status{display:inline-flex;align-items:center;justify-content:flex-start;max-width:100%;padding:3px 7px;border:1px solid;border-radius:50px;font-size:11.5px;font-weight:500;line-height:1.3;text-align:left}
 .myr-status.completed{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-bd)}
 .myr-status.incomplete{color:var(--brand);background:var(--brand-muted);border-color:var(--brand-ring)}
+.myr-status.waiting{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-bd)}
 .myr-status.pending{color:var(--z600);background:var(--z100);border-color:var(--z300)}
 .myr-score{font-size:13px;font-weight:700;color:var(--z900)}
 .myr-score.empty{font-weight:400;color:var(--z300)}
@@ -1153,6 +1163,22 @@ function activeSplitBtn(){
   const n=[0,1,2].find(i=>{const b=document.getElementById('cy-'+i); return b&&b.classList.contains('on');});
   return document.getElementById(n===0?'split-view-btn':n===1?'myr-split-view-btn':'yer-mgr-split');
 }
+// Chiều cao khối tên trang + dải tab đang dính, để dòng tiêu đề bảng dính ngay dưới nó (E1)
+(function(){
+  var hd=document.querySelector('.page-sticky-hd');
+  if(!hd) return;
+  var tabs=hd.querySelector('.cy-tabs'), nh=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nh'),10)||52;
+  function sync(){
+    if(!hd.offsetHeight) return;
+    // Chừa 14px phía trên tab cho nhãn kỳ (`Cần hoàn tất`) nhô lên khỏi tab
+    // Đo bằng số lẻ (getBoundingClientRect), không làm tròn như offsetHeight
+    var h=hd.getBoundingClientRect(), keep=h.bottom-tabs.getBoundingClientRect().top+14, root=document.documentElement.style;
+    root.setProperty('--stick-top',(nh-(h.height-keep))+'px');
+    root.setProperty('--list-hd',(nh+keep-2)+'px');
+  }
+  sync();
+  if(window.ResizeObserver) new ResizeObserver(sync).observe(hd); else window.addEventListener('resize',sync);
+})();
 function syncPageSplit(){
   const b=activeSplitBtn(), p=document.getElementById('page-split-btn');
   if(!p) return;
@@ -1240,11 +1266,13 @@ function myrEligibility(emp){
 function myrStatus(emp){
   const eligibility=myrEligibility(emp);
   const review=MYR_DATA[emp.id]||{};
-  if(!review.submitted) return {eligible:eligibility.eligible,text:'Chưa tự đánh giá',tone:'incomplete'};
+  // Màu như tab Cuối năm (chị chốt 16/12/2026): hồng = tới lượt vai đang xem, vàng = đang chờ người khác, xanh = hoàn thành
+  const waitTone=role=>S.myrRole===role?'incomplete':'waiting';
+  if(!review.submitted) return {eligible:eligibility.eligible,text:'Chưa tự đánh giá',tone:'waiting'};
   if(visibleMyrScore(review,'hod')!=null) return {eligible:eligibility.eligible,text:'Hoàn thành',tone:'completed'};
-  if(visibleMyrScore(review,'lm2')!=null) return {eligible:eligibility.eligible,text:'Chờ HOD đánh giá',tone:'pending'};
-  if(visibleMyrScore(review,'lm1')!=null) return {eligible:eligibility.eligible,text:'Chờ QL Cấp 2 đánh giá',tone:'pending'};
-  return {eligible:eligibility.eligible,text:'Chờ QLTT đánh giá',tone:'pending'};
+  if(visibleMyrScore(review,'lm2')!=null) return {eligible:eligibility.eligible,text:'Chờ HOD đánh giá',tone:waitTone('hod')};
+  if(visibleMyrScore(review,'lm1')!=null) return {eligible:eligibility.eligible,text:'Chờ QL Cấp 2 đánh giá',tone:waitTone('lm2')};
+  return {eligible:eligibility.eligible,text:'Chờ QLTT đánh giá',tone:waitTone('lm1')};
 }
 
 function formatMyrScore(value,finalScore){
@@ -1393,11 +1421,12 @@ function myrBulkActionsHtml(){
   if(S.myrRole==='lm1') return '';
   // Tên nút `Đồng thuận điểm QLTT` / `... QL cấp 2`, cùng tên với tab Cuối năm (chị chốt 15/12/2026)
   const previousRole=S.myrRole==='hod'?'QL cấp 2':'QLTT';
-  const calibBtn=S.myrRole==='hod'?`<button class="btn btn-outline btn-sm" onclick="openCalibScreen()"><i class="bx bx-check-shield"></i> Duyệt điểm hiệu chuẩn</button>`:'';
-  return `<div class="myr-bulk-actions">
-    <button id="myr-bulk-approve" class="btn btn-cta-outline btn-sm myr-bulk-approve" disabled onclick="approveSelectedMyrRatings()"><i class="bx bx-check-double"></i> Đồng thuận điểm ${previousRole} <span id="myr-bulk-count" class="myr-bulk-count">0</span></button>
-    <button class="btn btn-default btn-sm" onclick="openMyrUploadGuide()"><i class="bx bx-upload"></i> Upload điểm</button>
+  // Cùng thứ tự và kiểu nút với tab Cuối năm (H8, 16/12/2026): vạch ngăn, Upload điểm, Duyệt điểm hiệu chuẩn (HOD), Đồng thuận điểm sát mép phải
+  const calibBtn=S.myrRole==='hod'?`<button class="btn btn-cta-outline btn-sm" onclick="openCalibScreen()"><i class="bx bx-check-shield"></i> Duyệt điểm hiệu chuẩn</button>`:'';
+  return `<div class="myr-bulk-actions"><span class="yer-nav-sep" aria-hidden="true"></span>
+    <button class="btn btn-cta-outline btn-sm" onclick="openMyrUploadGuide()"><i class="bx bx-upload"></i> Upload điểm</button>
     ${calibBtn}
+    <button id="myr-bulk-approve" class="btn btn-cta-outline btn-sm myr-bulk-approve" disabled onclick="approveSelectedMyrRatings()"><i class="bx bx-check-double"></i> Đồng thuận điểm ${previousRole} <span id="myr-bulk-count" class="myr-bulk-count">0</span></button>
   </div>`;
 }
 
@@ -1661,9 +1690,9 @@ function renderMyrFilterRow(){
     }
   }
   el.innerHTML=`<div class="filter-shell"><div class="filter-toolbar">
-    ${myrBulkActionsHtml()}
     ${listSearchHtml('myr',S.myrSearchTerm)}
     ${filterPopoverHtml('myr',fields,S.myrRole==='lm1')}
+    ${myrBulkActionsHtml()}
   </div></div>`;
   updateMyrBulkControls();
 }
@@ -1717,7 +1746,7 @@ function renderMyrList(){
     const selectionCell=S.myrRole==='lm1'
       ?''
       :`<td class="myr-check-cell"><input class="myr-row-check" data-emp-id="${emp.id}" type="checkbox" aria-label="Chọn ${emp.name}" title="${canApprove?'Chọn để đồng thuận điểm':'Chưa đủ điều kiện đồng thuận điểm'}" ${S.myrSelected.has(emp.id)?'checked':''} ${canApprove?'':'disabled'} onclick="event.stopPropagation()" onchange="toggleMyrRow('${emp.id}',this.checked)"></td>`;
-    return `<tr onclick="openMyrDetail('${emp.id}')">
+    return `<tr>
       ${selectionCell}
       <td>
         <div class="myr-emp">
@@ -1840,7 +1869,7 @@ function renderMyrSpList(){
       <div class="sp-ec">
         <div class="sp-en">${emp.name}</div>
         <div class="sp-em">${emp.dept}${emp.team?' - '+emp.team:''}</div>
-        <div class="sp-ect"><span class="${status.tone==='completed'?'ok':'upd'}">${status.text}</span>${score!==null&&score!==undefined?' - Điểm '+myrRoleLabel(S.myrRole)+': '+score:''}</div>
+        <div class="sp-ect"><span class="${{completed:'ok',incomplete:'upd',waiting:'wt'}[status.tone]||''}">${status.text}</span>${score!==null&&score!==undefined?' - Điểm '+myrRoleLabel(S.myrRole)+': '+score:''}</div>
       </div>
     </div>`;
   }).join('');
@@ -2543,7 +2572,7 @@ function renderCalibTable(){
       :`<td class="score calib-upload-col"><span class="myr-score empty">—</span></td>`;
     const mgr1=emp.mgr?`<div class="myr-manager">${emp.mgr.name}<span class="er-login">(${emp.mgr.login})</span></div>`:'<span class="myr-score empty">—</span>';
     const mgr2=emp.mgr2?`<div class="myr-manager">${emp.mgr2.name}<span class="er-login">(${emp.mgr2.login})</span></div>`:'<span class="myr-score empty">—</span>';
-    return `<tr onclick="openMyrDetail('${emp.id}')">
+    return `<tr>
       <td class="myr-check-cell"><input class="myr-row-check calib-row-check" data-emp-id="${emp.id}" type="checkbox"
         aria-label="Chọn ${emp.name}" title="${canSelect?'Chọn để duyệt':'Chưa đủ điều kiện'}"
         ${calibSelected.has(emp.id)?'checked':''}

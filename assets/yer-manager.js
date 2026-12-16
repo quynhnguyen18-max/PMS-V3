@@ -404,8 +404,7 @@
   }
 
   /* Trạng thái trên danh sách: cùng câu chữ với tab Đánh giá giữa năm (chốt 30/09/2026).
-     Màu theo luật PMSYer.managerStatusTone (chốt 02/10/2026): hồng khi hồ sơ đang chờ đúng vai đang xem và vai đó làm
-     được ngay, cùng `Chưa tự đánh giá` trong giai đoạn Tự đánh giá; xanh khi đã công bố; còn lại xám. */
+     Màu theo luật PMSYer.managerStatusTone (chị chốt 16/12/2026, E4): hồng = tới lượt vai đang xem, xanh = đã xong, vàng = đang chờ, xám = không ai phải làm gì. */
   function listStatus(p) {
     // Nhãn lấy thẳng từ model (bộ trạng thái chốt 08/10/2026, §47); trạng thái `[Vai] đã đánh giá` có tooltip hạn chỉnh sửa
     var st = Y.status(p, lg());
@@ -1325,22 +1324,23 @@
   }
   function bulkHtml() {
     if (!gridRole()) return '';
-    return '<div class="myr-bulk-actions">' +
+    // Mức quan trọng tăng dần từ trái sang phải (H8, 16/12/2026): Upload điểm, Duyệt điểm HRBP upload (HOD), Đồng thuận điểm sát mép phải
+    return '<div class="myr-bulk-actions"><span class="yer-nav-sep" aria-hidden="true"></span>' +
+      '<button type="button" class="btn btn-cta-outline btn-sm" id="yer-mgr-upload"' +
+        btnTip(L('Cập nhật điểm nhiều nhân viên bằng file', 'Update ratings for many employees from a file')) + '><i class="bx bx-upload"></i> ' +
+        L('Upload điểm', 'Upload ratings') + '</button>' + calibBtnHtml() +
       // Chưa tick nhân viên thì nút xám, không có số; rê chuột thấy hướng dẫn tick chọn (chốt 07/10/2026). Trạng thái do syncBulk đặt
       '<button type="button" id="yer-mgr-approve" class="btn btn-cta-outline btn-sm myr-bulk-approve yer-btn-off" aria-disabled="true"' +
         btnTip('') + '>' +
         '<i class="bx bx-check-double"></i> ' + L('Đồng thuận điểm ', 'Agree with ') + prevLabel() + L('', ' ratings') +
-        ' <span id="yer-mgr-approve-count" class="myr-bulk-count" hidden></span></button>' +
-      '<button type="button" class="btn btn-cta-outline btn-sm" id="yer-mgr-upload"' +
-        btnTip(L('Cập nhật điểm nhiều nhân viên bằng file', 'Update ratings for many employees from a file')) + '><i class="bx bx-upload"></i> ' +
-        L('Upload điểm', 'Upload ratings') + '</button>' + calibBtnHtml() + '</div>';
+        ' <span id="yer-mgr-approve-count" class="myr-bulk-count" hidden></span></button></div>';
   }
 
   function filterRowHtml() {
     var n = filterCount();
     var single = role() === 'lm';
     var fields = filterFields();
-    // Nhóm xem bên phải hàng nút: Tìm kiếm, Bộ lọc (chị chốt 15/12/2026); nút ghi điểm dựng riêng (bulkHtml)
+    // Nhóm xem: Tìm kiếm, Bộ lọc, đứng trước nhóm ghi điểm (bulkHtml) trong cùng một cụm (H8, 16/12/2026)
     return '<div class="filter-shell"><div class="filter-toolbar">' + searchHtml('yer-mgr-search', state.filters.emp) +
       (fields ? '<div class="filter-menu" id="yer-mgr-filter">' +
         '<button type="button" class="btn btn-outline btn-sm filter-toggle" id="yer-mgr-filter-btn" aria-expanded="' + state.filterOpen + '">' +
@@ -1372,12 +1372,12 @@
           '<button type="button" class="role-sub-btn' + (r === 'hod' ? ' on' : '') + '" data-role="hod">HOD</button>' +
         '</div>' +
       '</div>' +
-      /* Một hàng nút (chị chốt 15/12/2026, góp ý UT C2 + H6; bỏ phương án hai hàng): trái là nhóm ghi điểm; phải là Tiến trình đứng
-         đầu, rồi nhóm xem (Tìm kiếm, Bộ lọc, Đổi chế độ xem). */
+      /* Một hàng, một cụm về bên phải (H8, 16/12/2026), cùng nguyên tắc với hàng nút M-06: mục để xem trước (Tiến trình, Tìm kiếm, Bộ lọc), vạch ngăn,
+         rồi nút ghi điểm, quan trọng nhất sát mép phải. */
       '<div class="list-toolbar yer-mgr-actions">' +
-        '<div id="yer-mgr-bulk-row"' + (state.split ? ' style="display:none"' : '') + '>' + bulkHtml() + '</div>' +
         U.procMenu(stepItems(), { title: L('Tiến trình đánh giá cuối năm 2026', 'Year-End Review 2026 progress'), link: true }) +
         '<div id="yer-mgr-filter-row"' + (state.split ? ' style="display:none"' : '') + '>' + filterRowHtml() + '</div>' +
+        '<div id="yer-mgr-bulk-row"' + (state.split ? ' style="display:none"' : '') + '>' + bulkHtml() + '</div>' +
         '<button type="button" class="btn btn-outline btn-sm split-view-btn" id="yer-mgr-split" aria-pressed="' + state.split + '">' +
           '<i class="bx bx-columns"></i>' + L('Đổi chế độ xem', 'Split View') + '</button>' +
       '</div>' +
@@ -1506,7 +1506,7 @@
       return '<div class="sp-ei' + (p.id === state.spEmp ? ' on' : '') + '" data-sp-emp="' + esc(p.id) + '">' +
         '<div class="sp-ec"><div class="sp-en">' + esc(p.emp.name) + ' <span class="er-login">(' + esc(p.emp.login) + ')</span></div>' +
         '<div class="sp-em">' + esc([p.emp.dept, p.emp.team].filter(Boolean).join(' - ')) + '</div>' +
-        '<div class="sp-ect"><span class="' + (st.tone === 'completed' ? 'ok' : st.tone === 'incomplete' ? 'upd' : '') + '">' + esc(st.label) + '</span>' +
+        '<div class="sp-ect"><span class="' + (st.tone === 'completed' ? 'ok' : st.tone === 'incomplete' ? 'upd' : st.tone === 'waiting' ? 'wt' : '') + '">' + esc(st.label) + '</span>' +
           (mine != null ? L(' - Điểm của bạn: ', ' - Your rating: ') + esc(numText(mine)) : '') + '</div></div></div>';
     }).join('');
     var foot = el('yer-mgr-sp-foot');
@@ -1607,12 +1607,7 @@
   function bindRows() {
     var tbody = el('yer-mgr-tbody');
     if (!tbody) return;
-    tbody.querySelectorAll('tr[data-emp]').forEach(function (tr) {
-      tr.addEventListener('click', function (e) {
-        if (e.target.closest('select,input,button')) return;
-        openEmp(tr.dataset.emp);
-      });
-    });
+    // Bấm cả dòng không mở hồ sơ, chỉ bấm đúng nút ở cột Chức năng (góp ý UT E3, 16/12/2026)
     tbody.querySelectorAll('[data-open-emp]').forEach(function (b) {
       b.addEventListener('click', function (e) { e.stopPropagation(); openEmp(b.dataset.openEmp); });
     });
@@ -1680,14 +1675,17 @@
       '.yer-mgr-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}' +
       '.yer-mgr-controls .role-sub-group{margin-left:0}' +
       '#yer-mgr-filter-row{display:flex;align-items:center}' +
-      // Một hàng nút: nhóm ghi điểm bên trái, cụm bên phải mở đầu bằng Tiến trình (15/12/2026)
       '.yer-mgr-actions{min-height:30px}' +
-      '#yer-mgr-bulk-row{display:flex;align-items:center;margin-right:auto}' +
+      '#yer-mgr-bulk-row{display:flex;align-items:center}' +
       '#yer-mgr-bulk-row:empty{display:none}' +
       '#yer-mgr-filter-row .filter-shell{margin-bottom:0}' +
       '.emp-tag-late{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}' +
       '.emp-tag-noself{background:var(--z100);color:var(--z700);border-color:var(--z200)}' +
-      '.yer-mgr-table-wrap{overflow-x:auto}' +
+      /* Cố định dòng tiêu đề (góp ý UT E1, 16/12/2026): bảng vừa bề ngang thì tên cột dính ngay dưới dải tab khi cuộn trang. Màn hẹp hơn bề ngang tối thiểu
+         của bảng thì bảng cuộn ngang như trước và tên cột không dính; không dùng khung cuộn dọc riêng vì hai thanh cuộn lồng nhau rất khó dùng. */
+      '@media(max-width:1261px){.yer-mgr-table-wrap{overflow-x:auto}}' +
+      '@media(max-width:1361px){.yer-mgr-table-wrap:has(.yer-role-lm2){overflow-x:auto}}' +
+      '@media(max-width:1431px){.yer-mgr-table-wrap:has(.yer-role-hod){overflow-x:auto}}' +
       '.yer-mgr-table{min-width:980px}' +
       '.yer-mgr-table.yer-role-lm2{min-width:1080px}' +
       '.yer-mgr-table.yer-role-hod{min-width:1150px}' +
@@ -1707,7 +1705,9 @@
       '.yer-rt-btn{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:64px;height:26px;padding:0 6px 0 9px;' +
         'border:1px solid var(--brand-ring);border-radius:var(--rsm);background:var(--z0);font-family:inherit;font-size:12px;font-weight:600;' +
         'color:var(--z900);cursor:pointer;transition:var(--t)}' +
-      '.yer-rt-btn i{font-size:14px;color:var(--z500)}' +
+      // Đang trong timeline của vai: ô điểm viền hồng đậm như ô cần điền của M-06 (§41.1, chị chốt 16/12/2026); ngoài timeline (.ro) viền xám mảnh
+      '.yer-rt-btn:not(.ro),.yer-cm-dlg #yer-cm-rating select{border:1.5px solid var(--brand)}' +
+      '.yer-rt-btn i{font-size:14px;color:var(--brand)}' +
       '.yer-rt-btn:hover{border-color:var(--brand);background:var(--brand-muted)}' +
       '.yer-rt-btn:focus-visible{outline:2px solid var(--brand-ring);outline-offset:1px}' +
       '.yer-rt-btn.empty{font-size:11px;font-weight:500;color:var(--z600)}' +
@@ -1769,7 +1769,6 @@
       '.yer-mgr-acts{display:inline-flex;align-items:center;gap:2px}' +
       '.yer-mgr-empty{padding:48px 20px;text-align:center;color:var(--z500);font-size:13px}' +
       '.yer-mgr-empty i{display:block;font-size:30px;color:var(--z300);margin-bottom:8px}' +
-      '#yer-mgr-tbody tr[data-emp]{cursor:pointer}' +
       // Popup đánh giá toàn diện của LM2, HOD
       '.yer-cm-dlg{width:min(640px,calc(100vw - 32px));max-width:none}' +
       '.yer-cm-emp{font-size:14px;color:var(--z900);margin-bottom:12px}' +

@@ -190,16 +190,12 @@
     if (!p.lateSubmission) return null;
     var days = Y.lateDays(p.lateSubmission.at);
     var csq = lateConsequence(p.lateRound);
-    var round = p.lateRound ? p.lateRound.round : null;
+    // Nhãn đỏ gồm số ngày trễ và lần nhắc; tầng dưới chỉ còn hình thức xử lý (C6, chị chốt 16/12/2026), cùng câu với E-05
     return {
       line: prefix + esc(Y.atText(p.lateSubmission, lg())) +
         ' <span class="yer-late-status">' +
-        esc(L('Trễ hạn ' + days + ' ngày làm việc', 'Late by ' + days + ' working day' + (days === 1 ? '' : 's'))) + '</span>',
-      // Lần nhắc in đậm (04/10/2026); có hình thức xử lý thì nối ngay sau
-      csq: round || csq
-        ? (round ? L('<strong>Nộp bổ sung ở lần nhắc thứ ' + round + '</strong>', '<strong>Submitted at reminder ' + round + '</strong>') : '') +
-          (csq ? (round ? ' - ' : '') + L('Hình thức xử lý theo quy định: ', 'Consequence under Company policy: ') + csq : '.')
-        : ''
+        esc(Y.lateChip(days, p.lateRound && p.lateRound.round, lg())) + '</span>',
+      csq: csq ? '<strong>' + L('Hình thức xử lý:', 'Consequence:') + '</strong> ' + csq : ''
     };
   }
 
@@ -219,16 +215,11 @@
     var same = !p.published && Y.doneStage(p) === who;
     return (!same ? full : who === 'nv' || who === 'lm' ? L('Gửi ', 'Submitted ') : L('Lưu điểm ', 'Rating saved ')) + esc(at);
   }
-  function boxIcon(p) { return p.published || Y.doneStage(p) ? 'bx-check-circle' : 'bx-time-five'; }
+  function boxIcon(p) { return toneOf(p) === 'done' ? 'bx-check-circle' : 'bx-time-five'; }
   /* H9 (chị chốt 15/12/2026): màn chi tiết chỉ MỘT box. Các dòng Lưu ý thường (noteItems) gộp vào tầng dưới của box trạng thái
-     (mergeNotes do render đặt); tông box: chưa xong (tới lượt vai đang xem hay chờ người khác) vàng, đã xong hoặc công bố xanh (chị chốt 16/12/2026). */
+     (mergeNotes do render đặt); tông box ở model (Y.boxTone, chị chốt 16/12/2026): vai đang xem xong việc của mình thì xanh, chưa xong thì vàng. */
   var mergeNotes = null, curProfile = null;
-  function toneOf(p) {
-    if (!p) return '';
-    if (p.published || Y.doneStage(p)) return 'done'; // bước đang mở đã xong, còn hạn sửa (16/12/2026)
-    var nx = Y.nextStep(p, lg());
-    return nx && nx.key === role() && Y.managerEditWindow(role(), p).state === 'open' ? 'act' : 'wait';
-  }
+  function toneOf(p) { return Y.boxTone(role(), p); }
   function bannerBox(o) {
     // Khung dùng chung với E-05 (PMSUi.banner, chốt 05/10/2026): sửa khung ở yer-ui.js để hai màn luôn giống nhau
     var more = (o.more || []).slice();
@@ -311,11 +302,12 @@
     var title = ended
       ? L('Nhân viên không Tự đánh giá cuối năm', 'The employee did not complete the year-end self assessment')
       : L('Nhân viên chưa Tự đánh giá - hạn chót 18:00 ngày ', 'The employee has not self-assessed yet - due 18:00 on ') + esc(Y.fmt(Y.step('self').to, lg()));
-    // Chị chốt 04/10/2026: chưa gửi thì không có dòng phụ; không gửi thì chỉ QLTT có dòng `QLTT tiến hành đánh giá theo quy trình.`
-    var sub = ended && isLm()
-      ? L('QLTT tiến hành đánh giá theo quy trình.', 'The line manager proceeds with the review as usual.')
-      : '';
-    return bannerBox({ cls: 'submit-banner--pending yer-md-pending-banner', icon: 'bx-time-five', title: title, sub: sub });
+    // Hết 4 lần nhắc, đủ mục tiêu (C6, 16/12/2026): tiêu đề là việc của QLTT như hồ sơ thường, dòng phụ nói nhân viên không nộp
+    if (ended) {
+      return bannerBox({ cls: 'yer-md-pending-banner', icon: boxIcon(p), title: waitTitle(p, title), right: bannerRight(p),
+        sub: L('Nhân viên không nộp bổ sung Tự đánh giá sau 4 lần nhắc.', 'The employee did not submit the late self assessment after 4 reminders.') });
+    }
+    return bannerBox({ cls: 'submit-banner--pending yer-md-pending-banner', icon: 'bx-time-five', title: title });
   }
 
   /* Banner sau khi vai đang xem gửi (chốt 02/10/2026, sắp lại 04/10/2026):
@@ -338,7 +330,7 @@
 
   function banner(p) {
     // Vai chưa gửi: banner nói bước gần nhất đã xong (QLTT hoặc Quản lý cấp 2), không có thì nói tình trạng Tự đánh giá
-    if (!mySubmitted(p)) return priorBanner(p) || lateBanner(p) || selfBanner(p) || pendingBanner(p);
+    if (!mySubmitted(p)) return maternityBanner(p) || priorBanner(p) || lateBanner(p) || selfBanner(p) || pendingBanner(p);
     if (isEditing(p)) return editNote(p);
     var name = ROLE_NAME[role()];
     var title = p.published
@@ -494,14 +486,8 @@
     var R = roleName();
     var from = '<strong>' + esc(Y.fmt(win.from, lg())) + '</strong>';
     var to = at18(win.to);
-    if (win.state === 'future') {
-      // Chỉ nói khi nào mở, bỏ câu `Trước ngày mở, … chỉ xem được hồ sơ…` (04/10/2026)
-      return L('Bước đánh giá của ' + R + ' mở từ ' + from + ' tới hết ' + to + '.',
-        R + ' can review from ' + from + ' until ' + to + '.');
-    }
     if (win.state === 'closed') {
-      return L('Bước đánh giá của ' + R + ' đã kết thúc lúc ' + to + ', màn này chỉ để xem.',
-        'The review step of ' + roleLow() + ' ended at ' + to + '; this screen is view-only.');
+      return L(R + ' không đánh giá trước hạn chót ' + to + '.', R + ' did not review by ' + to + '.');
     }
     if (canEdit) {
       return isLm()
@@ -580,9 +566,9 @@
           'The submitted review stands until you resubmit. If you discard, your edits will not be saved.') });
     }
     if (isLm() && p.maternity) {
-      items.push({ sel: root + '.yer-mat-guide', pose: 'think.png', title: L('Nhân viên nghỉ thai sản', 'Maternity leave'),
-        text: L('QLTT chịu trách nhiệm chính: rà soát mục tiêu, thêm mục tiêu nếu cần (tự Đã duyệt), rồi đánh giá và gửi.',
-          'The line manager leads: review the goals, add goals if needed (approved at once), then review and submit.') });
+      items.push({ sel: root + '.yer-mat-panel', pose: 'think.png', title: L('Nhân viên nghỉ thai sản', 'Maternity leave'),
+        text: L('Làm theo hai bước: rà soát hoặc nhập mục tiêu (tự động duyệt), rồi đánh giá và gửi.',
+          'Follow the two steps: review or add goals (approved automatically), then rate and submit.') });
     } else if (!mySubmitted(p)) {
       items.push({ sel: root + '.yer-note-block', pose: 'think.png', title: L('Lưu ý của hồ sơ', 'Profile notes'),
         text: L('Những điều cần biết về hồ sơ trước khi đánh giá, và hạn đánh giá của ' + R + '.', 'What to know about the profile before reviewing, and the deadline of ' + roleLow() + '.') });
@@ -603,8 +589,8 @@
       }
       items.push({ sel: root + '.overall-panel.editable-panel', pose: 'wink.png', title: L('Đánh giá toàn diện', 'Overall review'),
         text: isLm()
-          ? L('Chọn điểm toàn diện và viết nhận xét toàn diện. Nút Cải thiện với AI gợi ý câu chữ, QLTT quyết định có chèn hay không.',
-              'Choose the overall rating and write the overall comment. Improve with AI suggests wording; the line manager decides whether to insert it.')
+          ? L('Chọn điểm toàn diện và viết nhận xét toàn diện.',
+              'Choose the overall rating and write the overall comment.')
           : L('Chọn điểm toàn diện; nhận xét là tùy chọn.', 'Choose the overall rating; a comment is optional.') });
       if (!mySubmitted(p) && isLm()) items.push({ sel: '#yer-md-draft', pose: 'idle.png', place: 'top', title: L('Lưu nháp', 'Save a draft'),
         text: L('Màn hình không tự lưu. Lưu nháp để quay lại rà soát trước khi gửi.', 'The screen does not auto-save. Save a draft to review before submitting.') });
@@ -673,11 +659,9 @@
     var guide = !!(opts && opts.guide);
     var items = [];
 
-    // QLTT đọc khối hướng dẫn thai sản riêng (maternityGuide) tới hết timeline QLTT; ở đây là câu ngắn cho LM2, HOD và QLTT sau hạn
-    // Trước timeline QLTT thì chưa nói việc của QLTT: box một dòng (pendingBanner) hoặc box đã hoàn thành đã đủ (chị chốt 16/12/2026)
-    if (p.maternity && !guide && Y.stepState('lm', p.now) !== 'future') {
-      items.push(L('Nhân viên đang trong thời gian <strong class="yer-hl">nghỉ thai sản</strong> nên <strong>không bắt buộc</strong> Tự đánh giá. QLTT chịu trách nhiệm chính đánh giá cuối năm cho nhân viên này.',
-        'The employee is on <strong class="yer-hl">maternity leave</strong>, so the self assessment is <strong>not required</strong>. The line manager leads this year-end review.'));
+    // QLTT trong bước của mình có hướng dẫn ba bước ngay trong box (maternityBanner). Vai khác chỉ cần biết vì sao không có Tự đánh giá (C7, 16/12/2026)
+    if (p.maternity && !p.self && !(isLm() && stepOpen(p)) && Y.stepState('lm', p.now) !== 'future') {
+      items.push(L('Nhân viên nghỉ thai sản, không có Tự đánh giá.', 'The employee is on maternity leave, with no self assessment.'));
     }
 
     /* Thiếu mục tiêu trong thời gian Tự đánh giá (chị chốt 19/10/2026): QLTT biết nhân viên còn thiếu loại nào được duyệt.
@@ -711,15 +695,12 @@
   // Các dòng Lưu ý thường gộp được vào box trạng thái (H9); khối đặc thù (dừng, chờ nộp bổ sung, hướng dẫn thai sản) thì null
   function plainNoteItems(p, canEdit) {
     if (p.resigned || mySubmitted(p) || p.stopped || Y.lateWaiting(p)) return null;
-    if (isLm() && p.maternity && Y.managerEditWindow('lm', p).state === 'open') return null;
     return noteItems(p, canEdit);
   }
   function noteBlock(p, canEdit) {
     if (p.resigned || mySubmitted(p)) return '';
     if (p.stopped) return closedBlock(p);
     if (Y.lateWaiting(p)) return waitingBlock(p, canEdit);
-    // Khối hướng dẫn chỉ có trong timeline QLTT (chị chốt 16/12/2026). Hết timeline QLTT thì không còn việc để hướng dẫn (chị chốt 08/10/2026): về khối Lưu ý thường có câu thai sản và câu bước đã kết thúc
-    if (isLm() && p.maternity && Y.managerEditWindow('lm', p).state === 'open') return maternityGuide(p, canEdit);
     var items = noteItems(p, canEdit);
     // Không còn dòng nào thì không dựng thẻ rỗng
     if (!items.length) return '';
@@ -728,54 +709,33 @@
       '<ul class="yer-note-list"><li>' + items.join('</li><li>') + '</li></ul></div></div>';
   }
 
-  /* Nhân viên thai sản, vai QLTT (chốt 02/10/2026): khối Lưu ý thành khối hướng dẫn ba bước. Vẫn là MỘT khối (§40.5a):
-     hạn của QLTT thành dòng `Lưu ý` cuối khối; LWD, kết quả giữa năm (nếu có) thêm vào cùng dòng đó.
-     LM2, HOD vẫn đọc câu thai sản ngắn trong khối Lưu ý thường. */
-  function maternityGuide(p, canEdit) {
-    var noGoal = p.eligibility.reason === 'missing-goal';
-    /* Bước 2 nói rõ hai cách thêm (chị chốt 08/10/2026); hai cụm là liên kết mở đúng thẻ của popup thêm mục tiêu. Đây là lối vào
-       duy nhất: nhóm Mục tiêu công việc, Mục tiêu phát triển không còn nút Thêm mục tiêu. */
-    // Khối chỉ hiện trong timeline QLTT nên hai liên kết luôn bấm được (noteBlock, chị chốt 16/12/2026)
+  /* Nhân viên thai sản, vai QLTT, trong timeline QLTT (C7, chị chốt 16/12/2026): vẫn là box trạng thái như hồ sơ thường (một box, có điểm và nút tải), tầng dưới là
+     hai bước nằm ngang trên nền trắng: mục tiêu (nhân viên thiếu gì, QLTT hãy làm gì) → đánh giá. Hai liên kết mở đúng thẻ
+     của popup thêm mục tiêu, là lối vào duy nhất (§33). */
+  function maternityBanner(p) {
+    if (!isLm() || !p.maternity || p.stopped || p.resigned || !stepOpen(p)) return '';
     function addLink(mode, vi, en) {
       return '<a href="#" class="yer-note-link" data-add-goal="" data-goal-mode="' + mode + '">' + L(vi, en) + '</a>';
     }
-    var step2 = L('<strong>Thêm mới mục tiêu</strong> cho nhân viên nếu cần bằng cách ', '<strong>Add goals</strong> for the employee if needed by ') +
-      addLink('manual', 'Nhập từng mục tiêu', 'entering them one by one') + L(' hoặc ', ' or ') +
-      addLink('upload', 'Import toàn bộ theo template mẫu', 'importing them all with the template') + '.';
-    var step2Note = L('Mục tiêu do QLTT tạo được ghi nhận ở trạng thái <strong>Đã duyệt</strong>.',
-        'Goals created by the line manager are recorded as <strong>Approved</strong>.') +
-      (noGoal ? ' ' + L('Nhân viên còn thiếu <strong>' + esc(missingGoalNames(p)) + '</strong> được duyệt.',
-        'An approved <strong>' + esc(missingGoalNames(p)) + '</strong> is still missing.') : '');
-    /* Ba bước nằm ngang, không viền trong (chị chốt lại 08/10/2026): số bước trong vòng tròn, mũi tên giữa các bước. Độ rộng mỗi
-       bước tỉ lệ với độ dài chữ của bước (flex-grow = số ký tự, ghi chú nằm dòng riêng nên tính 0.5) nên các bước có số dòng gần bằng nhau,
-       không bước nào bị dồn xuống nhiều dòng trong khi bước khác thừa chỗ. Màn hẹp thì xếp dọc. */
+    var links = addLink('manual', 'nhập từng mục tiêu', 'enter goals one by one') + L(' hoặc ', ' or ') + addLink('upload', 'import theo template', 'import with the template') + '.';
+    var noGoal = p.eligibility.reason === 'missing-goal';
+    /* Độ rộng mỗi bước tỉ lệ với độ dài chữ nên các bước có số dòng gần bằng nhau. Màn hẹp thì xếp dọc. */
     function plainLen(html) { return String(html || '').replace(/<[^>]+>/g, '').length; }
     function step(no, title, note) {
       var grow = Math.round(plainLen(title) + plainLen(note) * 0.5);
       return '<li class="yer-mat-step" style="flex-grow:' + grow + '"><span class="yer-mat-no">' + no + '</span><div class="yer-mat-tx">' + title +
         (note ? '<span class="yer-mat-sub">' + note + '</span>' : '') + '</div></li>';
     }
-    // Cùng câu hạn với khối Lưu ý thường (windowText), không viết một câu riêng cho thai sản (04/10/2026)
-    var deadline = windowText(p, canEdit);
-    var notes = noteItems(p, canEdit, { guide: true }).concat([deadline]).filter(Boolean);
-    /* Ba phần tách bạch (chị chốt 08/10/2026), không thành một khối chữ: phần mở đầu; ba bước nằm trên nền hồng nhạt riêng (không
-       nhãn, câu dẫn đã nói `theo các bước sau`); phần Lưu ý ngăn bằng một đường kẻ mảnh. */
-    return '<div class="info-note yer-note-block yer-mat-guide"><i class="bx bx-info-circle"></i><div class="yer-mat-body">' +
-      '<div class="yer-box-title">' + L('Hướng dẫn đánh giá cho Nhân viên đang nghỉ thai sản:', 'Review guide for an employee on maternity leave:') + '</div>' +
-      '<p>' + L('Nhân viên đang <strong class="yer-hl">nghỉ thai sản</strong> <strong>không bắt buộc</strong> Tự đánh giá. ' +
-          'QLTT <strong>chịu trách nhiệm chính</strong> thực hiện đánh giá nhân viên theo các bước sau:',
-        'The employee is on <strong class="yer-hl">maternity leave</strong>, so the self assessment is <strong>not required</strong>. ' +
-          'The line manager is <strong>responsible</strong> for the review, in these steps:') + '</p>' +
-      '<div class="yer-mat-panel">' +
-      '<ol class="yer-mat-steps">' +
-        step(1, L('<strong>Rà soát</strong> các mục tiêu hiện có tại tab Đánh giá cuối năm.', '<strong>Review</strong> the existing goals in the Year-End Review tab.')) +
-        step(2, step2, step2Note) +
-        step(3, L('<strong>Hoàn thành Đánh giá chi tiết</strong> cho nhân viên và <strong>gửi</strong>.', '<strong>Complete the detailed review</strong> for the employee and <strong>submit</strong> it.')) +
-      '</ol></div>' +
-      '<div class="yer-mat-notes">' + (notes.length === 1
-        ? '<p><strong>' + L('Lưu ý:', 'Note:') + '</strong> ' + notes[0] + '</p>'
-        : '<p><strong>' + L('Lưu ý:', 'Note:') + '</strong></p><ul class="yer-note-list"><li>' + notes.join('</li><li>') + '</li></ul>') + '</div>' +
-      '</div></div>';
+    var auto = L('Mục tiêu QLTT nhập được <strong>tự động duyệt</strong>.', 'Goals entered by the line manager are <strong>approved automatically</strong>.');
+    var guide = '<div class="yer-mat-panel"><ol class="yer-mat-steps">' +
+      step(1, (noGoal ? L('Nhân viên đang thiếu <strong>' + esc(missingGoalNames(p)) + '</strong>. QLTT hãy ', 'The employee is missing a <strong>' + esc(missingGoalNames(p)) + '</strong>. The line manager should ')
+                      : L('Nhân viên đã đủ mục tiêu tối thiểu. QLTT hãy <strong>rà soát</strong>, nếu cần thêm thì ', 'The employee has the minimum goals. The line manager should <strong>review</strong> them and, if needed, ')) + links, auto) +
+      step(2, L('QLTT <strong>đánh giá</strong> và gửi.', 'The line manager <strong>rates</strong> and submits.')) +
+      '</ol></div>';
+    return bannerBox({ cls: 'yer-md-mat-banner', icon: boxIcon(p), title: waitTitle(p, ''), right: bannerRight(p),
+      sub: p.self ? sentLine(p, 'nv', L('Nhân viên đã gửi Tự đánh giá ', 'The employee submitted the self assessment '), Y.selfSentText(p, lg()))
+        : L('Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá.', 'The employee is on maternity leave; the self assessment is not required.'),
+      more: [guide] });
   }
 
   /* Đang chờ nhân viên nộp bổ sung (chốt 02/10/2026): một khối vàng như khối quá hạn của E-05 (DS §19 rule 24), nói rõ
@@ -784,50 +744,38 @@
   function waitingBlock(p, canEdit) {
     var r = Y.lateWaiting(p);
     var missing = p.eligibility.reason === 'missing-goal';
-    var csq = lateConsequence(r);
-    var lateEnd = at18(Y.lateSubmissionDeadline());
-    var lmEnd = at18(Y.step('lm').to);
     var extras = noteItems(p, canEdit, { guide: true });
-    /* Nhiều ý thì gạch đầu dòng (DS §19, chốt 04/10/2026): tình huống, lần nhắc và hạn, hình thức xử lý (nếu có),
-       điều xảy ra nếu không nộp, rồi LWD và kết quả giữa năm (nếu có). */
-    // Bỏ ý `Nhân viên chỉ được nộp bổ sung một lần...` (chị chốt 08/10/2026)
+    // Câu chữ C6 (chị chốt 16/12/2026), cùng khung với khối quá hạn của E-05: nhãn đỏ, mục tiêu còn thiếu (nếu có), hình thức nếu nộp, điều xảy ra nếu không nộp
+    var never = L(r.round === 4 ? 'Nếu không nộp:' : 'Nếu hết 4 lần nhắc mà không nộp:', r.round === 4 ? 'If not submitted:' : 'If not submitted after 4 reminders:');
     var lines = [
-      L('Đang ở <strong>lần nhắc thứ ' + r.round + '</strong>, hạn nộp ' + at18(r.deadline) + '.',
-        'Reminder <strong>' + r.round + '</strong> is open, due ' + at18(r.deadline) + '.')
-    ];
-    if (csq) lines.push('<strong>' + L('Hình thức xử lý khi nộp ở lần nhắc này:', 'Consequence if submitted at this reminder:') + '</strong> ' + csq);
-    lines.push(missing
-      ? L('Nhân viên còn thiếu <strong>' + esc(missingGoalNames(p)) + '</strong> được duyệt. Nếu hết các lần nhắc (' + lateEnd +
-            ') mà nhân viên không bổ sung, quy trình đánh giá cuối năm không thể tiếp tục và nhân viên sẽ không có điểm trên hệ thống.',
-          'An approved <strong>' + esc(missingGoalNames(p)) + '</strong> is missing. If nothing is added by the last reminder (' + lateEnd +
-            '), the year-end review cannot continue and the employee will have no rating in the system.')
-      : L('Nếu hết các lần nhắc (' + lateEnd + ') mà nhân viên không nộp, ' + roleName('lm') + ' sẽ tiếp tục đánh giá tới hết ' + lmEnd + '.',
-          'If nothing is submitted by the last reminder (' + lateEnd + '), ' + roleLow('lm') + ' continues the review until ' + lmEnd + '.'));
+      missing ? L('Nhân viên còn thiếu <strong>' + esc(missingGoalNames(p)) + '</strong> được duyệt.', 'An approved <strong>' + esc(missingGoalNames(p)) + '</strong> is missing.') : '',
+      Y.lateIfNowHtml(r, lg()),
+      '<strong>' + never + '</strong> ' + (missing
+        ? L('quy trình dừng, nhân viên không có điểm.', 'the review stops and the employee has no rating.')
+        : L('QLTT vẫn đánh giá, hạn chót ' + at18(Y.step('lm').to) + '.', 'the line manager still reviews, due ' + at18(Y.step('lm').to) + '.'))
+    ].filter(Boolean);
     return '<div class="yer-note yer-late-closed yer-late-wait"><i class="bx bx-time-five"></i><div>' +
-      '<div class="yer-box-title">' + L('Đang chờ nhân viên nộp bổ sung Tự đánh giá', 'Waiting for the late self assessment') + '</div>' +
-      '<p>' + L('Nhân viên đã quá hạn Tự đánh giá và chưa nộp bổ sung.', 'The employee missed the self-assessment deadline and has not submitted yet.') + '</p>' +
+      '<div class="yer-box-title">' + L('Đang chờ nhân viên nộp bổ sung Tự đánh giá - hạn chót ' + at18(r.deadline), 'Waiting for the late self assessment - due ' + at18(r.deadline)) + '</div>' +
+      '<span class="yer-late-status">' + esc(Y.lateChip(Y.lateDays(p.now), r.round, lg())) + '</span>' +
       '<ul class="yer-note-list">' + lines.concat(extras).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
       '</div></div>';
   }
 
   /* Hồ sơ `Không đánh giá`: một khối vàng như `.yer-late-closed` của màn Nhân viên (§27.1, §6) */
   function closedBlock(p) {
-    var missing = p.eligibility.reason === 'missing-goal';
-    var lateEnd = at18(Y.lateSubmissionDeadline());
+    // Cùng tiêu đề và lý do với E-05 (C6, chị chốt 16/12/2026)
+    var due = at18(p.lmDeadline);
     return '<div class="yer-note yer-late-closed"><i class="bx bx-time-five"></i><div>' +
-      '<div class="yer-box-title">' + L('Dừng quy trình đánh giá cuối năm', 'Year-end review stopped') + '</div>' +
-      (missing
-        ? L('Thời gian nộp bổ sung Tự đánh giá đã kết thúc lúc ' + lateEnd + ' và nhân viên đã không hoàn thành sau 4 lần nhắc nhở. ' +
-              'Vì còn thiếu <strong>' + esc(missingGoalNames(p)) + '</strong> được duyệt, các bước đánh giá của cấp quản lý không thể tiếp tục. ' +
-              'Quy trình Đánh giá cuối năm của nhân viên dừng tại đây và không có điểm trên hệ thống.',
-            'The late self-assessment window closed at ' + lateEnd + ' and the employee did not complete it after 4 reminders. ' +
-              'Because an approved <strong>' + esc(missingGoalNames(p)) + '</strong> is missing, the manager review steps cannot continue. ' +
-              'The year-end review stops here with no rating in the system.')
-        : L('Nhân viên không Tự đánh giá và QLTT không đánh giá tới hết ' + at18(p.lmDeadline) +
-              ', nên hồ sơ không có điểm nào. Quy trình Đánh giá cuối năm của nhân viên dừng tại đây.',
-            'The employee did not self-assess and the line manager did not review by ' + at18(p.lmDeadline) +
-              ', so the profile has no rating. The year-end review stops here.')) +
-      '</div></div>';
+      '<div class="yer-box-title">' + L('Dừng quy trình đánh giá cuối năm - không có điểm trên hệ thống', 'Year-end review stopped - no rating in the system') + '</div>' +
+      '<p><strong>' + L('Lý do:', 'Reason:') + '</strong> ' + (p.maternity
+        ? L('Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá, và QLTT không đánh giá trước hạn chót ' + due + '.',
+            'The employee is on maternity leave, so the self assessment is not required, and the line manager did not review by ' + due + '.')
+        : p.eligibility.reason === 'missing-goal'
+        ? L('Nhân viên không nộp bổ sung Tự đánh giá sau 4 lần nhắc và còn thiếu <strong>' + esc(missingGoalNames(p)) + '</strong> được duyệt.',
+            'The employee did not submit the late self assessment after 4 reminders and an approved <strong>' + esc(missingGoalNames(p)) + '</strong> is missing.')
+        : L('Nhân viên không nộp bổ sung Tự đánh giá sau 4 lần nhắc và QLTT không đánh giá trước hạn chót ' + due + '.',
+            'The employee did not submit the late self assessment after 4 reminders and the line manager did not review by ' + due + '.')) +
+      '</p></div></div>';
   }
 
   /* ── mục tiêu Quản lý trước đã đánh giá hoàn thành ──
@@ -921,7 +869,7 @@
     // Header nhóm như tab Giữa năm: icon và tên trong .rv-type, bảng trong .rv-table-wrap
     return '<div class="rv-section yer-sec-' + type + '"><div class="rv-section-hd"><i class="bx ' + t.icon + '"></i>' +
         '<span class="rv-type">' + esc(lg() === 'en' ? t.en : t.vi) + '</span>' +
-        // Không có nút Thêm mục tiêu ở nhóm (chị bỏ 08/10/2026): thêm ở bước 2 của khối hướng dẫn thai sản
+        // Không có nút Thêm mục tiêu ở nhóm (chị bỏ 08/10/2026): thêm ở bước 1 của khối hướng dẫn thai sản
         '</div>' +
       '<div class="rv-table-wrap"><table class="rv-grid"' + (type === 'how' ? ' style="min-width:600px"' : '') + '><thead><tr>' + header + '</tr></thead><tbody>' +
       rows.map(function (r) {
@@ -958,7 +906,7 @@
     return '<tr class="g-none-row"><td colspan="' + (type === 'what' ? 6 : 5) + '"><div class="g-none">' +
       L('Chưa có ' + name + ' nào được QLTT phê duyệt.',
         'No ' + ({ what: 'work goal', dev: 'development goal' }[type] || 'goal') + ' has been approved by the line manager yet.') +
-      (p && canAdd(p) ? ' ' + L('Thêm mục tiêu cho nhân viên ở bước 2 của khối hướng dẫn phía trên.', 'Add one at step 2 of the guide above.') : '') +
+      (p && canAdd(p) ? ' ' + L('Thêm mục tiêu cho nhân viên ở bước 1 của khối hướng dẫn phía trên.', 'Add one at step 1 of the guide above.') : '') +
       '</div></td></tr>';
   }
 
@@ -988,7 +936,7 @@
       '<div class="scmt-panel' + (canEdit && isLm() ? ' editable-panel' : ' scmt-locked') + '">' +
         '<div class="scmt-hd"><i class="bx bx-user-check"></i>' +
           L('Đánh giá của QLTT', 'Line manager review') +
-          (canEdit && isLm() ? req() + aiWriteBtn(type) : '') +
+          (canEdit && isLm() ? req() : '') +
         '</div>' +
         editorHtml('yer-md-cmt-' + type, placeholder, 500, myCmt, 'cc-cmt-' + type, !(canEdit && isLm())) + '</div>' +
     '</div>';
@@ -1096,9 +1044,9 @@
       (o.hint ? '<div class="yer-op-hint">' + esc(o.hint) + '</div>' : '') +
       '</div><div class="op-slot">' +
       // Nhãn như tab Giữa năm và E-05: `Đánh giá toàn diện của [người chấm]`, không dùng `của bạn` (chốt 04/10/2026)
-      '<label class="op-flbl' + (o.editable && isLm() ? ' yer-flbl-ai' : '') + '">' +
+      '<label class="op-flbl">' +
         L('Đánh giá toàn diện của ' + (o.owner || panelOwner(o.key)), (o.owner || panelOwner(o.key)) + ' overall assessment') +
-        (o.editable ? (o.required ? req() : '') + (isLm() ? aiWriteBtn('overall') : '') : '') + '</label>' +
+        (o.editable && o.required ? req() : '') + '</label>' +
       '</div><div class="op-slot">' +
       editorHtml('yer-md-ov-' + o.key.replace(/:/g, '-'),
         L('Nhìn chung, nhân viên đã…', 'Overall, this employee has…'),
@@ -1107,38 +1055,6 @@
       // Ô Ý nghĩa thang điểm nằm dưới ô nhận xét, như màn Nhân viên (§41.2b)
       (o.editable ? '<div id="yer-md-op-def" class="yer-op-def" data-shown="' + (o.defHidden ? '0' : '1') + '"></div>' : '') +
     '</div></div>';
-  }
-
-  /* Trợ lý viết nhận xét của QLTT (§14): nút nhỏ `Cải thiện với AI` ở góc ô nhận xét (DS §19 rule 20) */
-  function aiWriteBtn(kind) {
-    return '<button type="button" class="yer-ai-write" data-ai-write="' + kind + '"><i class="bx bxs-magic-wand"></i>' +
-      L('Cải thiện với AI', 'Improve with AI') + '</button>';
-  }
-
-  function openWriter(p, kind) {
-    collectEditors();
-    var edId = kind === 'overall' ? 'yer-md-ov-my-overall' : 'yer-md-cmt-' + kind;
-    var ed = el(edId);
-    if (!ed) return;
-    var goalsOf = function (type) {
-      return approvedGoals(p, type).map(function (g) { return { title: g.title, score: (draft.goalScores || {})[g.id] }; });
-    };
-    window.PMSYerAi.openWriter({
-      p: p, kind: kind, current: ed.innerText, max: kind === 'overall' ? 1000 : 500,
-      goals: { what: goalsOf('what'), dev: goalsOf('dev') },
-      how: CORE_VALUES.map(function (cv, i) { return { name: lg() === 'en' ? cv.en : cv.vi, score: (draft.howScores || {})[i] }; }),
-      overall: draft.overall ? draft.overall.score : null,
-      // Chỉ áp dụng khi QLTT bấm Chèn; nội dung vẫn sửa tiếp được trong ô như bình thường
-      onInsert: function (text) {
-        var target = el(edId);
-        if (!target) return;
-        target.innerText = text;
-        if (typeof window.edCount === 'function') window.edCount(target, kind === 'overall' ? 'cc-ov-my-overall' : 'cc-cmt-' + kind, kind === 'overall' ? 1000 : 500);
-        collectEditors();
-        U.dirty.mark();
-        U.toast(L('Đã chèn gợi ý vào ô nhận xét', 'Suggestion inserted'));
-      }
-    });
   }
 
   /* ── Hình thức xử lý và giới hạn điểm (§27.3, chốt 30/09/2026) ──
@@ -1285,6 +1201,7 @@
   }
 
   function afterRender(p, canEdit) {
+    U.collapsible(el('yer-mgr-detail-root'));
     mountMascot(p, canEdit);
     bindFloatingToolbar();
     // Bảng dựng lại mỗi lần render nên gắn lại tooltip và popup chi tiết mục tiêu
@@ -1366,13 +1283,6 @@
         });
       });
     }
-    document.querySelectorAll('#yer-mgr-detail-root [data-ai-write]').forEach(function (b) {
-      b.addEventListener('click', function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        openWriter(p, b.dataset.aiWrite);
-      });
-    });
   }
 
   function onRating(key, v) {
@@ -1470,6 +1380,7 @@
     missKeys = [];
     groups.forEach(function (g) { missKeys = missKeys.concat(g.keys); });
     paintMissing();
+    missKeys.forEach(function (k) { U.unfold(missNode(k)); }); // ô còn thiếu nằm trong phần đang thu gọn thì mở ra
     var first = missKeys.length ? missNode(missKeys[0]) : null;
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -1938,15 +1849,10 @@
       '.yer-late-csq strong{color:var(--z900);font-weight:700}' +
       '.yer-note-list li{line-height:1.55}' +
       // Khối hướng dẫn thai sản của QLTT (chốt 02/10/2026): đoạn dẫn, ba bước đánh số, dòng Lưu ý cuối khối
-      '#yer-mgr-detail-root .yer-mat-guide p{margin:4px 0 0;line-height:1.55}' +
-      '#yer-mgr-detail-root .yer-mat-guide .yer-hl{color:var(--brand);font-weight:700}' +
       // Ba bước của khối hướng dẫn thai sản: nằm ngang, độ rộng tỉ lệ độ dài chữ, mũi tên ở khe giữa hai bước (08/10/2026)
-      '.yer-mat-body{flex:1;min-width:0}' +
-      '.yer-mat-panel{margin:10px 0 0;padding:12px 16px;border-radius:var(--r);background:var(--z0)}' +
-      '.yer-mat-notes{margin-top:12px;padding-top:10px;border-top:1px solid var(--z200)}' +
-      '#yer-mgr-detail-root .yer-mat-notes p:first-child{margin-top:0}' +
+      '.yer-mat-panel{padding:12px 16px;border-radius:var(--r);background:var(--z0)}' +
       '.yer-mat-steps{list-style:none;margin:0;padding:0;display:flex;gap:10px 40px;align-items:flex-start}' +
-      '.yer-mat-step{position:relative;flex:1 1 0;display:flex;gap:9px;align-items:flex-start;min-width:150px}' +
+      '.yer-mat-step{position:relative;flex:1 1 0;display:flex;gap:9px;align-items:flex-start;min-width:200px}' +
       '.yer-mat-step+.yer-mat-step::before{content:"";position:absolute;left:-26px;top:7px;width:8px;height:8px;' +
         'border-top:1.5px solid var(--z400);border-right:1.5px solid var(--z400);transform:rotate(45deg)}' +
       '.yer-mat-no{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);' +
@@ -1956,7 +1862,6 @@
       '.yer-mat-sub{display:block;margin-top:3px;font-size:11.5px;color:var(--z500)}' +
       '.yer-mat-sub strong{color:var(--z700);font-weight:600}' +
       '@media(max-width:820px){.yer-mat-steps{flex-direction:column}.yer-mat-step{flex-grow:0!important;width:100%}.yer-mat-step+.yer-mat-step::before{display:none}}' +
-      '#yer-mgr-detail-root .yer-mat-guide p + .yer-note-list{margin-top:2px}' +
       '.yer-note-link{color:var(--brand);font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}' +
       '.yer-note-link:hover{color:var(--brand-h)}' +
       '.emp-badge{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:var(--rxs);' +
@@ -1969,13 +1874,6 @@
       '.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;' +
         'clip:rect(0,0,0,0);white-space:nowrap;border:0}' +
       '.yer-op-hint{font-size:11.5px;color:var(--z500);line-height:1.45;margin:-6px 0 10px}' +
-      // `Cải thiện với AI` ở góc ô nhận xét của QLTT (§14)
-      '.yer-ai-write{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--brand-ring);' +
-        'border-radius:50px;background:var(--brand-muted);color:var(--brand);font-family:inherit;font-size:11px;font-weight:600;' +
-        'text-transform:none;letter-spacing:0;cursor:pointer;transition:var(--t)}' +
-      '.yer-ai-write:hover{background:var(--brand);color:var(--brand-fg)}' +
-      '.yer-ai-write i{font-size:12px}' +
-      '.yer-flbl-ai{display:flex!important;align-items:center;gap:4px}' +
       '.g-lm-row{display:flex;align-items:center;gap:4px;margin-top:5px}' +
       '.g-lm-chip{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border:1px solid var(--info-bd);border-radius:50px;' +
         'background:var(--info-bg);color:var(--info);font-size:11px;font-weight:500;white-space:nowrap;cursor:help}' +

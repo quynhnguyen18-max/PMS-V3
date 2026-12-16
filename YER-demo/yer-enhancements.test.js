@@ -158,20 +158,20 @@ test('the 24 employee scenarios follow the requested order and states', () => {
   assert.equal(Y.status(missNever, 'vi').key, 'stopped');
   // Man Nhan vien: thieu muc tieu ma het han nop bo sung thi dung khoi vang lateClosed, khong dung khoi hong
   const empSrc = fs.readFileSync(path.join(root, 'assets/yer-employee.js'), 'utf8');
-  assert.match(empSrc, /if\(!guideOn && p\.eligibility\.reason === 'missing-goal' && !lateOpen && !lateClosed && !matAfter && !p\.published\)\{/);
+  assert.match(empSrc, /if\(!guideOn && p\.eligibility\.reason === 'missing-goal' && !lateOpen && !lateClosed && !matAfter && !p\.maternity && !p\.published\)\{/);
   // C1 (chị chốt 15/12/2026): còn hạn, chưa gửi thì một khối hướng dẫn đầu tab, tiêu đề là hạn chót, không lặp việc Tự đánh giá
   assert.match(empSrc, /var guideOn = selfOpen && editable && !p\.self && !lateOpen && !p\.maternity && !p\.published && st\.mode !== 'editing';/);
   assert.match(empSrc, /L\('Bạn cần hoàn thành Tự đánh giá - hạn chót <strong>18:00 ngày '/);
   assert.match(empSrc, /'Rà soát và cập nhật mục tiêu \(nếu cần\) tại tab '/);
   assert.match(empSrc, /'Bạn vẫn lưu nháp được, chỉ gửi được khi đủ mục tiêu\.'/);
   assert.match(empSrc, /hint\.id = 'yer-goal-hint'/);
-  assert.match(empSrc, /var hasWarnNote = guideOn \|\| \(p\.eligibility\.reason === 'missing-goal' && !lateClosed && !matAfter\)/);
+  assert.match(empSrc, /var hasWarnNote = guideOn \|\| \(p\.eligibility\.reason === 'missing-goal' && !lateClosed && !matAfter && !p\.maternity\)/);
   // Hồ sơ dừng (08/10/2026): tiêu đề và câu đầu nói quy trình dừng, lý do đứng sau (theo khối Dừng quy trình của M-06)
-  assert.match(empSrc, /title = L\('Dừng quy trình đánh giá cuối năm', 'Year-end review stopped'\);/);
-  assert.match(empSrc, /lead = L\('Quy trình Đánh giá cuối năm của bạn dừng tại đây và <strong>không có điểm trên hệ thống<\/strong>\.'/);
-  assert.match(empSrc, /L\(' và còn thiếu <strong>' \+ esc\(missingGoalNames\(p\)\) \+ '<\/strong> được duyệt, nên các bước đánh giá của cấp quản lý không thể tiếp tục\.'/);
+  assert.match(empSrc, /title = L\('Dừng quy trình đánh giá cuối năm - không có điểm trên hệ thống'/);
+  assert.match(empSrc, /Bạn không nộp bổ sung Tự đánh giá sau 4 lần nhắc và QLTT không đánh giá trước hạn chót/);
+  assert.match(empSrc, /Bạn không nộp bổ sung Tự đánh giá sau 4 lần nhắc và còn thiếu <strong>' \+ esc\(missingGoalNames\(p\)\)/);
   // nv20: QLTT vẫn tiếp tục đánh giá
-  assert.match(empSrc, /L\('QLTT sẽ tiếp tục đánh giá cho bạn dựa trên các mục tiêu đã duyệt, tới hết <strong>18:00 ngày ' \+ lmDue/);
+  assert.match(empSrc, /L\('QLTT vẫn đánh giá cho bạn, hạn chót ' \+ lmDue/);
   // Một câu hình thức xử lý cho mọi hồ sơ hết 4 lần nhắc, cùng câu của lần nhắc 4 (chị chốt 18/10/2026)
   assert.match(empSrc, /var measure = '<strong>' \+ L\('Hình thức xử lý:', 'Consequence:'\) \+ '<\/strong> ' \+ esc\(Y\.lateText\('discipline', lg\(\)\)\);/);
 
@@ -249,14 +249,15 @@ test('manager year-end list follows the mid-year shell and uses employee timelin
   assert.match(manager, /domain: ''/);
   // Dải quy trình đã bỏ ở mọi màn YER (chị chốt 08/10/2026)
   assert.doesNotMatch(manager, /yer-mgr-stepper|yer-mgr-steps|U\.steps\(/);
-  // Một hàng nút (chị chốt 15/12/2026, C2 + H6, bỏ phương án hai hàng): trái nhóm ghi điểm; phải Tiến trình đứng đầu, rồi Tìm, Lọc, Đổi chế độ xem
+  // Một hàng, một cụm bên phải (H8, 16/12/2026): Tiến trình, Tìm, Lọc, rồi nhóm ghi điểm với Đồng thuận điểm sát mép phải
   const iActions = manager.indexOf("'<div class=\"list-toolbar yer-mgr-actions\">'");
-  const iBulk = manager.indexOf("'<div id=\"yer-mgr-bulk-row\"'", iActions);
-  const iProcBtn = manager.indexOf("U.procMenu(stepItems(), { title: L('Tiến trình đánh giá cuối năm 2026', 'Year-End Review 2026 progress'), link: true })", iBulk);
+  const iProcBtn = manager.indexOf("U.procMenu(stepItems(), { title: L('Tiến trình đánh giá cuối năm 2026', 'Year-End Review 2026 progress'), link: true })", iActions);
   const iFilterRow = manager.indexOf("'<div id=\"yer-mgr-filter-row\"'", iProcBtn);
-  const iSplitBtn = manager.indexOf('id="yer-mgr-split"', iFilterRow);
-  assert.ok(iActions > 0 && iBulk > iActions && iProcBtn > iBulk && iFilterRow > iProcBtn && iSplitBtn > iFilterRow,
-    'mot hang: ghi diem, Tien trinh, Tim/Loc, Doi che do xem');
+  const iBulk = manager.indexOf("'<div id=\"yer-mgr-bulk-row\"'", iFilterRow);
+  assert.ok(iActions > 0 && iProcBtn > iActions && iFilterRow > iProcBtn && iBulk > iFilterRow, 'mot cum: Tien trinh, Tim/Loc, ghi diem');
+  const bulk = manager.slice(manager.indexOf('function bulkHtml()'), manager.indexOf('function filterRowHtml()'));
+  const bpos = ['yer-nav-sep', 'id="yer-mgr-upload"', 'calibBtnHtml()', 'id="yer-mgr-approve"'].map(x => bulk.indexOf(x));
+  assert.ok(bpos.every((v, i) => v > 0 && (!i || v > bpos[i - 1])), bpos.join());
   assert.doesNotMatch(manager, /yer-mgr-view/);
   // Chu kỳ và Đổi chế độ xem lên thanh cấp trang trên thanh tab, dùng cho cả ba tab (chị chốt 15/12/2026, theo hệ thống thật)
   const m05page = fs.readFileSync(path.join(root, 'M-05/index.html'), 'utf8');
@@ -819,7 +820,7 @@ test('manager detail keeps one Lưu ý box like the employee screen (§40.5a)', 
   // H9 (chị chốt 15/12/2026): một box; Lưu ý thường gộp vào tầng dưới của box trạng thái, khối đặc thù vẫn đứng riêng
   assert.match(detail, /var notes = top \? plainNoteItems\(p, canEdit\) : null;/);
   assert.match(detail, /top \+= noteBlock\(p, canEdit\);/);
-  assert.match(detail, /return nx && nx\.key === role\(\) && Y\.managerEditWindow\(role\(\), p\)\.state === 'open' \? 'act' : 'wait';/);
+  assert.match(detail, /function toneOf\(p\) \{ return Y\.boxTone\(role\(\), p\); \}/);
   const uiTone = fs.readFileSync(path.join(root, 'assets/yer-ui.js'), 'utf8');
   // Nền nhạt, viền đậm hơn, bo bốn góc; không còn dải trái 4px (chị chốt 16/12/2026)
   assert.match(uiTone, /'\.submit-banner\.yer-sb2:is\(\.sb-act,\.sb-wait\)\{background:var\(--warn-bg\);border-color:var\(--warn-bd\)\}'/);
@@ -833,32 +834,28 @@ test('manager detail keeps one Lưu ý box like the employee screen (§40.5a)', 
   assert.match(block, /if \(p\.resigned \|\| mySubmitted\(p\)\) return '';/);
   assert.match(block, /if \(p\.stopped\) return closedBlock\(p\);/);
   assert.match(items, /var win = guide \? '' : windowText\(p, canEdit\);/);
-  assert.match(items, /class="yer-hl">nghỉ thai sản<\/strong>/);
-  assert.match(items, /chịu trách nhiệm chính/);
-  // QLTT xem hồ sơ thai sản: khối hướng dẫn ba bước thay khối Lưu ý thường, vẫn là một khối (chốt 02/10/2026)
-  const guide = detail.slice(detail.indexOf('function maternityGuide(p, canEdit)'), detail.indexOf('function closedBlock(p)'));
-  assert.match(guide, /L\('Hướng dẫn đánh giá cho Nhân viên đang nghỉ thai sản:'/);
-  assert.match(guide, /QLTT <strong>chịu trách nhiệm chính<\/strong> thực hiện đánh giá nhân viên theo các bước sau:/);
-  assert.match(guide, /<strong>Rà soát<\/strong> các mục tiêu hiện có tại tab Đánh giá cuối năm\./);
-  // Bước 2 nói rõ hai cách thêm, hai cụm là liên kết mở đúng thẻ popup (08/10/2026)
-  assert.match(guide, /L\('<strong>Thêm mới mục tiêu<\/strong> cho nhân viên nếu cần bằng cách '/);
-  assert.match(guide, /addLink\('manual', 'Nhập từng mục tiêu'/);
-  assert.match(guide, /addLink\('upload', 'Import toàn bộ theo template mẫu'/);
-  assert.match(guide, /Mục tiêu do QLTT tạo được ghi nhận ở trạng thái <strong>Đã duyệt<\/strong>\./);
-  assert.match(guide, /<strong>Hoàn thành Đánh giá chi tiết<\/strong> cho nhân viên và <strong>gửi<\/strong>\./);
-  // Hạn trong khối thai sản dùng cùng câu với khối Lưu ý thường (windowText, chốt 04/10/2026)
-  assert.match(guide, /var deadline = windowText\(p, canEdit\);/);
+  assert.match(items, /L\('Nhân viên nghỉ thai sản, không có Tự đánh giá\.'/);
+  // C7 (chị chốt 16/12/2026): QLTT đánh giá nhân viên thai sản trong box trạng thái thường, tầng dưới là hai bước
+  const guide = detail.slice(detail.indexOf('function maternityBanner(p)'), detail.indexOf('function waitingBlock(p, canEdit)'));
+  assert.match(guide, /title: waitTitle\(p, ''\), right: bannerRight\(p\)/);
+  assert.match(guide, /L\('Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá\.'/);
+  // Bước 1 nói rõ nhân viên thiếu hay đủ, QLTT hãy làm gì; bước 2 đánh giá và gửi. Mục tiêu QLTT nhập tự động duyệt
+  assert.match(guide, /L\('Nhân viên đang thiếu <strong>' \+ esc\(missingGoalNames\(p\)\)/);
+  assert.match(guide, /<\/strong>\. QLTT hãy '/);
+  assert.match(guide, /L\('Nhân viên đã đủ mục tiêu tối thiểu\. QLTT hãy <strong>rà soát<\/strong>, nếu cần thêm thì '/);
+  assert.match(guide, /L\('QLTT <strong>đánh giá<\/strong> và gửi\.'/);
+  assert.doesNotMatch(guide, /step\(3,/);
+  assert.match(guide, /Mục tiêu QLTT nhập được <strong>tự động duyệt<\/strong>\./);
+  assert.match(guide, /addLink\('manual', 'nhập từng mục tiêu'/);
+  assert.match(guide, /addLink\('upload', 'import theo template'/);
   assert.match(detail, /function at18\(d\)/);
-  // Ba bước nằm ngang, độ rộng tỉ lệ độ dài chữ, không viền trong (08/10/2026)
-  assert.match(guide, /'<ol class="yer-mat-steps">'/);
-  // Khối hướng dẫn chỉ có trong timeline QLTT; trước đó là box một dòng (chị chốt 16/12/2026)
-  assert.match(detail, /if \(isLm\(\) && p\.maternity && Y\.managerEditWindow\('lm', p\)\.state === 'open'\) return maternityGuide\(p, canEdit\);/);
+  // Các bước nằm ngang, độ rộng tỉ lệ độ dài chữ, không viền trong (08/10/2026)
+  assert.match(guide, /<ol class="yer-mat-steps">/);
+  // Chỉ có trong timeline QLTT; trước đó là box một dòng (chị chốt 16/12/2026)
+  assert.match(guide, /if \(!isLm\(\) \|\| !p\.maternity \|\| p\.stopped \|\| p\.resigned \|\| !stepOpen\(p\)\) return '';/);
   assert.match(detail, /'\.yer-mat-steps\{list-style:none;margin:0;padding:0;display:flex;/);
-  // Ba phần tách bạch: mở đầu, ba bước trên nền hồng nhạt (không nhãn, câu dẫn đã nói), Lưu ý ngăn bằng đường kẻ (08/10/2026)
-  assert.match(guide, /'<div class="yer-mat-panel">' \+/);
-  assert.doesNotMatch(detail, /Các bước thực hiện/);
-  assert.match(guide, /'<div class="yer-mat-notes">'/);
-  assert.match(detail, /'\.yer-mat-panel\{margin:10px 0 0;padding:12px 16px;border-radius:var\(--r\);background:var\(--z0\)\}'/);
+  assert.match(guide, /<div class="yer-mat-panel">/);
+  assert.match(detail, /'\.yer-mat-panel\{padding:12px 16px;border-radius:var\(--r\);background:var\(--z0\)\}'/);
   assert.match(guide, /var grow = Math\.round\(plainLen\(title\) \+ plainLen\(note\) \* 0\.5\);/);
   assert.doesNotMatch(detail, /is-off/);
   assert.match(detail, /Nhân viên đang nghỉ thai sản - không bắt buộc Tự đánh giá/);
@@ -896,7 +893,7 @@ test('manager YER list uses the mid-year colours and concise labels', () => {
    'Không đánh giá', 'Chưa mở'].forEach(l => assert.ok(modelSrc.indexOf("'" + l + "'") >= 0, l));
   assert.doesNotMatch(modelSrc, /'Dừng đánh giá'/);
   assert.doesNotMatch(listStatus, /Nộp trễ hạn - Chờ QLTT đánh giá/);
-  // Màu theo luật ở model (chốt 02/10/2026): hồng cho việc vai đang xem làm được ngay, xanh khi đã công bố. Không tông đỏ.
+  // Màu theo luật ở model (E4, chị chốt 16/12/2026): hồng tới lượt vai đang xem, xanh đã xong, vàng đang chờ, xám không ai phải làm. Không tông đỏ.
   assert.match(listStatus, /tone: Y\.managerStatusTone\(role\(\), p\)/);
   assert.doesNotMatch(listStatus, /review\.pending && review\.stepOpen|tone = /);
   // Bỏ nhãn (HR system) cùng việc tự đồng bộ điểm (chị chốt 15/12/2026, §6)
@@ -1262,7 +1259,7 @@ test('line manager adds approved goals for an employee on maternity leave, by fi
   assert.doesNotMatch(detail, /function importGoals|Bản dựng demo chưa gắn file thật/);
 });
 
-test('AI Summary runs on click for every manager role and the writing assistant only helps the line manager (§14)', () => {
+test('AI Summary runs on click for every manager role (§14)', () => {
   const ai = fs.readFileSync(path.join(root, 'assets/yer-ai.js'), 'utf8');
   const detail = fs.readFileSync(path.join(root, 'assets/yer-manager-detail.js'), 'utf8');
   const manager = fs.readFileSync(path.join(root, 'assets/yer-manager.js'), 'utf8');
@@ -1282,21 +1279,10 @@ test('AI Summary runs on click for every manager role and the writing assistant 
   const pos = ['U.procMenu(', 'yer-md-feedback', 'yer-md-ai', 'yer-nav-sep', 'toolbar(p, canEdit)'].map(x => nav.indexOf(x));
   assert.ok(pos.every((v, i) => v > 0 && (!i || v > pos[i - 1])), pos.join());
   assert.match(detail, /window\.PMSYerAi\.openSummary\(p\)/);
-  // Trợ lý viết: chỉ QLTT, ô đang sửa; AI không tự chèn
-  assert.match(detail, /canEdit && isLm\(\) \? req\(\) \+ aiWriteBtn\(type\) : ''/);
-  assert.match(detail, /L\('Cải thiện với AI', 'Improve with AI'\)/);
-  assert.match(ai, /L\('Chèn vào ô nhận xét', 'Insert into comment'\)/);
-  assert.match(ai, /if \(ctx\.onInsert\) ctx\.onInsert\(text\);/);
+  // Trợ lý viết nhận xét `Cải thiện với AI` đã bỏ (góp ý UT D3, 16/12/2026)
+  assert.doesNotMatch(detail + ai, /aiWriteBtn|openWriter|data-ai-write|L\('Cải thiện với AI'/);
   assert.match(ai, /think\.png/);
   assert.doesNotMatch(ai, /bx-sparkles|bx-magic\b/);
-
-  // Nội dung gợi ý dựa trên điểm đã chấm và bỏ nhãn cũ khi viết lại
-  const window = { PMSYer: { scoreLabel: v => ({ 4: 'Hoàn thành trên mức kỳ vọng', 3: 'Hoàn thành kỳ vọng' })[v] || '' }, PMSI18n: { lang: () => 'vi' } };
-  vm.runInContext(ai, vm.createContext({ window, document: {}, setTimeout, console }));
-  const ctx = { p: { emp: { name: 'An' } }, kind: 'what', current: '', goals: { what: [{ title: 'A', score: 4 }, { title: 'B', score: 3 }] } };
-  assert.match(window.PMSYerAi.draftFor(ctx), /Nổi bật là mục tiêu “A” ở mức hoàn thành trên mức kỳ vọng\./);
-  const again = window.PMSYerAi.rewrite(Object.assign({}, ctx, { current: 'Kết quả: Tốt. Gợi ý phát triển: làm thêm.' }), 'short');
-  assert.equal(again, 'Tốt. Làm thêm.');
 });
 
 test('manager roster puts work for the viewing role first, finished work and LWD last', () => {
@@ -1350,15 +1336,26 @@ test('manager roster puts work for the viewing role first, finished work and LWD
   assert.equal(rank('hod', 'e9', '2027-03-01'), 3, 'HOD: co LWD');
   assert.equal(rank('lm', 'e1', '2027-03-27'), 30, 'da cong bo');
 
-  // Màu trạng thái: hồng khi hồ sơ chờ đúng vai đang xem và vai đó làm được ngay
+  // Màu trạng thái (E4, chị chốt 16/12/2026): hồng khi chờ đúng vai đang xem, xanh khi đã xong, vàng khi chờ người khác, xám khi không ai phải làm gì
   const tone = (role, id, date) => Y.managerStatusTone(role, Y.profile(id, date));
   assert.equal(tone('lm', 'y12', '2027-01-29'), 'incomplete');
-  assert.equal(tone('lm2', 'e6', '2027-01-29'), 'pending', 'LM2 xem luc dang buoc QLTT: xam');
+  assert.equal(tone('lm2', 'e6', '2027-01-29'), 'waiting', 'LM2 xem luc dang buoc QLTT: vang');
   assert.equal(tone('lm2', 'y8', '2027-02-17'), 'incomplete', 'buoc LM2: Cho QL cap 2 danh gia la hong');
-  assert.equal(tone('lm', 'y8', '2027-02-17'), 'pending', 'QLTT xem luc buoc LM2: xam');
-  assert.equal(tone('lm', 'e2', '2027-01-25'), 'pending', 'Chua tu danh gia sau giai doan Tu danh gia: xam');
-  assert.equal(tone('lm', notYet.id, '2027-01-12'), 'incomplete', 'Chua tu danh gia trong giai doan Tu danh gia: hong');
+  assert.equal(tone('lm', 'y8', '2027-02-17'), 'waiting', 'QLTT xem luc buoc LM2: vang');
+  assert.equal(tone('lm', 'e2', '2027-01-25'), 'waiting', 'Cho NV nop bo sung: vang');
+  assert.equal(tone('lm', notYet.id, '2027-01-12'), 'waiting', 'Chua tu danh gia la viec cua nhan vien: vang');
   assert.equal(tone('lm', 'e1', '2027-04-06'), 'completed', 'da cong bo');
+  // Một nhãn chỉ một màu trong cùng một danh sách (cùng vai, cùng ngày); không nhãn `Chờ` nào xanh hay xám
+  const ids = w.PMS_YER_SCENARIOS.map(s => s.emp).filter((x, i, a) => a.indexOf(x) === i);
+  ['2027-01-12', '2027-01-25', '2027-02-12', '2027-03-01', '2027-03-12', '2027-04-06'].forEach(d => ['lm', 'lm2', 'hod'].forEach(r => {
+    ids.forEach(id => {
+      const p = Y.profile(id, d), label = p && Y.status(p, 'vi').label;
+      if (!label) return;
+      const tn = Y.managerStatusTone(r, p);
+      const want = /^Không|^Chưa mở/.test(label) ? ['pending'] : / đã |^Đã /.test(label) ? ['completed'] : ['waiting', 'incomplete'];
+      assert.ok(want.includes(tn), [d, r, id, label, tn].join(' '));
+    });
+  }));
 });
 
 test('manager edit window matches the edit permission and names the right deadline', () => {
@@ -1407,24 +1404,20 @@ test('overdue guidance: information first, then two steps as plain lines, no con
   const e05 = fs.readFileSync(path.join(root, 'E-05/index.html'), 'utf8');
   const note = employee.slice(employee.indexOf('function lateNoteBlock(p)'), employee.indexOf('/* ═══ RENDER'));
   assert.ok(note.length > 0);
-  assert.match(note, /Lần nhắc thứ ' \+ r\.round/);
+  assert.match(note, /Y\.lateChip\(Y\.lateDays\(p\.now\), r\.round, lg\(\)\)/);
   assert.doesNotMatch(note, /\/4/);
   // Mọi box đầu tab dùng chung một kiểu tiêu đề, cỡ chữ, icon ở yer-ui.js (chị góp ý 16/12/2026)
   assert.match(note, /class="yer-box-title"/);
   const boxSrc = ['yer-employee.js', 'yer-manager-detail.js'].map(f => fs.readFileSync(path.join(root, 'assets', f), 'utf8')).join('\n');
   assert.doesNotMatch(boxSrc, /yer-guide-title|yer-late-note-title/);
-  assert.equal((boxSrc.match(/class="yer-box-title"/g) || []).length, 12);
+  assert.equal((boxSrc.match(/class="yer-box-title"/g) || []).length, 11);
   assert.match(employee, /\.yer-note\.yer-late-note\{background:var\(--warn-bg\);border-color:var\(--warn-bd\)/);
-  // Ba dong thong tin MECE: han nop bo sung (kem so ngay tre), hinh thuc xu ly (chi khi co), dieu xay ra neu khong nop
-  assert.match(note, /<strong>Hạn nộp bổ sung:<\/strong> trước <strong>18:00 ngày ' \+ Y\.fmt\(r\.deadline, lg\(\)\) \+ '<\/strong>\. Bạn đã trễ <strong>' \+ days/);
-  assert.match(note, /if\(r\.consequence\.length\) info\.push\(L\('<strong>Hình thức xử lý:<\/strong> '/);
-  assert.match(note, /<strong>Nếu không nộp trước hạn trên:<\/strong> /);
-  assert.doesNotMatch(note, /Cảnh báo|Lưu ý:|Bạn cần hoàn thành nộp bổ sung/);
-  // Hai buoc viet theo dong, khong dong khung, khong co o xac nhan
-  assert.match(note, /L\('Bạn cần làm 2 bước:'/);
-  assert.match(note, /'<ol class="yer-late-steps">'/);
-  assert.match(note, /L\('Bổ sung mục tiêu còn thiếu tại tab ' \+ goalsLink \+ ' và chờ QLTT duyệt\.',/);
-  assert.match(note, /L\('Hoàn thành Tự đánh giá và gửi\. Sau khi gửi, bạn không thể chỉnh sửa\.',/);
+  // C6 (chị chốt 16/12/2026): tiêu đề là việc và hạn chót; thiếu mục tiêu tối thiểu mới nhắc bổ sung; box chỉ nhắc ngắn `một lần`; hình thức xử lý ở model
+  assert.match(note, /L\('Bạn cần nộp bổ sung Tự đánh giá - hạn chót <strong>18:00 ngày '/);
+  assert.match(note, /missing \? L\('Còn thiếu <strong>'/);
+  assert.match(note, /L\('Chỉ nộp được <strong>một lần<\/strong>\.'/);
+  assert.match(note, /Y\.lateIfNowHtml\(r, lg\(\)\),\s*Y\.lateIfNotHtml\(r, lg\(\)\)/);
+  assert.doesNotMatch(note, /Cần làm|hoàn thành và gửi|Cảnh báo|Lưu ý:/);
   // Không nói thiếu hay đủ bao nhiêu mục tiêu trong bước 1 (chị chốt 07/10/2026)
   assert.doesNotMatch(employee, /lateGoalStatus|có thể bỏ qua bước này/);
   assert.doesNotMatch(employee, /yer-late-ack|Tôi đã đọc, hiểu và xác nhận tiếp tục|yer-late-act-|lateAck/);
@@ -1436,18 +1429,14 @@ test('overdue guidance: information first, then two steps as plain lines, no con
   // Popup gui: ba y cua popup cu, bo y ve file; con muc tieu cho duyet thi noi ro
   const confirm = employee.slice(employee.indexOf('function confirmLateSubmit(p)'), employee.indexOf('function reopenSelf(p)'));
   assert.match(employee, /if\(st\.mode === 'late'\)\{ confirmLateSubmit\(p\); return; \}/);
-  assert.match(confirm, /title:L\('Gửi nội dung Tự Đánh giá cuối năm','Submit Year-End Self Assessment'\)/);
-  assert.match(confirm, /<strong>Bạn chỉ có 1 lần gửi duy nhất\.<\/strong>/);
-  assert.match(confirm, /bạn <strong>không thể thu hồi hoặc chỉnh sửa<\/strong> bất cứ nội dung nào/);
+  // Cùng kiểu popup xác nhận gửi thường; chi tiết chỉ nộp một lần nằm ở đây (chị chốt 16/12/2026)
+  assert.match(confirm, /title:L\('Xác nhận nộp bổ sung Tự đánh giá cuối năm'/);
+  assert.match(confirm, /Bạn chỉ nộp được <strong>một lần<\/strong>\. Sau khi nộp, bạn <strong>không thể thu hồi hoặc chỉnh sửa<\/strong>\./);
   assert.match(confirm, /nộp ở <strong>lần nhắc thứ ' \+ r\.round/);
   assert.match(confirm, /mục tiêu đang chờ QLTT duyệt/);
   assert.doesNotMatch(confirm, /trong file|đã được thống nhất/);
-  assert.match(confirm, /label:L\('Xác nhận và Gửi','Confirm and submit'\), variant:'default'/);
-  assert.match(employee, /\.yer-late-confirm-copy\{display:flex;flex-direction:column;gap:10px\}/);
-  assert.match(employee, /className:'yer-late-confirm-dialog'/);
-  assert.match(employee, /\.yer-late-confirm-dialog \.pms-dlg-ti\{[^}]*background:var\(--brand-muted\)/);
-  assert.doesNotMatch(employee, /\.yer-late-confirm-dialog \.pms-dlg-ti\{[^}]*border-left/);
-  assert.match(employee, /\.yer-late-confirm-dialog \.pms-dlg-tx\{padding:16px 18px 18px\}/);
+  assert.match(confirm, /label:L\('Nộp bổ sung','Submit'\), variant:'default'/);
+  assert.doesNotMatch(employee, /yer-late-confirm/);
   assert.match(e05, /\.yer-note\.action\{background:var\(--brand-muted\);border-color:var\(--brand-ring\)/);
   assert.match(e05, /\.yer-note\.action>i\{color:var\(--brand\)\}/);
   // Khoi thieu muc tieu khong co nut rieng, lien ket nam trong cau (28/09/2026)
@@ -1465,10 +1454,10 @@ test('late completion banner identifies the supplemental file and overdue days',
   assert.equal(w.PMSYer.lateDays('2027-01-18'), 0);
   assert.match(banner, /Đã hoàn thành bổ sung Tự đánh giá cuối năm/);
   assert.match(banner, /class="yer-late-status"/);
-  assert.match(banner, /L\('Trễ hạn ' \+ daysLate \+ ' ngày làm việc'/);
+  assert.match(banner, /Y\.lateChip\(daysLate, p\.lateRound && p\.lateRound\.round, lg\(\)\)/);
   // Chi hien khi da co hinh thuc ap dung; chi ghi lan nhac thu may, khong ghi tong so lan; chi nhan tu khoa
   assert.match(banner, /if\(isLateFile && p\.lateRound && p\.lateRound\.consequence\.length\)\{/);
-  assert.match(banner, /L\(' \(nộp ở lần nhắc thứ ' \+ p\.lateRound\.round \+ '\): '/);
+  assert.match(banner, /L\('Hình thức xử lý:','Consequence:'\)/);
   assert.match(banner, /lateNowHtml\(p\.lateRound\)/);
   // Khối nhắc lần 3, 4 từng gọi hàm không tồn tại làm trắng cả tab (sửa 05/10/2026)
   assert.doesNotMatch(employee, /consequenceText/);
@@ -1592,9 +1581,10 @@ test('manager detail reads imported late goals and keeps review editable', () =>
   assert.doesNotMatch(source, /Nhân viên xác nhận các mục tiêu đã được thống nhất/);
   // Khối chờ nộp bổ sung không nói mục tiêu đang chờ QLTT duyệt (chị bỏ 07/10/2026)
   assert.doesNotMatch(source, /' mục tiêu<\/strong> đang chờ ' \+ roleName/);
-  assert.match(source, /mà nhân viên không bổ sung, quy trình đánh giá cuối năm không thể tiếp tục và nhân viên sẽ không có điểm trên hệ thống\./);
-  assert.match(source, /L\('Dừng quy trình đánh giá cuối năm', 'Year-end review stopped'\)/);
-  assert.match(source, /nhân viên đã không hoàn thành sau 4 lần nhắc nhở\. /);
+  assert.match(source, /quy trình dừng, nhân viên không có điểm\./);
+  assert.match(source, /L\('Dừng quy trình đánh giá cuối năm - không có điểm trên hệ thống'/);
+  assert.match(source, /Nhân viên không nộp bổ sung Tự đánh giá sau 4 lần nhắc và còn thiếu/);
+  assert.match(source, /R \+ ' không đánh giá trước hạn chót ' \+ to/);
   // Điểm cao hơn mức tối đa: một dòng ghi chú, không viền, không nền (07/10/2026)
   assert.match(source, /' cao hơn mức điểm tối đa dành cho trường hợp nộp trễ ở lần nhắc thứ ' \+ Y\.lateMeasure\(prof\(\)\)\.round/);
   assert.doesNotMatch(source, /\.yer-cap-chip\{[^']*border:1px/);
@@ -1608,7 +1598,7 @@ test('manager detail reads imported late goals and keeps review editable', () =>
   assert.match(source, /L\('Nhân viên đã hoàn thành bổ sung Tự đánh giá cuối năm'/);
   // Vai chưa gửi: banner tình trạng Tự đánh giá như tab Giữa năm (chốt 04/10/2026)
   // Vai chưa gửi thấy bước gần nhất đã xong (QLTT, Quản lý cấp 2), không có thì tình trạng Tự đánh giá (chốt 04/10/2026)
-  assert.match(source, /if \(!mySubmitted\(p\)\) return priorBanner\(p\) \|\| lateBanner\(p\) \|\| selfBanner\(p\) \|\| pendingBanner\(p\);/);
+  assert.match(source, /if \(!mySubmitted\(p\)\) return maternityBanner\(p\) \|\| priorBanner\(p\) \|\| lateBanner\(p\) \|\| selfBanner\(p\) \|\| pendingBanner\(p\);/);
   assert.doesNotMatch(source, /Nhân viên <strong>nộp bổ sung<\/strong> Tự đánh giá ngày/);
   assert.match(source, /' <span class="yer-late-status">'/);
   assert.match(source, /Y\.lateDays\(p\.lateSubmission\.at\)/);
@@ -1823,7 +1813,7 @@ test('late submission: one file only, the manager rates right after it, waits wh
   assert.equal(Y.lateWaiting(Y.profile('e4', '2027-01-22')), null);
   const detail = fs.readFileSync(path.join(root, 'assets/yer-manager-detail.js'), 'utf8');
   assert.match(detail, /if \(Y\.lateWaiting\(p\)\) return waitingBlock\(p, canEdit\);/);
-  assert.match(detail, /L\('Đang chờ nhân viên nộp bổ sung Tự đánh giá'/);
+  assert.match(detail, /L\('Đang chờ nhân viên nộp bổ sung Tự đánh giá - hạn chót ' \+ at18\(r\.deadline\)/);
   assert.match(detail, /'<div class="yer-note yer-late-closed yer-late-wait">/);
 });
 
@@ -1853,8 +1843,8 @@ test('an employee with enough goals but no self assessment is still rated by the
 
   const employee = fs.readFileSync(path.join(root, 'assets/yer-employee.js'), 'utf8');
   assert.doesNotMatch(employee, /Bạn không có kết quả Đánh giá giữa năm/);
-  assert.match(employee, /L\('Bạn đã không nộp bổ sung Tự đánh giá sau 4 lần nhắc nhở'/);
-  assert.match(employee, /<strong>Hạn nộp bổ sung:<\/strong> đã kết thúc lúc <strong>18:00 ngày ' \+ lateEnd/);
+  assert.match(employee, /L\('Bạn không nộp bổ sung Tự đánh giá sau 4 lần nhắc'/);
+  assert.match(employee, /QLTT vẫn đánh giá cho bạn, hạn chót /);
   assert.match(employee, /if\(lateClosed && !hasWarnNote\)\{/);
 });
 
@@ -1946,8 +1936,14 @@ test('late submission has four reminders three working days apart, counted in wo
   assert.equal(Y.lateText('discipline', 'vi'), 'Công ty có thể đánh giá và áp dụng hình thức kỷ luật phù hợp theo Nội quy lao động.');
   assert.equal(Y.lateText('discipline', 'en'), 'The Company may evaluate and apply appropriate disciplinary measures according to the labor regulations.');
   assert.equal(Y.lateText('policy', 'vi'), '');
-  assert.match(fs.readFileSync(path.join(root, 'assets/yer-employee.js'), 'utf8'), /'Thời hạn nộp bổ sung tiếp theo là lần nhắc thứ ' \+ nx\.round/);
-  assert.match(fs.readFileSync(path.join(root, 'assets/yer-employee.js'), 'utf8'), /'Hệ thống sẽ không nhận bản nộp bổ sung và Công ty có thể đánh giá, áp dụng hình thức kỷ luật phù hợp theo Nội quy lao động\.'/);
+  // C6 (chị chốt 16/12/2026): hình thức xử lý ghi đủ nguyên văn; lần nhắc chưa áp dụng thì không có dòng; không ghi ngày giờ của lần nhắc sau
+  const strip = h => h.replace(/<[^>]+>/g, '');
+  const R = Y.lateRounds();
+  assert.deepEqual(Array.from(R, r => strip(Y.lateIfNowHtml(r, 'vi'))), ['', '', 'Nếu nộp ở lần nhắc này: ' + Y.lateText('cap3', 'vi'), 'Nếu nộp ở lần nhắc này: ' + Y.lateText('bonus', 'vi')]);
+  assert.deepEqual(Array.from(R, r => strip(Y.lateIfNotHtml(r, 'vi'))), ['',
+    'Nếu không nộp, chuyển sang lần nhắc thứ 3: ' + Y.lateText('cap3', 'vi'), 'Nếu không nộp, chuyển sang lần nhắc thứ 4: ' + Y.lateText('bonus', 'vi'),
+    'Nếu không nộp: Hệ thống sẽ không nhận bản nộp bổ sung và Công ty có thể đánh giá, áp dụng hình thức kỷ luật phù hợp theo Nội quy lao động.']);
+  assert.equal(Y.lateChip(7, 3, 'vi'), 'Trễ hạn 7 ngày làm việc - lần nhắc thứ 3');
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'assets/yer-employee.js'), 'utf8'), /Head of Department|có thể sẽ|biện pháp xử lý tiếp theo/);
 
   const emp = fs.readFileSync(path.join(root, 'assets/yer-employee.js'), 'utf8');
@@ -1958,7 +1954,7 @@ test('late submission has four reminders three working days apart, counted in wo
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'assets/yer-model.js'), 'utf8'), /lateAck/);
   assert.match(fs.readFileSync(path.join(root, 'assets/yer-demo.js'), 'utf8'), /var FRESH_KEYS = \['self', 'selfDraft', 'selfEditing', 'selfLog'\];/);
   const detail = fs.readFileSync(path.join(root, 'assets/yer-manager-detail.js'), 'utf8');
-  assert.match(detail, /L\('Trễ hạn ' \+ days \+ ' ngày làm việc'/);
+  assert.match(detail, /Y\.lateChip\(days, p\.lateRound && p\.lateRound\.round, lg\(\)\)/);
 });
 
 test('employee sees upper-management comments but never their ratings', () => {
@@ -1987,8 +1983,9 @@ test('edit history groups entries by submission and names the version in force',
   const mdC5 = fs.readFileSync(path.join(root, 'assets/yer-manager-detail.js'), 'utf8');
   assert.match(mdC5, /\(submitted && isEditing\(p\) \? '<button class="btn btn-outline btn-sm" type="button" id="yer-md-cancel-edit">/);
   assert.doesNotMatch(mdC5, /label: L\('Để sau', 'Later'\)/);
-  assert.match(emp, /Bạn đang trong thời gian <strong class="yer-hl">nghỉ thai sản<\/strong> nên <strong>không bắt buộc<\/strong>/);
-  assert.match(emp, /Hệ thống vẫn mở để bạn có thể chủ động hoàn thành\./);
+  // C7 (chị chốt 16/12/2026)
+  assert.match(emp, /L\('Bạn đang nghỉ thai sản - không bắt buộc Tự đánh giá'/);
+  assert.match(emp, /L\('Bạn vẫn có thể Tự đánh giá tới <strong>18:00 ngày '/);
   // Moi lan gui mot the, khong ghi domain nhan vien, tom tat co gio va khong co diem toan dien
   assert.match(emp, /function logCard\(v, total\)/);
   // The cu khong ghi Da thay bang, lan gui dau khong co phan noi dung, thao tac viet thanh cau
@@ -2091,7 +2088,6 @@ test('employee screen copy agreed on 18/10/2026', () => {
   assert.doesNotMatch(emp, /Bạn có thể chỉnh sửa tới hết <strong>18:00 ngày /);
   assert.match(emp, /\(st\.canReopen \? '<button class="btn btn-default btn-sm" type="button" id="yer-btn-edit">/);
   assert.doesNotMatch(emp, /chỉnh sửa tới hết ngày <strong>/);
-  assert.match(emp, /Bổ sung mục tiêu nếu còn thiếu tại tab /);
   assert.doesNotMatch(emp, /Việc không tuân thủ tiến độ này/);
   assert.match(emp, /!lateClosed && !matAfter/);
   // Câu `Điểm hệ thống tự lấy (HR system)…` bỏ cùng việc tự đồng bộ điểm (chị chốt 15/12/2026, §6)
@@ -2166,7 +2162,8 @@ test('maternity profile without any rating stops, and published profiles always 
   assert.equal(Y.status(p, 'vi').label, 'Không đánh giá');
   const emp = fs.readFileSync(path.join(root, 'assets/yer-employee.js'), 'utf8');
   assert.match(emp, /\(!p\.maternity \|\| p\.stopped\)/);
-  assert.match(emp, /closedItems = p\.maternity \? \[/);
+  // Thai sản không có hình thức xử lý
+  assert.match(emp, /if\(!p\.maternity\) closedItems\.push\(measure\);/);
   assert.match(emp, /if\(\(!p\.self && !p\.published\) \|\| p\.selfEditing\) return '';/);
   assert.match(emp, /if\(p\.published\)\{ lateClosed = false; hasWarnNote = false; \}/);
 });
@@ -2282,4 +2279,48 @@ test('Tới timeline của ai mới báo chờ người đó; bước đang mở
   const md = fs.readFileSync(path.join(root, 'assets/yer-manager-detail.js'), 'utf8');
   assert.match(md, /if \(p\.myr && p\.myr\.submitted && stepNow === 'open'\)/);
   assert.match(md, /if \(stepNow === 'future' \|\|/);
+});
+
+test('Việc nhỏ sau UT: thu gọn từng phần, tiêu đề theo domain, bấm đúng nút, cố định tiêu đề bảng (D1, D4, E3, E1, 16/12/2026)', () => {
+  const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const ui = read('assets/yer-ui.js'), emp = read('assets/yer-employee.js'), md = read('assets/yer-manager-detail.js');
+  const list = read('assets/yer-manager.js'), m05 = read('M-05/index.html'), m06 = read('M-06/index.html');
+  // D1: cùng một hàm cho hai màn, mở lại phần có ô thiếu và phần mascot đi tới; không display:none để innerText còn đủ xuống dòng
+  assert.match(emp, /U\.collapsible\(el\('yer-root'\)\)/);
+  assert.match(md, /U\.collapsible\(el\('yer-mgr-detail-root'\)\)/);
+  assert.match(emp + md, /U\.unfold\(missNode\(k\)\)/);
+  assert.match(ui, /list\.forEach\(function \(it\) \{ unfold\(document\.querySelector\(it\.sel\)\); \}\)/);
+  assert.doesNotMatch(ui, /yer-folded[^']*display:none/);
+  // D4
+  // D4: chị chốt giữ câu cũ, không ghi domain; một câu cho mọi vai
+  assert.match(m06, /<h1 class="page-title">Chi tiết đánh giá của Nhân viên<\/h1>/);
+  assert.doesNotMatch(m06 + md, /setDetailTitle|Nhân viên và LM1/);
+  // D2: ô cần điền viền đậm; cột Điểm QLTT không tô xám
+  assert.match(ui, /\[data-rt\] select:is\(\.sc-select,\.op-select\)\{border:1\.5px solid var\(--brand\)\}/);
+  for (const html of [m06, read('E-05/index.html')]) assert.doesNotMatch(html, /th-ql\{background|\.ql-cell\{[^}]*background/);
+  // Ô điểm QL cấp 2, HOD trong timeline viền đậm, ngoài timeline (.ro) thì không (chị chốt 16/12/2026)
+  assert.match(list, /'\.yer-rt-btn:not\(\.ro\),\.yer-cm-dlg #yer-cm-rating select\{border:1\.5px solid var\(--brand\)\}'/);
+  // E3: cả dòng không còn bấm được ở tab Cuối năm và Giữa năm
+  assert.doesNotMatch(list, /tr\.addEventListener\('click'/);
+  assert.doesNotMatch(m05, /<tr onclick="openMyrDetail/);
+  // E1
+  // Vùng dính có 12px nền đặc dưới tab, tên cột gối 2px xuống dưới nên không hở khe khi trình duyệt phóng to (chị góp ý 16/12/2026)
+  assert.match(m05, /margin:0 -24px 6px;padding:0 24px 12px\}/);
+  assert.match(m05, /'--list-hd',\(nh\+keep-2\)\+'px'/);
+  assert.match(m05, /\.myr-table-wrap thead th\{position:sticky;top:max\(var\(--list-hd,0px\),var\(--nh\)\)/);
+});
+
+test('Màu box: xong việc của mình thì xanh dù còn chờ người khác, chưa xong thì vàng (chị chốt 16/12/2026)', () => {
+  const w = loadYer(), Y = w.PMSYer;
+  const tone = (viewer, emp, date) => Y.boxTone(viewer, Y.profile(emp, date));
+  // Nhân viên đã gửi: xanh suốt, kể cả khi chờ từng cấp; nộp bổ sung cũng vậy
+  ['2027-01-14', '2027-01-22', '2027-02-20', '2027-03-20'].forEach(d => assert.equal(tone('nv', 'e1', d), 'done', d));
+  assert.equal(tone('nv', 'y9', '2027-01-22'), 'done');
+  // QLTT: nhân viên đã gửi còn hạn (xanh), tới lượt (vàng), đã gửi và chờ QL cấp 2 (xanh)
+  assert.equal(tone('lm', 'e10', '2027-01-14'), 'done');
+  assert.equal(tone('lm', 'e10', '2027-01-19'), 'act');
+  assert.equal(tone('lm', 'e10', '2027-02-09'), 'done');
+  // Chưa tới lượt mà bước đang mở chưa xong: vàng
+  assert.equal(tone('lm', 'y6', '2027-01-08'), 'wait');
+  assert.equal(tone('hod', 'e10', '2027-02-09'), 'wait');
 });

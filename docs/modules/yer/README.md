@@ -26,7 +26,7 @@ E-05 và M-06 còn chứa tab Mục tiêu và Giữa năm. Xem README của `goa
 `yer-ui.js` có thêm `PMSUi.lateGoalChip` (nhãn Mục tiêu nộp trễ) và `PMSUi.goalTab` (tab Danh sách mục tiêu dựng từ dữ liệu cho hồ sơ trễ hạn
 và tình huống demo có `goalsFromData`, hiện là `nv02`), dùng ở
 E-05, M-06; M-01b nạp `yer-data.js`, `yer-store.js`, `yer-model.js`, `yer-ui.js` để hiện nhãn Mục tiêu nộp trễ (§27.1).
-`assets/yer-ai.js`: AI Summary và trợ lý viết nhận xét của cấp quản lý (§14), M-05 và M-06 dùng chung.
+`assets/yer-ai.js`: AI Summary của cấp quản lý (§14), M-05 và M-06 dùng chung.
 M-06 mở popup `Phản hồi đã nhận` bằng file của module Feedback: `M-04/manager-feedback-dialog.js` (kèm `manager-feedback-data.js`,
 `manager-thanks.js`, `manager-ai-summary.js` và `H-05/feedback-program-*.js`, `feedback-report-view.js`), xem README của `feedback`.
 
@@ -89,6 +89,9 @@ Tài liệu gốc liên quan: `docs/shared/PMS_PRD_v1.md` §6, `docs/shared/PM P
   cùng một kiểu xám (§47).
 - [x] **Nút Quy trình (07/10/2026, chị chọn phương án 1):** nút `Quy trình - Bước k/n` mở popover các bước ở E-05 và M-06
   (§40.3b, `PMSUi.procMenu`).
+- [x] **Màu nhãn trạng thái M-05 (16/12/2026, góp ý UT E4):** hồng tới lượt vai đang xem, vàng đang chờ, xanh đã xong, xám không ai phải làm gì; cả tab Giữa năm và Split View (§47).
+- [x] **Câu chữ phần trễ và thai sản (16/12/2026, góp ý UT C6, C7):** một bảng câu chữ cho cả luồng nộp trễ ở hai màn (§27.1), nhãn đỏ gồm số ngày trễ và lần nhắc, hình thức xử lý ghi đủ nguyên văn; popup nộp bổ sung cùng kiểu popup gửi thường; QLTT đánh giá nhân viên thai sản trong box trạng thái với hai bước, nói rõ nhân viên thiếu gì và QLTT hãy làm gì (§48); E-05 thai sản một tiêu đề, một dòng (§40.5b).
+- [x] **Việc nhỏ sau UT (16/12/2026):** thu gọn từng phần ở E-05, M-06 (`PMSUi.collapsible`); bỏ `Cải thiện với AI`; tiêu đề M-06 giữ câu cũ; ô cần điền viền hồng đậm, cột Điểm QLTT không tô xám (§41.1); box xanh khi vai đang xem đã xong việc (`PMSYer.boxTone`); M-05 chỉ bấm đúng nút mới mở hồ sơ và tên cột dính khi cuộn (cả tab Giữa năm); nút tải chọn PDF hoặc Excel (§14, §47, §48).
 - [x] **Hàng nút M-06, thai sản, tiêu đề tới lượt (16/12/2026):** hàng nút xếp theo mức quan trọng, mục để xem là chữ không khung (§40.3b); icon AI Summary hai ngôi sao ở M-05, M-06 (`PMSUi.aiIcon`); thai sản trước timeline QLTT chỉ một dòng; tới lượt vai đang xem thì tiêu đề `[Vai] cần hoàn thành đánh giá - hạn chót …` (§42).
 - [x] **Box trạng thái theo hạn của vai (16/12/2026):** vai của bước đang mở đã gửi thì mọi người xem thấy xanh `… đã hoàn thành … - còn chỉnh sửa tới 18:00 ngày …` (`PMSYer.doneTitle`), qua hạn mới `Đang chờ …`; bước của vai đang xem chưa mở thì không hiện việc của vai đó; mọi box nền nhạt, viền đậm hơn, bo bốn góc; nút `Chỉnh sửa` nền hồng; Lịch sử chỉnh sửa thành icon cạnh nút tải (`PMSUi.historyBtn`); mốc gửi có giờ, hạn có 18:00 (`atText`, `dueText`, `selfSentText`) (§42).
 - [x] **Một box trạng thái ở màn chi tiết (15/12/2026, góp ý UT H9):** Lưu ý gộp vào tầng dưới box; tông vàng khi chưa xong, xanh khi đã xong hoặc đã công bố (chốt 16/12/2026); bỏ Ngày làm cuối khỏi khối (đã có badge); câu nhân viên thấy gì vào cuối thẻ Đánh giá toàn diện.
@@ -113,7 +116,7 @@ Tài liệu gốc liên quan: `docs/shared/PMS_PRD_v1.md` §6, `docs/shared/PM P
 - [x] **Không nộp sau 4 lần nhắc, ba trường hợp (08/10/2026):** E-05 hồ sơ dừng dùng khối `Dừng quy trình đánh giá cuối năm` (nói dừng
   trước, lý do sau), đủ mục tiêu thì thêm dòng `Tiếp theo:` QLTT vẫn đánh giá; thanh demo thành ba cặp `nv20` - `lm08` (đủ mục tiêu),
   `nv21` - `lm17` (thiếu mục tiêu), `nv25` - `lm27` mới (QLTT cũng không đánh giá); `nv20` dời sang `e13` ngày 04/02 (§27.1, §46).
-- [x] **Khối hướng dẫn thai sản của QLTT (08/10/2026):** ba bước trong khung `.yer-flow` dùng chung; bước 2 `Thêm mới mục tiêu cho
+- [x] **Khối hướng dẫn thai sản của QLTT (08/10/2026, câu chữ và số bước đã thay 16/12/2026, §48):** ba bước trong khung `.yer-flow` dùng chung; bước 2 `Thêm mới mục tiêu cho
   nhân viên nếu cần bằng cách Nhập từng mục tiêu hoặc Import toàn bộ theo template mẫu.` (hai cụm mở đúng thẻ popup); bỏ nút `Thêm
   mục tiêu` ở nhóm Mục tiêu công việc và Mục tiêu phát triển (§33, §48).
 - [x] **Bộ trạng thái mới (08/10/2026):** trạng thái đổi theo timeline (`[Vai] đã đánh giá` trong timeline của vai, tooltip hạn chỉnh

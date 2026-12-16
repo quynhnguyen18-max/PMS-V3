@@ -626,7 +626,6 @@ textarea.fc{resize:vertical}
 .rv-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .rv-grid{width:100%;border-collapse:collapse;min-width:700px;background:var(--z0);font-size:13px}
 .rv-grid th{text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--z500);background:var(--brand-muted);padding:10px 12px;border-bottom:1px solid var(--brand-ring);white-space:nowrap;vertical-align:middle}
-.rv-grid th.th-ql{background:var(--z100);color:var(--z600)}
 .rv-grid th.th-c{text-align:center}
 .rv-grid td{padding:11px 12px;border-bottom:1px solid var(--z200);vertical-align:top;color:var(--z900);font-size:13px;font-weight:500;line-height:1.45}
 .rv-grid tr:last-child td{border-bottom:none}
@@ -645,7 +644,7 @@ textarea.fc{resize:vertical}
 .sc-select:focus{border-color:var(--brand);outline:2px solid var(--brand-ring);outline-offset:1px}
 
 /* Locked QL cell */
-.ql-cell{text-align:center;min-width:72px;background:var(--z50)}.rv-grid .ql-cell{vertical-align:middle}
+.ql-cell{text-align:center;min-width:72px}.rv-grid .ql-cell{vertical-align:middle}
 .ql-dash{color:var(--z400);font-size:18px;line-height:1}
 .ql-val{color:var(--z900);font-size:13px;font-weight:700}
 
@@ -3419,11 +3418,8 @@ function setupManagerDetail(){
   var lm1Visible=submitted&&review.lm1!=null&&MANAGER_PHASES.indexOf(phase)>=MANAGER_PHASES.indexOf('lm1');
   MANAGER_DETAIL_STATE={empId:empId,role:role,phase:phase,submitted:false,viewOnly:viewOnly};
 
-  var detailTitle=viewOnly?'Chi tiết đánh giá của Nhân viên và LM1':'Chi tiết đánh giá của Nhân viên';
-  document.title=detailTitle+' | MoMo HRM';
-  var topTitle=document.querySelector('.topbar-title'); if(topTitle) topTitle.textContent=detailTitle;
-  var pageTitle=document.querySelector('.page-title'); if(pageTitle) pageTitle.textContent=detailTitle;
-  var breadcrumbTitle=document.querySelector('.breadcrumb span:last-child'); if(breadcrumbTitle) breadcrumbTitle.textContent=detailTitle;
+  // Một tiêu đề cho mọi vai (chị chốt 16/12/2026: giữ câu cũ, không ghi domain); bỏ biến thể `và LM1`
+  document.title='Chi tiết đánh giá của Nhân viên | MoMo HRM';
 
   var chip=document.querySelector('.emp-chip');
   if(chip){
