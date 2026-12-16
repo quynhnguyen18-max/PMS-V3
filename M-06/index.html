@@ -356,8 +356,10 @@ input,select,textarea{font-family:inherit}
 @keyframes dlg-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 
 /* Dialog header */
-.dlg-hd{padding:16px 20px 0;flex-shrink:0}
-.dlg-hd-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:4px}
+/* Header nền hồng nhạt như mọi popup (PMSUi.dialog), chị chốt 16/12/2026 */
+body #mgrFbDialog .mfd-dlg .dialog-head{background:var(--brand-muted);border-bottom-color:var(--brand-ring)} /* popup Phản hồi đã nhận dùng chung với M-04, ở M-06 theo khung YER */
+.dlg-hd{padding:13px 20px 11px;flex-shrink:0;background:var(--brand-muted);border-bottom:1px solid var(--brand-ring);border-radius:var(--r) var(--r) 0 0}
+.dlg-hd-row{display:flex;align-items:center;gap:8px}
 .dlg-badges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
 .dlg-title{font-size:15px;font-weight:600;color:var(--z900);flex:1;line-height:1.4;word-break:break-word}
 .dlg-close{width:24px;height:24px;border-radius:var(--rxs);border:none;background:transparent;color:var(--z500);font-size:14px;display:flex;align-items:center;justify-content:center;transition:var(--t);flex-shrink:0;cursor:pointer}
@@ -416,11 +418,11 @@ input,select,textarea{font-family:inherit}
 .detail-eval .ev-note strong{color:var(--z900);font-weight:600}
 
 /* Empty state cho cột mục tiêu (chưa có mục tiêu / lọc rỗng) */
-.col-empty{display:none;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:30px 18px}
+.col-empty{display:none;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:22px 18px}
 .col-empty>i{font-size:32px;color:var(--z400)}
 .col-empty-title{font-size:13.5px;font-weight:600;color:var(--z700)}
 .col-empty-sub{font-size:12.5px;color:var(--z500);line-height:1.5;margin-top:-2px}
-.col-empty .btn{margin-top:5px}
+.goal-col.is-empty .col-add-btn{color:var(--brand);font-weight:600}
 
 /* ── COMPLETION EVALUATION ── */
 .demo-toggle{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--z500);cursor:pointer;user-select:none;padding:0 6px}
@@ -531,10 +533,10 @@ textarea.fc{resize:vertical}
 /* Confirm dialog */
 .conf-dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1100;display:none;align-items:center;justify-content:center;padding:16px}
 .conf-dlg.open{display:flex}
-.conf-box{background:var(--z0);border:1px solid var(--z200);border-radius:var(--r);max-width:380px;width:100%;padding:20px;box-shadow:var(--sh-lg);animation:dlg-in .18s ease}
-.conf-title{font-size:14.5px;font-weight:600;color:var(--z900);margin-bottom:6px}
-.conf-body{font-size:13px;color:var(--z500);margin-bottom:16px;line-height:1.55}
-.conf-actions{display:flex;gap:7px;justify-content:flex-end}
+.conf-box{background:var(--z0);border:1px solid var(--z200);border-radius:var(--r);max-width:380px;width:100%;overflow:hidden;box-shadow:var(--sh-lg);animation:dlg-in .18s ease}
+.conf-title{padding:13px 18px 11px;background:var(--brand-muted);border-bottom:1px solid var(--brand-ring);font-size:15px;font-weight:700;color:var(--z900)}
+.conf-body{padding:14px 18px;font-size:13px;color:var(--z600);line-height:1.55}
+.conf-actions{display:flex;gap:7px;justify-content:flex-end;padding:0 18px 16px}
 
 /* Separator */
 .sep{width:1px;height:14px;background:var(--z200);display:inline-block}
@@ -1001,7 +1003,7 @@ body.embedded-detail .page-title{font-size:16px}
     <div class="guide-box">
       <div class="guide-info">
         <span class="proc-lbl">Lưu ý</span>
-        <p>Để giúp bạn quản lý mục tiêu cá nhân một cách linh hoạt, hệ thống mở xuyên suốt cả năm để bạn chủ động <strong>Thêm mới</strong> hoặc <strong>Điều chỉnh</strong> mục tiêu khi cần.</p>
+        <p>Nhân viên có thể <strong>thêm</strong> hoặc <strong>điều chỉnh</strong> mục tiêu trong suốt năm.</p>
       </div>
       <div class="guide-divider"></div>
       <div class="guide-process">
@@ -1131,7 +1133,7 @@ body.embedded-detail .page-title{font-size:16px}
             <i class="bx bx-plus"></i> Thêm mục tiêu công việc
           </button>
         </div>
-        <div class="col-note">Bạn cần có ít nhất 1 Mục tiêu công việc được duyệt để tham gia kỳ đánh giá MYR và YER</div>
+        <div class="col-note">Nhân viên cần có ít nhất 1 Mục tiêu công việc được duyệt để tham gia kỳ đánh giá MYR và YER</div>
       </div>
 
       <!-- ── DEVELOP ── -->
@@ -1179,7 +1181,7 @@ body.embedded-detail .page-title{font-size:16px}
             <i class="bx bx-plus"></i> Thêm mục tiêu phát triển
           </button>
         </div>
-        <div class="col-note">Bạn cần có ít nhất 1 Mục tiêu phát triển được duyệt để tham gia kỳ đánh giá MYR và YER</div>
+        <div class="col-note">Nhân viên cần có ít nhất 1 Mục tiêu phát triển được duyệt để tham gia kỳ đánh giá MYR và YER</div>
       </div>
 
       <!-- ── HOW ── -->
@@ -2175,14 +2177,15 @@ function renderColEmpty() {
     if (!list) return;
     var items = list.querySelectorAll('.goal-item');
     var visible = Array.prototype.filter.call(items, function(it) { return !it.classList.contains('filtered-out'); });
+    // Cột trống: chỉ một lối thêm là dòng `Thêm mục tiêu …` ở chân cột; nút nền đậm duy nhất là `Tạo mục tiêu` trên cùng (chị chốt 16/12/2026, GS-23)
+    var col = list.closest('.goal-col');
+    if (col) col.classList.toggle('is-empty', items.length === 0);
     var empty = list.querySelector('.col-empty');
     if (!empty) { empty = document.createElement('div'); empty.className = 'col-empty'; list.appendChild(empty); }
     if (items.length === 0) {
       empty.style.display = 'flex';
       empty.innerHTML = '<i class="bx bx-folder-open"></i>'
-        + '<p class="col-empty-title">Bạn chưa có mục tiêu ' + cfg[2] + ' nào</p>'
-        + '<p class="col-empty-sub">Tạo mục tiêu đầu tiên để bắt đầu chu kỳ.</p>'
-        + '<button class="btn btn-default btn-sm" onclick="openCreate(\'' + cfg[1] + '\')"><i class="bx bx-plus"></i> Tạo mục tiêu đầu tiên</button>';
+        + '<p class="col-empty-title">Nhân viên chưa có mục tiêu ' + cfg[2] + ' nào</p>';
     } else if (visible.length === 0) {
       empty.style.display = 'flex';
       empty.innerHTML = '<i class="bx bx-filter-alt"></i>'

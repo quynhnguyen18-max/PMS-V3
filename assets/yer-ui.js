@@ -86,6 +86,8 @@
     'background:var(--z900);color:var(--z0);font-size:12px;font-weight:500;line-height:1.5;padding:8px 11px;border-radius:var(--rsm);',
     'width:max-content;max-width:320px;text-align:left;white-space:normal;text-transform:none;letter-spacing:0;',
     'box-shadow:var(--sh-md);opacity:0;visibility:hidden;transition:opacity .12s ease;pointer-events:none}',
+    // .clamp: chữ bị cắt bớt (`…`) thì rê chuột mới hiện đủ; placeTip() gắn .cut khi thật sự bị cắt
+    '.pms-tip.clamp:not(.cut) .pms-tip-body{display:none}',
     '.pms-tip-body p{margin:0}',
     '.pms-tip-body p + p{margin-top:6px}',
     '.pms-tip:hover .pms-tip-body,.pms-tip:focus-within .pms-tip-body{opacity:1;visibility:visible}',
@@ -144,17 +146,24 @@
     '.pms-ov.open{display:flex}',
     '.pms-dlg{background:var(--z0);border:1px solid var(--z200);border-radius:var(--r);max-width:440px;width:100%;',
     'box-shadow:0 8px 30px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.04);overflow:hidden}',
-    '.pms-dlg-bd{padding:18px}',
+    // Đã hết phiên thì nội dung phía sau mờ hẳn, không đọc được
+    '.pms-ov.pms-ses-out{backdrop-filter:blur(9px)}',
+    '.pms-ses .pms-dlg-tx strong{color:var(--z900);font-weight:700}',
+    '.pms-ses .pms-dlg-tx .pms-ses-left{color:var(--brand);font-variant-numeric:tabular-nums}',
+    // Header nền hồng nhạt là khung CHUNG của mọi popup (E-05, M-05, M-06; chị nhắc lại 16/12/2026): đặt ở đây để popup mới tự có, không khai lại ở từng màn
     '.pms-dlg-bd{position:relative}',
-    '.pms-dlg-x{position:absolute;top:12px;right:12px;width:26px;height:26px;display:inline-flex;align-items:center;',
+    '.pms-dlg-x{position:absolute;top:11px;right:14px;width:26px;height:26px;display:inline-flex;align-items:center;',
     'justify-content:center;border:0;background:transparent;color:var(--z500);border-radius:var(--rsm);cursor:pointer}',
     '.pms-dlg-x:hover{background:var(--z100);color:var(--z900)}',
     '.pms-dlg-x i{font-size:19px}',
-    '.pms-dlg-ti{font-size:15px;font-weight:600;color:var(--z900);margin-bottom:5px;padding-right:30px}',
-    '.pms-dlg-tx{font-size:13px;color:var(--z600);line-height:1.55}',
+    '.pms-dlg-ti{padding:15px 52px 13px 18px;background:var(--brand-muted);border-bottom:1px solid var(--brand-ring);font-size:16px;font-weight:700;color:var(--z900)}',
+    '.pms-dlg-tx{padding:16px 18px 18px;font-size:13px;color:var(--z600);line-height:1.55;text-wrap:pretty}',
     '.pms-dlg-ft{display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:12px 18px 16px;border-top:1px solid var(--z200);flex-wrap:wrap}',
     '.pms-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--rsm);font-size:13px;',
     'font-weight:500;border:1px solid transparent;cursor:pointer;font-family:inherit;transition:all .12s ease}',
+    // Bỏ viền đen mặc định của trình duyệt khi nút được chọn sẵn; dùng bàn phím thì có quầng hồng nhạt (chị góp ý 16/12/2026)
+    '.pms-dlg:focus,.pms-btn:focus{outline:none}',
+    '.pms-btn:focus-visible{box-shadow:0 0 0 3px var(--brand-ring)}',
     '.pms-btn-default{background:var(--brand);border-color:var(--brand);color:#fff}',
     '.pms-btn-default:hover{background:var(--brand-h);border-color:var(--brand-h)}',
     '.pms-btn-outline{background:var(--z0);border-color:var(--z200);color:var(--z700)}',
@@ -184,6 +193,10 @@
     '.submit-banner.yer-sb2.sb-done{background:var(--ok-bg);border-color:var(--ok-bd)}',
     '.submit-banner.yer-sb2.sb-done .sb-title{color:color-mix(in srgb,var(--ok) 80%,var(--z950))}',
     '.submit-banner.yer-sb2 .yer-sb-more .yer-note-list{margin:0}',
+    // Tầng dưới chia theo vùng (.yer-sb-grp): nhãn trễ đi cùng hình thức xử lý; chủ đề khác thì là vùng khác, ngăn bằng đường kẻ (chị chốt 16/12/2026)
+    '.yer-sb-grp{display:grid;gap:4px}.yer-mat-panel+.yer-sb-grp{margin-top:8px}','.yer-sb-grp+.yer-sb-grp{margin-top:9px;padding-top:9px;border-top:1px dashed var(--ok-bd)}',
+    '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .yer-sb-grp+.yer-sb-grp,.yer-note .yer-late-zone{border-top-color:var(--warn-bd)}',
+    '.yer-late-zone{display:grid;justify-items:start;gap:4px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--ok-bd)}',
     /* Mọi box đầu tab của E-05, M-06 cùng một khung với box trạng thái (H9, màu chị chốt 16/12/2026): nền vàng nhạt, viền đậm hơn, bo bốn góc, icon
        tròn nền trắng. Gồm hướng dẫn C1, đang chỉnh sửa, hướng dẫn thai sản, quá hạn, chờ nộp bổ sung, dừng quy trình, Lưu ý. */
     /* Cùng thông số với box trạng thái (chị góp ý 16/12/2026: cỡ chữ, màu tiêu đề, icon chưa đồng bộ): tiêu đề `.yer-box-title` 13px đậm theo
@@ -221,29 +234,38 @@
     '.yer-flow-note i{flex:none;margin-top:1px;color:var(--brand);font-size:13px}',
     '@media(max-width:620px){.yer-flow-step{grid-template-columns:1fr;gap:8px;padding:14px}.yer-flow-line{align-items:flex-start;flex-direction:column}}',
 
-    /* ── Lịch sử chỉnh sửa: mỗi lần gửi một thẻ, mới nhất ở trên, thẻ đang ghi nhận viền xanh (E-05, M-06) ── */
-    '.yer-log-dialog{max-width:540px}',
-    '.yer-vers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:56vh;overflow:auto}',
-    '.yer-ver{padding:12px 14px;border:1px solid var(--z200);border-radius:var(--r);background:var(--z0)}',
-    '.yer-ver.current{border-color:var(--ok-bd)}',
-    '.yer-ver-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}',
-    '.yer-ver-hd strong{font-size:13.5px;font-weight:700;color:var(--z900)}',
-    '.yer-ver:not(.current) .yer-ver-hd strong{color:var(--z700)}',
+    /* ── Lịch sử chỉnh sửa (E-05, M-05, M-06): các lần ngăn bằng đường kẻ, không đóng khung từng lần ── */
+    '.yer-log-dialog{width:min(620px,calc(100vw - 32px));max-width:none}',
+    '.yer-log-dialog .yer-hists{max-height:62vh;overflow:auto}',
+    '.yer-hist+.yer-hist{border-top:1px solid var(--z200)}',
+    '.yer-hist>summary,.yer-hist-hd{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;padding:10px 0;list-style:none;cursor:pointer;font-size:13px;color:var(--z600)}',
+    '.yer-hist>summary::-webkit-details-marker{display:none}',
+    '.yer-hist>summary>i,.yer-hist-hd>i{font-size:18px;color:var(--z500);transition:transform .15s}',
+    '.yer-hist[open]>summary>i{transform:rotate(90deg)}',
+    '.yer-hist>summary:hover strong{color:var(--brand)}',
+    '.yer-hist>summary strong,.yer-hist-hd strong{font-weight:700;color:var(--z900);font-variant-numeric:tabular-nums}',
+    '.yer-hist-n{font-size:12px;color:var(--z500)}',
+    // Hai nhóm Điểm đã sửa, Nhận xét đã sửa: tiêu đề nền hồng, không đóng khung từng ô; tên mục tiêu dài tối đa 2 dòng (chị chốt 16/12/2026)
+    '.yer-hist-bd{padding:0 0 12px}',
+    '.yer-hist-g+.yer-hist-g{margin-top:10px}',
+    '.yer-hist-gt{padding:7px 12px;border-radius:4px;background:#fbe4f0;font-size:12.5px;font-weight:700;color:var(--z900)}',
+    '.yer-hist-r{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:9px 12px;font-size:13px;color:var(--z800)}',
+    '.yer-hist-r+.yer-hist-r,.yer-hist-c+.yer-hist-c{border-top:1px solid var(--z200)}',
+    '.yer-hist-r>.pms-tip{min-width:0}','.yer-hist-nm{min-width:0;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}',
+    '.yer-hist-sc{flex:none;white-space:nowrap;font-size:14px;color:var(--z600);font-variant-numeric:tabular-nums}',
+    '.yer-hist-sc strong{font-size:15px;font-weight:700;color:var(--brand)}',
+    '.yer-hist-c{padding:10px 12px;font-size:13px;line-height:1.5}',
+    '.yer-hist-ct{margin-bottom:5px;font-weight:600;color:var(--z900)}',
+    '.yer-hist-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}',
+    '.yer-hist-2>div{white-space:pre-wrap;overflow-wrap:anywhere}',
+    '.yer-hist-2 small{display:block;margin-bottom:1px;font-size:11.5px;font-weight:600;color:var(--z500)}',
+    '.yer-hist-2 .old{color:var(--z600)}','.yer-hist-2 .new{color:var(--z900)}','.yer-hist-2 .new small{color:var(--brand)}',
+    '.yer-hist-ln{padding:0 12px 0 26px;font-size:13px;line-height:1.6;color:var(--z800)}',
+    '.yer-hist-ln>span{color:var(--z600)}',
+    '.yer-hist .yer-log-cur{margin-left:auto}','.yer-hist.flat .yer-hist-hd{cursor:default}','.yer-hist.flat .yer-hist-hd>i{visibility:hidden}',
     '.yer-log-cur{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 8px;border:1px solid var(--ok-bd);border-radius:50px;',
     'background:var(--ok-bg);color:var(--ok);font-size:11px;font-weight:600}',
     '.yer-log-cur i{font-size:13px}',
-    '.yer-ver-when{display:inline-flex;align-items:center;gap:4px;margin-top:2px;font-size:12px;color:var(--z600);font-variant-numeric:tabular-nums}',
-    '.yer-ver-when i{font-size:13px;color:var(--z500)}',
-    '.yer-ver-sec{margin-top:9px;padding-top:9px;border-top:1px dashed var(--z200)}',
-    '.yer-ver-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--z500);margin-bottom:3px}',
-    '.yer-log-tx{margin:0;padding-left:16px;font-size:12.5px;color:var(--z800);line-height:1.55}',
-    '.yer-ver-ev{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--z700);line-height:1.5}',
-    '.yer-ver-ev li{display:flex;align-items:flex-start;gap:6px}',
-    '.yer-ver-ev i{flex:none;margin-top:2px;font-size:14px;color:var(--z500)}',
-    '.yer-log-sum{display:flex;gap:8px;align-items:flex-start;margin:4px 0 14px;padding:10px 12px;border:1px solid var(--ok-bd);',
-    'border-radius:var(--rsm);background:var(--ok-bg);font-size:12.5px;color:var(--z700);line-height:1.5}',
-    '.yer-log-sum>i{font-size:16px;color:var(--ok);margin-top:1px}',
-    '.yer-log-sum strong{color:var(--z900);font-weight:600}',
 
     /* ── Nhãn Mục tiêu nộp trễ (YER-SPEC §27.1, chốt 07/10/2026): mục tiêu gửi duyệt sau hạn Tự đánh giá. Nhãn trạng thái
        trễ hạn nên dùng tông đỏ --err như nhãn `Trễ hạn` (DS §19 rule 24). Dùng chung cho E-05 (tab Danh sách mục tiêu,
@@ -340,6 +362,14 @@
       (lang === 'en' ? 'Late goal' : 'Mục tiêu nộp trễ') + '</span>';
   }
 
+  /* Lưu ý cho nhân viên nộp trễ ở tab Danh sách mục tiêu (§27.1): mục tiêu gửi từ sau hạn có nhãn gì, sửa mục tiêu bằng cách nào. Việc đã quá hạn do tiêu đề
+     của dải vàng nói nên không nhắc lại (gọn lại 16/12/2026). */
+  function lateGoalNote() {
+    var Y = window.PMSYer, lg = lang(), from = Y.fmt(Y.addDays(Y.step('self').to, 1), lg);
+    return lg === 'en'
+      ? 'Goals sent for approval from ' + from + ' carry the <strong>Late goal</strong> label and cannot be withdrawn. To change an approved goal, ask your line manager to choose <strong>Request update</strong>.'
+      : 'Mục tiêu gửi duyệt từ ngày ' + from + ' có nhãn <strong>Mục tiêu nộp trễ</strong> và không thu hồi được. Cần sửa mục tiêu đã duyệt, bạn nhờ QLTT bấm <strong>Yêu cầu cập nhật</strong>.';
+  }
   /* ── Tab Danh sách mục tiêu của hồ sơ trễ hạn Tự đánh giá (YER-SPEC §27.1, chốt 07/10/2026) ──
      Tab Mục tiêu của E-05 và M-06 là bản tĩnh của module Goal setting (cùng khung: #list-what, #list-dev, #view-table).
      Với hồ sơ trễ hạn (opts.active), tab dựng lại từ mục tiêu của hồ sơ tại ngày đang xem (p.goals) để thấy được mục tiêu
@@ -438,10 +468,7 @@
               'The employee missed the Year-End self-assessment deadline (' + deadline + '). Goals sent for approval after it, including edited goals sent again, carry the <strong>Late goal</strong> label. ' +
                 'The line manager approves them until 18:00 on ' + lmEnd + '. The employee cannot withdraw goals: to let them change an approved goal, choose <strong>Request update</strong>.')
           // Nhân viên (gọn lại 07/10/2026): hai ý, mục tiêu nộp trễ tính từ ngày nào, và cách sửa mục tiêu đã duyệt
-          : L('Bạn đã quá hạn Tự đánh giá cuối năm. Mục tiêu gửi duyệt từ ngày ' + lateFrom + ' (tạo mới hoặc sửa lại) có nhãn <strong>Mục tiêu nộp trễ</strong>. ' +
-                'Bạn <strong>không thu hồi được</strong> mục tiêu đã gửi; cần sửa mục tiêu đã duyệt thì nhờ QLTT bấm <strong>Yêu cầu cập nhật</strong>.',
-              'Your Year-End self assessment is overdue. Goals sent for approval from ' + lateFrom + ' (new or edited) carry the <strong>Late goal</strong> label. ' +
-                'You <strong>cannot withdraw</strong> goals already sent; to change an approved goal, ask your line manager to choose <strong>Request update</strong>.')) + '</p>'
+          : lateGoalNote()) + '</p>'
       };
     }
     parts.what.innerHTML = out.what;
@@ -459,7 +486,8 @@
     var tone = o.tone ? ' sb-tone sb-' + o.tone : '';
     return '<div class="submit-banner yer-sb2' + (o.cls ? ' ' + o.cls : '') + tone + '">' +
       '<div class="sb-icon"><i class="bx ' + (o.icon || 'bx-check-circle') + '"></i></div>' +
-      '<div class="sb-info"><div class="sb-title">' + o.title + '</div>' +
+      // Dấu ` - ` đi liền với chữ phía trước: tiêu đề phải xuống dòng thì dòng sau không mở đầu bằng dấu gạch
+      '<div class="sb-info"><div class="sb-title">' + String(o.title).replace(/ - /g, '&nbsp;- ') + '</div>' +
         (o.sub ? '<div class="sb-sub">' + o.sub + '</div>' : '') + '</div>' +
       (o.right || '') +
       ((o.more || []).length ? '<div class="yer-sb-more">' + o.more.map(function (x) {
@@ -523,6 +551,7 @@
     var body = host && host.querySelector('.pms-tip-body');
     if (!body) return;
     var trigger = host.firstElementChild === body ? host : host.firstElementChild;
+    if (host.classList.contains('clamp')) host.classList.toggle('cut', trigger.scrollHeight > trigger.clientHeight + 2);
     var r = trigger.getBoundingClientRect();
     var w = body.offsetWidth, h = body.offsetHeight, gap = 8, pad = 8;
     var cx = r.left + r.width / 2;
@@ -964,8 +993,9 @@
     ov.innerHTML =
       '<div class="pms-dlg" role="dialog" aria-modal="true">' +
         '<div class="pms-dlg-bd">' +
-          '<button type="button" class="pms-dlg-x" aria-label="' +
-            esc(lang() === 'en' ? 'Close' : 'Đóng') + '"><i class="bx bx-x"></i></button>' +
+          // locked (popup hết phiên, F1): không có dấu x, bấm ra ngoài hay Esc không đóng, con trỏ không ra khỏi popup
+          (opts.locked ? '' : '<button type="button" class="pms-dlg-x" aria-label="' +
+            esc(lang() === 'en' ? 'Close' : 'Đóng') + '"><i class="bx bx-x"></i></button>') +
           '<div class="pms-dlg-ti">' + esc(opts.title || '') + '</div>' +
           // opts.html chỉ dùng cho nội dung do chính prototype dựng, không nhận dữ liệu người nhập
           '<div class="pms-dlg-tx">' + (opts.html != null ? opts.html : esc(opts.text || '')) + '</div>' +
@@ -973,7 +1003,8 @@
         '<div class="pms-dlg-ft"></div>' +
       '</div>';
     if (opts.className) ov.querySelector('.pms-dlg').classList.add(opts.className);
-    var foot = ov.querySelector('.pms-dlg-ft');
+    var foot = ov.querySelector('.pms-dlg-ft'), box = ov.querySelector('.pms-dlg');
+    box.tabIndex = -1;
     (opts.buttons || []).forEach(function (b) {
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -982,19 +1013,144 @@
       btn.addEventListener('click', function () { close(); if (b.act) b.act(); });
       foot.appendChild(btn);
     });
-    function close() { ov.remove(); document.removeEventListener('keydown', onKey); }
-    function onKey(e) { if (e.key === 'Escape') { close(); if (opts.onDismiss) opts.onDismiss(); } }
+    function keepIn(e) { if (!ov.contains(e.target)) box.focus(); }
+    function close() { ov.remove(); document.removeEventListener('keydown', onKey); document.removeEventListener('focusin', keepIn); }
+    if (opts.locked) document.addEventListener('focusin', keepIn);
+    function onKey(e) { if (e.key === 'Escape' && !opts.locked) { close(); if (opts.onDismiss) opts.onDismiss(); } }
     document.addEventListener('keydown', onKey);
-    ov.querySelector('.pms-dlg-x').addEventListener('click', function () {
+    if (!opts.locked) ov.querySelector('.pms-dlg-x').addEventListener('click', function () {
       close(); if (opts.onDismiss) opts.onDismiss();
     });
     ov.addEventListener('click', function (e) {
-      if (e.target === ov) { close(); if (opts.onDismiss) opts.onDismiss(); }
+      if (e.target === ov && !opts.locked) { close(); if (opts.onDismiss) opts.onDismiss(); }
     });
     document.body.appendChild(ov);
     var primary = foot.querySelector('.pms-btn-default') || foot.querySelector('button');
-    if (primary) primary.focus();
-    return { close: close };
+    // Popup khóa màn: đặt con trỏ vào khung popup, không chọn sẵn nút
+    if (opts.locked) box.focus(); else if (primary) primary.focus();
+    return { close: close, node: ov };
+  }
+
+  /* ═══ Lịch sử chỉnh sửa, chung cho E-05, M-05, M-06 (§8.2, chị chốt 16/12/2026) ═══════════
+     Mỗi lần gửi / lưu là một khối thu gọn được (<details>), mới nhất ở trên và mở sẵn, không có nút mở rộng tất cả (chị bỏ 16/12/2026). Trong khối là bảng Nội dung - Trước - Sau, chỉ gồm phần có thay đổi;
+     lần đầu không có gì để so nên chỉ ghi điểm (QL cấp 2, HOD thêm nhận xét). who: 'nv' | 'lm' | 'lm2' | 'hod'. */
+  function historyHtml(who, p) {
+    var Y = window.PMSYer, lg = lang(), en = lg === 'en';
+    function T(vi, e) { return en ? e : vi; }
+    var list = Y.historyVersions(who, p, lg);
+    if (!list.length) return '';
+    var sent = who === 'nv' || who === 'lm', cur = who === 'nv' ? {} : Y.actors(p)[who] || {};
+    var named = list.some(function (v) { return v.prev; }); // đã đổi người đánh giá thì mới cần ghi ai gửi (§13.3)
+    var ROLE = { lm: ['QLTT', 'line manager'], lm2: ['QL cấp 2', 'second-level manager'], hod: ['HOD', 'head of department'] };
+    function up(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+    function cell(v) { return v === '' ? '—' : esc(v); }
+    // Điểm: một dòng `tên - cũ → mới`; nhận xét: hai cột Trước, Sau. Không có thay đổi loại nào thì không hiện nhóm đó
+    function group(rows, kind) {
+      var list = rows.filter(function (r) { return r.kind === kind; });
+      if (!list.length) return '';
+      return '<div class="yer-hist-g"><div class="yer-hist-gt">' + (kind === 'score' ? T('Điểm đã sửa', 'Ratings changed') : T('Nhận xét đã sửa', 'Comments changed')) + '</div>' +
+        list.map(function (r) {
+          return kind === 'score'
+            ? '<div class="yer-hist-r"><span class="pms-tip clamp"><span class="yer-hist-nm">' + esc(r.name) + '</span><span class="pms-tip-body" aria-hidden="true">' + esc(r.name) +
+                '</span></span><span class="yer-hist-sc">' + cell(r.before) + ' → <strong>' + cell(r.after) + '</strong></span></div>'
+            : '<div class="yer-hist-c">' + (r.name ? '<div class="yer-hist-ct">' + esc(r.name) + '</div>' : '') + '<div class="yer-hist-2"><div class="old"><small>' + T('Trước', 'Before') + '</small>' +
+                cell(r.before) + '</div><div class="new"><small>' + T('Sau', 'After') + '</small>' + cell(r.after) + '</div></div></div>';
+        }).join('') + '</div>';
+    }
+    var items = list.slice().reverse().map(function (v, i) {
+      var day = Y.fmt(v.at, lg), by = v.by || cur;
+      var title = T(sent ? 'Gửi lần ' : 'Lưu lần ', sent ? 'Submission ' : 'Save ') + v.no + ' - ' + (v.time ? v.time + T(' ngày ', ' on ') + day : day);
+      var count = !v.rows ? (sent ? T('Lần gửi đầu tiên', 'First submission') : T('Lần lưu đầu tiên', 'First save'))
+        : v.rows.length ? v.rows.length + T(' thay đổi', v.rows.length === 1 ? ' change' : ' changes') : T('Không thay đổi nội dung', 'No content changes');
+      var body = v.rows && v.rows.length
+        ? group(v.rows, 'score') + group(v.rows, 'comment')
+        : !v.rows ? '<div class="yer-hist-ln"><span>' + T('Điểm toàn diện:', 'Overall rating:') + '</span> <strong>' + (v.score == null ? '—' : esc(v.score)) + '</strong></div>' +
+            (sent ? '' : '<div class="yer-hist-ln"><span>' + T('Nhận xét:', 'Comment:') + '</span> ' + cell(v.comment) + '</div>') : '';
+      if (v.expired) body += '<div class="yer-hist-ln">' + T('Hết hạn chỉnh sửa mà bạn chưa gửi lại, hệ thống giữ bản này.', 'Editing closed before you resubmitted; the system kept this version.') + '</div>';
+      // Không có gì để xem thì không có mũi tên, không bấm mở được
+      var tag = body ? ['<details class="yer-hist"' + (i === 0 ? ' open' : '') + '><summary>', '</summary>', '</details>'] : ['<div class="yer-hist flat"><div class="yer-hist-hd">', '</div>', '</div>'];
+      return tag[0] + '<i class="bx bx-chevron-right" aria-hidden="true"></i><strong>' + esc(title) + '</strong>' +
+        (named ? '<span class="yer-hist-by">' + esc(up(v.prev ? Y.prevPicName(who, lg) : T(ROLE[who][0], ROLE[who][1])) + (by.login ? ' (' + by.login + ')' : '')) + '</span>' : '') +
+        '<span class="yer-hist-n">' + esc(count) + '</span>' +
+        (v.current ? '<span class="yer-log-cur"><i class="bx bx-check"></i>' + T('Đang được ghi nhận', 'Current') + '</span>' : '') + tag[1] +
+        (body ? '<div class="yer-hist-bd">' + body + '</div>' : '') + tag[2];
+    }).join('');
+    return '<div class="yer-hists">' + items + '</div>';
+  }
+
+  /* ═══ Hết phiên làm việc (góp ý UT F1, chị chốt 16/12/2026, YER-SPEC §36.1) ═══════════
+     Không thao tác, còn 5 phút: popup đếm ngược; đang nhập dở thì báo sẽ tự động lưu nháp, nút `Lưu nháp và đăng nhập lại` (không nhập gì thì `Đăng nhập lại`). Hết giờ: tự lưu nội dung đang nhập (ngoại lệ duy nhất của rule không tự lưu),
+     popup khóa màn chỉ có `Đăng nhập lại`. Đăng nhập lại: về đúng màn, dựng lại từ bản đã lưu.
+     Prototype không đếm giờ thật: cảnh báo chỉ mở từ tình huống có `session` hoặc nút `Sắp hết phiên` trên thanh demo, đếm ngược rút còn 20 giây.
+     init({ again, restore }): again() = đang sửa bản đã gửi; restore() = dựng lại màn từ bản nháp. Lưu nháp dùng hàm đã đăng ký ở dirty.onSaveDraft. */
+  var ses = { opts: null, timer: null, tick: null, dlg: null };
+  function sesClear() {
+    clearTimeout(ses.timer); clearInterval(ses.tick);
+    if (ses.dlg) ses.dlg.close();
+    ses.dlg = null;
+  }
+  function sesWarn(seconds) {
+    if (!ses.opts) return;
+    sesClear();
+    var en = lang() === 'en', end = Date.now() + seconds * 1000, typed = dirtyState.on;
+    function left() { var s = Math.max(0, Math.ceil((end - Date.now()) / 1000)); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2); }
+    ses.dlg = dialog({
+      locked: true, className: 'pms-ses',
+      title: en ? 'Your session is about to expire' : 'Phiên làm việc sắp hết',
+      html: (en ? 'You will be signed out in ' : 'Bạn sẽ bị đăng xuất sau ') + '<strong class="pms-ses-left" role="timer">' + left() + '</strong>.' +
+        (typed ? (en ? ' What you are entering will be <strong>saved as a draft automatically</strong>.' : ' Nội dung bạn đang nhập sẽ được <strong>tự động lưu nháp</strong>.') : ''),
+      buttons: [{ label: typed ? (en ? 'Save draft and sign in again' : 'Lưu nháp và đăng nhập lại') : (en ? 'Sign in again' : 'Đăng nhập lại'),
+        variant: 'default', icon: typed ? 'bx-save' : '', act: function () {
+          if (typed && dirtyState.onSaveDraft) dirtyState.onSaveDraft();
+          dirtyState.on = false;
+          sesSignIn(typed);
+        } }]
+    });
+    var node = ses.dlg.node.querySelector('.pms-ses-left');
+    ses.tick = setInterval(function () { node.textContent = left(); if (Date.now() >= end) sesExpire(); }, 250);
+  }
+  // Prototype không có màn đăng nhập: bấm là coi như đã đăng nhập lại, về đúng màn và dựng từ bản nháp vừa lưu
+  function sesSignIn(typed) {
+    sesClear();
+    if (ses.opts.restore) ses.opts.restore();
+    if (typed) toast(lang() === 'en' ? 'Your content has been restored' : 'Đã khôi phục nội dung bạn đang nhập');
+  }
+  function sesExpire() {
+    var typed = dirtyState.on, again = !!(ses.opts.again && ses.opts.again()), en = lang() === 'en';
+    if (typed && dirtyState.onSaveDraft) dirtyState.onSaveDraft();
+    dirtyState.on = false;
+    sesClear();
+    var kept = !typed ? '' : again
+      ? (en ? 'The changes you were making are saved as a draft and <strong>not resubmitted</strong>. ' : 'Nội dung bạn đang sửa đã được lưu nháp, <strong>chưa gửi lại</strong>. ')
+      : (en ? 'What you were entering is saved as a draft and <strong>not submitted</strong>. ' : 'Nội dung bạn đang nhập đã được lưu nháp, <strong>chưa gửi</strong>. ');
+    ses.dlg = dialog({
+      locked: true, className: 'pms-ses',
+      title: en ? 'Your session has expired' : 'Phiên làm việc đã hết',
+      html: kept + (en ? 'Sign in again to continue.' : 'Bạn đăng nhập lại để tiếp tục.'),
+      buttons: [{ label: en ? 'Sign in again' : 'Đăng nhập lại', variant: 'default', act: function () { sesSignIn(typed); } }]
+    });
+    ses.dlg.node.classList.add('pms-ses-out');
+  }
+  /* Tình huống demo có `session`: gõ sẵn một câu vào ô nhận xét đầu tiên (chưa lưu) rồi 4 giây sau mở cảnh báo, để thấy nội dung được giữ lại. */
+  function sesDemo() {
+    sesClear();
+    var id = window.PMSStore && window.PMSStore.session().scenario;
+    var sc = (window.PMS_YER_SCENARIOS || []).filter(function (x) { return x.id === id; })[0];
+    if (!ses.opts || !sc || !sc.session) return;
+    ses.timer = setTimeout(function () {
+      var box = document.querySelector('.yer-root .ev-content[contenteditable="true"],#yer-root .ev-content[contenteditable="true"],#yer-mgr-detail-root .ev-content[contenteditable="true"]');
+      var text = lang() === 'en' ? sc.session.en : sc.session.vi;
+      if (box && box.textContent.indexOf(text) < 0) {
+        box.textContent = (box.textContent.trim() ? box.textContent.trim() + ' ' : '') + text;
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      ses.timer = setTimeout(function () { sesWarn(20); }, 3000);
+    }, 1000);
+  }
+  function sesInit(opts) {
+    ses.opts = opts;
+    document.addEventListener('pms:demo-change', function (e) { if (e.detail && e.detail.reason !== 'lang') sesDemo(); });
+    sesDemo();
   }
 
   /* ═══ Mascot hướng dẫn (YER-SPEC §43) ═══════════
@@ -1075,6 +1231,9 @@
       markSeen: markTourSeen
     },
     dialog: dialog,
+    historyHtml: historyHtml,
+    lateGoalNote: lateGoalNote,
+    session: { init: sesInit, warn: sesWarn },
     toast: toast,
     fullLabel: fullLabel,
     definition: definition,

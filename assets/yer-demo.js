@@ -326,6 +326,9 @@
       // `Làm lại tình huống` chỉ có khi đang ở một tình huống (M-05 xem cả danh sách nên không có)
       var resetBtns = (current && !managerList ? '<button id="dm-reset-one" title="' + (lg === 'en' ? 'Clear what was done on this profile' : 'Xóa các thao tác đã làm trên hồ sơ này') + '">' +
           '<i class="bx bx-revision"></i> ' + (lg === 'en' ? 'Restart scenario' : 'Làm lại tình huống') + '</button>' : '') +
+        // Xem cảnh báo hết phiên ở bất kỳ tình huống nào của E-05, M-06 (F1, 16/12/2026)
+        (managerList ? '' : '<button id="dm-session" title="' + (lg === 'en' ? 'Show the session expiry warning, 20 seconds instead of 5 minutes' : 'Mở cảnh báo hết phiên, đếm 20 giây thay cho 5 phút') + '">' +
+          '<i class="bx bx-timer"></i> ' + (lg === 'en' ? 'Session expiring' : 'Sắp hết phiên') + '</button>') +
         '<button id="dm-reset" class="dm-quiet">' + (lg === 'en' ? 'Reset all' : 'Đặt lại tất cả') + '</button>';
 
       if (managerDetail) {
@@ -432,6 +435,8 @@
           Object.keys(acts).forEach(function (k) { S.clearAct(s.emp, k); });
           render(); notify('reset');
         });
+        var ses = bar.querySelector('#dm-session');
+        if (ses) ses.addEventListener('click', function () { if (window.PMSUi && window.PMSUi.session) window.PMSUi.session.warn(20); });
         bar.querySelector('#dm-reset').addEventListener('click', function () {
           // Phiên mới không có ngày: đặt ngày mặc định như lúc dựng thanh (build), không thì thanh demo lỗi khi định dạng ngày
           var go = function () { S.reset(); S.setSession({ date: window.PMSYer.DEFAULT_DATE }); render(); notify('reset'); };

@@ -84,7 +84,8 @@ input,select,textarea{font-family:inherit}
 .myr-sp-frame{display:block;width:100%;min-height:calc(100vh - 275px);flex:1;border:0;background:var(--z50)}
 /* Split View có khung nhúng M-06 (Giữa năm, Cuối năm): khung cao đúng bằng vùng nhìn, danh sách bên trái tự cuộn. Không giới hạn thì
    khung bị kéo cao theo danh sách và popup trong khung (căn giữa khung) rơi xuống dưới màn hình (sửa 04/10/2026). */
-.sp-shell:has(.myr-sp-frame){height:calc(100vh - 84px);min-height:520px}
+/* Vừa khít phần còn lại dưới dải tab dính (--list-hd), để dải tab không che ô tìm và đầu khung (H3, 16/12/2026) */
+.sp-shell:has(.myr-sp-frame){height:calc(100vh - var(--list-hd,64px) - 20px);min-height:520px}
 .sp-shell:has(.myr-sp-frame) .sp-left{min-height:0}
 .sp-shell:has(.myr-sp-frame) .sp-emp-list{min-height:0}
 .sp-shell:has(.myr-sp-frame) .myr-sp-right{min-height:0;overflow:hidden}
@@ -389,8 +390,9 @@ textarea.fc{resize:vertical}
 .dialog.md{max-width:640px}
 .dialog.sm{max-width:400px}
 @keyframes dlg-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-.dlg-hd{padding:16px 20px 0;flex-shrink:0}
-.dlg-hd-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:4px}
+/* Header nền hồng nhạt như mọi popup (PMSUi.dialog), chị chốt 16/12/2026 */
+.dlg-hd{padding:13px 20px 11px;flex-shrink:0;background:var(--brand-muted);border-bottom:1px solid var(--brand-ring);border-radius:var(--r) var(--r) 0 0}
+.dlg-hd-row{display:flex;align-items:center;gap:8px}
 .dlg-badges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
 .dlg-title{font-size:15px;font-weight:600;color:var(--z900);flex:1;line-height:1.4;word-break:break-word}
 .dlg-close{width:24px;height:24px;border-radius:var(--rxs);border:none;background:transparent;color:var(--z500);font-size:14px;display:flex;align-items:center;justify-content:center;transition:var(--t);flex-shrink:0;cursor:pointer}

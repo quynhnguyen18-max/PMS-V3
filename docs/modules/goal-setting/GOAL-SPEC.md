@@ -59,9 +59,9 @@ Tab đổi tên từ `Mục tiêu` thành `Danh sách mục tiêu` ngày 27/09/2
 
 - **GS-19** Toolbar: dòng đếm trạng thái, chuyển `Cột` / `Bảng`, lọc trạng thái (icon), `Tạo mục tiêu`, `Import` (icon), `Tải xuống` Excel/CSV (icon). (commit eabba8b)
 - **GS-20** Dòng đếm chỉ gồm `chờ duyệt`, `cần cập nhật`, `từ chối`, `đã duyệt`, **ẩn trạng thái có 0 mục**. Bấm số để lọc, hiện `Bỏ lọc` khi đang lọc. Đang lọc thì ẩn nhóm Mục tiêu hành vi. (code E-05)
-- **GS-21** Khối hướng dẫn gồm `Lưu ý` (hệ thống mở xuyên suốt cả năm để **Thêm mới** hoặc **Điều chỉnh** mục tiêu) và `Quy trình` hai bước: Nhân viên thiết lập Mục tiêu → Quản lý trực tiếp phê duyệt. (code E-05, PM Process bước 5)
-- **GS-22** Chế độ Cột: ba cột công việc, phát triển, hành vi. Chân cột công việc và phát triển ghi điều kiện `Bạn cần có ít nhất 1 Mục tiêu ... được duyệt để tham gia kỳ đánh giá MYR và YER`. (code E-05)
-- **GS-23** Cột chưa có mục tiêu: trạng thái trống `Bạn chưa có mục tiêu ... nào` và nút `Tạo mục tiêu đầu tiên`. Lọc không ra kết quả: `Không có mục tiêu khớp bộ lọc hiện tại.` (code E-05)
+- **GS-21** Khối hướng dẫn gồm `Lưu ý` (hệ thống mở xuyên suốt cả năm để **Thêm mới** hoặc **Điều chỉnh** mục tiêu) và `Quy trình duyệt mục tiêu` (E-05, đổi nhãn 17/12/2026; M-06 giữ `Quy trình`) hai bước: Nhân viên thiết lập Mục tiêu → Quản lý trực tiếp phê duyệt. (code E-05, PM Process bước 5) Khi kỳ Đánh giá cuối năm đã mở, E-05 đổi khối này theo YER-SPEC (Đầu tab Danh sách mục tiêu khi kỳ cuối năm đã mở, 16/12/2026).
+- **GS-22** Chế độ Cột: ba cột công việc, phát triển, hành vi. Chân cột công việc và phát triển ghi điều kiện `Bạn cần có ít nhất 1 Mục tiêu ... được duyệt để tham gia kỳ đánh giá MYR và YER` (M-06, người xem là QLTT: `Nhân viên cần có ít nhất …`, chị chốt 16/12/2026); ở E-05 khi kỳ cuối năm đã mở thì ẩn câu này vì dải nhắc đầu tab đã nói (16/12/2026). (code E-05)
+- **GS-23** Cột chưa có mục tiêu: trạng thái trống chỉ ghi `Bạn chưa có mục tiêu ... nào` (M-06: `Nhân viên chưa có mục tiêu ... nào`); lối thêm duy nhất trong cột là dòng `+ Thêm mục tiêu ...` ở chân cột, chữ hồng không nền. Nút nền đậm duy nhất của tab là `Tạo mục tiêu` trên cùng (chị chốt 16/12/2026, bỏ nút `Tạo mục tiêu đầu tiên`, áp dụng E-05 và M-06). Lọc không ra kết quả: `Không có mục tiêu khớp bộ lọc hiện tại.` (code E-05)
 - **GS-24** Rê chuột vào Tên mục tiêu hoặc Kết quả cần đạt hiện tooltip đầy đủ (giữ định dạng rich text), cuộn được bằng con lăn khi nội dung dài. (commit eabba8b)
 
 ### 4.2 Hành động theo trạng thái

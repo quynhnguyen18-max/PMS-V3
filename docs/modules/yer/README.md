@@ -24,7 +24,7 @@ E-05 và M-06 còn chứa tab Mục tiêu và Giữa năm. Xem README của `goa
 `assets/yer-model.js` (mọi rule trong YER-SPEC tính ở đây, màn chỉ render), `yer-data.js`, `yer-store.js`, `yer-ui.js`, `yer-i18n.js`, `yer-demo.js`. Được E-05, M-05, M-06 dùng chung.
 `assets/hod-upload-model.js` sở hữu danh sách đủ điều kiện, metadata kỳ đánh giá, trạng thái upload và quy tắc cảnh báo điểm vượt mức của màn H-08.
 `yer-ui.js` có thêm `PMSUi.lateGoalChip` (nhãn Mục tiêu nộp trễ) và `PMSUi.goalTab` (tab Danh sách mục tiêu dựng từ dữ liệu cho hồ sơ trễ hạn
-và tình huống demo có `goalsFromData`, hiện là `nv02`), dùng ở
+và tình huống demo có `goalsFromData`, hiện là `nv02`, `nv03`, `nv04`), dùng ở
 E-05, M-06; M-01b nạp `yer-data.js`, `yer-store.js`, `yer-model.js`, `yer-ui.js` để hiện nhãn Mục tiêu nộp trễ (§27.1).
 `assets/yer-ai.js`: AI Summary của cấp quản lý (§14), M-05 và M-06 dùng chung.
 M-06 mở popup `Phản hồi đã nhận` bằng file của module Feedback: `M-04/manager-feedback-dialog.js` (kèm `manager-feedback-data.js`,
@@ -89,9 +89,21 @@ Tài liệu gốc liên quan: `docs/shared/PMS_PRD_v1.md` §6, `docs/shared/PM P
   cùng một kiểu xám (§47).
 - [x] **Nút Quy trình (07/10/2026, chị chọn phương án 1):** nút `Quy trình - Bước k/n` mở popover các bước ở E-05 và M-06
   (§40.3b, `PMSUi.procMenu`).
+- [x] **Rule dừng quy trình theo noti (16/12/2026):** hết 4 lần nhắc mà thiếu mục tiêu thì chưa dừng, bổ sung và duyệt mục tiêu tới hết hạn QLTT; thêm `nv29`, `lm32`, đổi `nv21`, `lm17`; không nộp sau 4 lần nhắc luôn kèm hình thức xử lý ở mọi bước (§27.1, §27.4).
+- [x] **Box trạng thái chỉ nói bước đang diễn ra (16/12/2026):** việc cần làm và thời hạn, đã hoàn thành và có thể chỉnh sửa tới khi nào, hoặc đang chờ ai; bỏ mốc giờ gửi; luôn giữ thông tin nộp trễ (`NV trễ hạn …`); QL cấp 2, HOD có nút mở popup điểm ở M-05 (§42, thay rule banner ở các dòng cũ bên dưới).
+- [x] **Màn Đổi chế độ xem của M-05 (16/12/2026, góp ý UT H3):** đầu khung chi tiết gộp thành một hàng đứng yên khi cuộn, dải tab không còn che ô tìm nhân viên (§47).
+- [x] **Dòng đếm trên danh sách M-05 (16/12/2026, góp ý UT E8):** số người vai đang xem cần đánh giá; QLTT thấy thêm số đang chờ nhân viên và không đánh giá (§47).
+- [x] **Lịch sử chỉnh sửa của bốn vai (16/12/2026, góp ý UT H1):** một khối dùng chung, mỗi lần gửi thu gọn được, gồm hai nhóm Điểm đã sửa (`4 → 5`) và Nhận xét đã sửa (Trước, Sau), tên mục tiêu dài tối đa 2 dòng (§8.2).
+- [x] **Hết phiên làm việc ở E-05, M-06 (16/12/2026, góp ý UT F1):** cảnh báo trước 5 phút, tự lưu nháp khi hết phiên, đăng nhập lại thì khôi phục (§36.1). Tình huống `nv27`, `nv28`, `lm31`; thanh demo có nút `Sắp hết phiên`.
+- [x] **Box tab Danh sách mục tiêu E-05 (16/12/2026, góp ý UT C1b):** dải vàng ghi việc cần làm và hạn chót, Quy trình là dòng chữ bên dưới (bước Tự đánh giá đã bỏ 17/12/2026), bỏ viền và viên bo tròn; bỏ câu Lưu ý chung khi kỳ cuối năm đã mở.
+- [x] **Tên bộ phận viết tắt ở M-05 (16/12/2026, góp ý UT E7):** dưới tên nhân viên chỉ còn `Div - Dept - Team` viết tắt, rê chuột thấy đầy đủ; Bộ lọc của HOD thêm Team (§47).
+- [x] **Import điểm M-05 (16/12/2026, góp ý UT E6):** quy tắc ghi đè một câu ở bước điền điểm, ô để trống giữ nguyên điểm và nhận xét cũ (sửa lỗi nhận xét cũ bị xóa), popup xác nhận chỉ liệt kê người có thay đổi với điểm cũ → mới (§47).
+- [x] **Chọn điểm ngay trên bảng M-05 (16/12/2026, góp ý UT E5):** QL cấp 2, HOD bấm ô điểm chọn mức là lưu, nhận xét có nút riêng cạnh ô; nộp trễ bị giới hạn điểm chỉ có một box ở đầu danh sách (§47). Popup nhận xét gọn lại (tên lên dải đầu, bỏ thẻ điểm, chữ không lặp); điểm và nhận xét của người đánh giá cũ ghi rõ `QL cấp 2 cũ` ở bảng, popup và box chỉnh sửa M-06 (§13.3).
 - [x] **Màu nhãn trạng thái M-05 (16/12/2026, góp ý UT E4):** hồng tới lượt vai đang xem, vàng đang chờ, xanh đã xong, xám không ai phải làm gì; cả tab Giữa năm và Split View (§47).
 - [x] **Câu chữ phần trễ và thai sản (16/12/2026, góp ý UT C6, C7):** một bảng câu chữ cho cả luồng nộp trễ ở hai màn (§27.1), nhãn đỏ gồm số ngày trễ và lần nhắc, hình thức xử lý ghi đủ nguyên văn; popup nộp bổ sung cùng kiểu popup gửi thường; QLTT đánh giá nhân viên thai sản trong box trạng thái với hai bước, nói rõ nhân viên thiếu gì và QLTT hãy làm gì (§48); E-05 thai sản một tiêu đề, một dòng (§40.5b).
 - [x] **Việc nhỏ sau UT (16/12/2026):** thu gọn từng phần ở E-05, M-06 (`PMSUi.collapsible`); bỏ `Cải thiện với AI`; tiêu đề M-06 giữ câu cũ; ô cần điền viền hồng đậm, cột Điểm QLTT không tô xám (§41.1); box xanh khi vai đang xem đã xong việc (`PMSYer.boxTone`); M-05 chỉ bấm đúng nút mới mở hồ sơ và tên cột dính khi cuộn (cả tab Giữa năm); nút tải chọn PDF hoặc Excel (§14, §47, §48).
+- [x] **Tab Danh sách mục tiêu E-05 (17/12/2026):** liên kết tab Đánh giá cuối năm nằm trong dải vàng, nhãn `Quy trình duyệt mục tiêu`, bỏ bước 3; menu Mục tiêu và Đánh giá cá nhân vào thẳng tab Đánh giá cuối năm khi kỳ đang mở; `cho tới hạn chót` thay `tới hết hạn chót` (§40.5a).
+- [x] **Rà câu chữ toàn bộ màn YER (16/12/2026, G1):** ô của QLTT ở E-05 nói đúng theo thời điểm (§22 cụm màn Nhân viên, `lmEmptyText`); ghi chú quyền xem đúng §7; mascot và tour cùng trạng thái với box (§43); một câu chung cho điểm vượt mức và hình thức xử lý (§27.3); thuật ngữ ở §19.1. Thai sản khóa ngoài luồng nộp trễ ở model (§12).
 - [x] **Hàng nút M-06, thai sản, tiêu đề tới lượt (16/12/2026):** hàng nút xếp theo mức quan trọng, mục để xem là chữ không khung (§40.3b); icon AI Summary hai ngôi sao ở M-05, M-06 (`PMSUi.aiIcon`); thai sản trước timeline QLTT chỉ một dòng; tới lượt vai đang xem thì tiêu đề `[Vai] cần hoàn thành đánh giá - hạn chót …` (§42).
 - [x] **Box trạng thái theo hạn của vai (16/12/2026):** vai của bước đang mở đã gửi thì mọi người xem thấy xanh `… đã hoàn thành … - còn chỉnh sửa tới 18:00 ngày …` (`PMSYer.doneTitle`), qua hạn mới `Đang chờ …`; bước của vai đang xem chưa mở thì không hiện việc của vai đó; mọi box nền nhạt, viền đậm hơn, bo bốn góc; nút `Chỉnh sửa` nền hồng; Lịch sử chỉnh sửa thành icon cạnh nút tải (`PMSUi.historyBtn`); mốc gửi có giờ, hạn có 18:00 (`atText`, `dueText`, `selfSentText`) (§42).
 - [x] **Một box trạng thái ở màn chi tiết (15/12/2026, góp ý UT H9):** Lưu ý gộp vào tầng dưới box; tông vàng khi chưa xong, xanh khi đã xong hoặc đã công bố (chốt 16/12/2026); bỏ Ngày làm cuối khỏi khối (đã có badge); câu nhân viên thấy gì vào cuối thẻ Đánh giá toàn diện.
@@ -140,7 +152,7 @@ Tài liệu gốc liên quan: `docs/shared/PMS_PRD_v1.md` §6, `docs/shared/PM P
   banner Đã công bố (§42). Box Lưu ý của QLTT báo Nhân viên còn thiếu loại mục tiêu nào trong thời gian Tự đánh giá (§48, 19/10/2026).
 - [x] **Tab Danh sách mục tiêu của E-05 (23/10/2026):** nhãn tab một mẫu chung `Cần thiết lập mục tiêu` cho mọi trường hợp thiếu
   mục tiêu (§18.4); tình huống `nv02` dựng tab từ mục tiêu của hồ sơ thay cho bản tĩnh, giữ `Thu hồi` và khối Lưu ý gốc
-  (`goalsFromData`, `PMSYer.goalTabFromData`, §27.1). Các tình huống khác chưa đổi.
+  (`goalsFromData`, `PMSYer.goalTabFromData`, §27.1). Từ 16/12/2026 áp thêm `nv03`, `nv04`.
 - [x] **Chỉnh sau UT, A1: bỏ tự đồng bộ điểm (15/12/2026):** cấp quản lý không đánh giá thì ô điểm chỉ để `—`, không
   tag (bỏ cả tag `Không có điểm HOD`), bỏ nhãn `(HR system)` ở mọi màn; QL cấp 2, HOD vẫn tự chấm khi cấp trước trống; popup Duyệt điểm cấp trước tách người
   cấp trước không chấm; QLTT cũng là QL cấp 2 thì điểm được điền sẵn vào cột QL cấp 2 khi bắt đầu timeline QL cấp 2, báo ở popup gửi
@@ -148,7 +160,7 @@ Tài liệu gốc liên quan: `docs/shared/PMS_PRD_v1.md` §6, `docs/shared/PM P
   từng người M-05 và popup gửi M-06); dấu cảnh báo vượt mức chuyển từ ô điểm
   sang cạnh tag nộp trễ (nay là `Nộp trễ n ngày`, 15/12/2026) ở cột Nhân viên (§9, §27.3).
 - [x] **Chỉnh sau UT, A2: HRBP đổi người đánh giá trong kỳ (15/12/2026):** người mới thấy và ghi đè kết quả người cũ; M-05 ghi
-  `(domain cũ)` dưới điểm, M-06 banner ghi `bởi Quản lý trước (domain)`, lịch sử ghi người lưu (`by`); `Y.scorer`,
+  `(domain cũ)` dưới điểm, M-06 banner ghi `bởi QLTT cũ (domain)`, lịch sử ghi người lưu (`by`); `Y.scorer`,
   `Y.prevPicScorer`, `picChanges` (§13.3). Tình huống mới `lm30`, `lm2-09`, `hod09` (hồ sơ `y18`, `y19`, `y20`). Noti đổi PIC làm sau.
 - [x] **Thanh demo sắp lại (15/12/2026):** một ô chọn tình huống chung cho E-05, M-05, M-06, nhóm theo vai rồi theo mốc, ◀ ▶ đi cả
   danh sách và tự đổi màn (§44.1). Domain người đánh giá ghi trong ngoặc đơn ở thẻ Đánh giá toàn diện, E-05 và popup M-05 (§48).

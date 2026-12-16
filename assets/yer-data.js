@@ -70,6 +70,13 @@
   ];
 
   /* ── 2. Thang điểm ──────────────────────────────────────── */
+  /* Tên viết tắt của bộ phận trên danh sách M-05 (góp ý UT E7, chị chốt 16/12/2026). Tên không có ở đây thì giữ nguyên.
+     Đây là bảng minh họa cho prototype; bản thật dùng mã bộ phận của HR. */
+  window.PMS_ORG_SHORT = {
+    'Backend': 'BE', 'Frontend': 'FE', 'Operations': 'Ops', 'Infrastructure': 'Infra',
+    'Backend Core': 'BE Core', 'Frontend Web': 'FE Web', 'Frontend App': 'FE App', 'Data Platform': 'Data PF',
+    'Payment Core': 'Pay Core', 'Service Quality': 'SQ', 'Merchant Support': 'MS', 'New Initiatives': 'NI'
+  };
   window.PMS_RATING_SCALE = [
     { v: 1, vi: 'Không đạt yêu cầu', en: 'Does Not Meet Expectations',
       dvi: 'Không đáp ứng kỳ vọng hiệu quả công việc ở hầu hết các mục tiêu hoặc tiêu chuẩn yêu cầu. Cần có sự cải thiện ngay lập tức và duy trì liên tục.',
@@ -365,7 +372,7 @@
     selfLog: [
       { type: 'submit', at: '2027-01-07', time: '16:20', overall: 4 },
       { type: 'reopen', at: '2027-01-09', time: '09:05' },
-      { type: 'resubmit', at: '2027-01-10', time: '14:40', overall: 4.5, changes: { overall: [4, 4.5], overallComment: true, goalScores: 1, goalScoresByType: { what: 1, dev: 0 }, howScores: 0, comments: ['what'] } }
+      { type: 'resubmit', at: '2027-01-10', time: '14:40', overall: 4.5 }
     ],
     self: ev('2027-01-10', { overall: { score: 4.5, comment: 'Nền tảng MLOps đã phục vụ ổn định nhiều mô hình và giảm chi phí vận hành đáng kể.' },
       comments: { what: 'Platform phục vụ 18 mô hình production, vượt mục tiêu 15.', dev: 'Hoàn thành nghiên cứu fine-tuning và chia sẻ nội bộ.', how: 'Chủ động chuẩn hóa quy trình cho cả nhóm.' } }),
@@ -669,6 +676,14 @@
     fillBlock(id, 'self', Y[id].self);
     fillBlock(id, 'lm', Y[id].lm);
   });
+  // e10 gửi lại ngày 10/01: ghi đủ bản trước và bản sau cho Lịch sử chỉnh sửa (§8.2), sau khi điểm mục tiêu đã được điền
+  (function () {
+    var re = Y.e10.selfLog[2], copy = function () { return JSON.parse(JSON.stringify(Y.e10.self)); };
+    re.after = copy(); re.before = copy();
+    re.before.overall = { score: 4, comment: 'Nền tảng MLOps đã phục vụ ổn định nhiều mô hình.' };
+    re.before.goalScores.g30 = 4;
+    re.before.comments.what = 'Platform phục vụ 15 mô hình production, đạt mục tiêu.';
+  })();
   Object.keys(MYR_SELF_NEW).forEach(function (id) { fillBlock(id, 'myrself', window.PMS_SELFEVAL[id]); });
   Object.keys(MYR_LM_NEW).forEach(function (id) { fillBlock(id, 'myrlm', window.PMS_LM1EVAL[id]); });
 
@@ -729,11 +744,11 @@
       vi: 'Thiếu mục tiêu công việc', en: 'Work goal missing',
       wvi: 'Vẫn tự đánh giá và lưu nháp được. Lưu nháp thì nhắc bổ sung mục tiêu; nút Gửi tự đánh giá bị khóa tới khi đủ mục tiêu. Tab Danh sách mục tiêu có mục tiêu công việc còn ở Nháp và mục tiêu phát triển Đã duyệt.',
       wen: 'The employee can still self-assess and save a draft. Saving reminds them to add the goal; submit stays locked until goals are complete. The Goal list tab shows the work goal still in Draft and the approved development goal.' },
-    { id: 'nv03', g: 'r-nv', sub: 'nv-self', emp: 'y1', role: 'nv', date: '2027-01-12', screen: 'E-05',
+    { id: 'nv03', g: 'r-nv', sub: 'nv-self', emp: 'y1', role: 'nv', date: '2027-01-12', screen: 'E-05', goalsFromData: true,
       vi: 'Thiếu mục tiêu phát triển', en: 'Development goal missing',
       wvi: 'Giống nv02 nhưng thiếu loại mục tiêu còn lại. Khối Lưu ý của tab Đánh giá cuối năm nói đúng loại còn thiếu.',
       wen: 'Same as nv02 with the other goal type missing. The note on the Year-End tab names the missing type.' },
-    { id: 'nv04', g: 'r-nv', sub: 'nv-self', emp: 'y11', role: 'nv', date: '2027-01-12', screen: 'E-05',
+    { id: 'nv04', g: 'r-nv', sub: 'nv-self', emp: 'y11', role: 'nv', date: '2027-01-12', screen: 'E-05', goalsFromData: true,
       vi: 'Thiếu cả hai loại mục tiêu', en: 'Both goal types missing',
       wvi: 'Chưa có mục tiêu nào được duyệt: hai bảng mục tiêu trống, vẫn chấm được Mục tiêu hành vi và điểm toàn diện để lưu nháp.',
       wen: 'No approved goals: both goal tables are empty, but behavioral goals and the overall rating can still be drafted.' },
@@ -752,7 +767,7 @@
       wen: 'The overdue box at reminder 2. The employee can fill in and save a draft right away; Submit stays locked until the goal is approved. The Goal list tab has no Withdraw.' },
     { id: 'nv07', g: 'r-nv', sub: 'nv-self', emp: 'e10', role: 'nv', date: '2027-01-14', screen: 'E-05',
       vi: 'Đã gửi tự đánh giá - còn chỉnh sửa được', en: 'Submitted - still editable',
-      wvi: 'Box xanh Bạn đã hoàn thành Tự đánh giá, chỉnh sửa được tới hết hạn; có nút Chỉnh sửa và icon Lịch sử chỉnh sửa.',
+      wvi: 'Box xanh Bạn đã hoàn thành Tự đánh giá, dòng dưới ghi có thể chỉnh sửa tới khi nào; có nút Chỉnh sửa và icon Lịch sử chỉnh sửa.',
       wen: 'Green box: self assessment completed, editable until the deadline; Edit button and edit history icon.' },
     { id: 'nv08', g: 'r-nv', sub: 'nv-after', emp: 'e10', role: 'nv', date: '2027-01-22', screen: 'E-05',
       vi: 'Đã gửi tự đánh giá - đã quá hạn chỉnh sửa', en: 'Submitted - editing closed',
@@ -766,6 +781,20 @@
       vi: 'Có mục tiêu đã đánh giá hoàn thành với Quản lý cũ', en: 'Goals already closed with the previous manager',
       wvi: 'Mục tiêu đã chốt hoàn thành có nhãn riêng, điểm đã khóa; cột Điểm QLTT ghi domain Quản lý cũ ngay dưới điểm.',
       wen: 'Closed goals carry their own label and a locked score; the manager column shows the previous manager domain under the score.' },
+    // Hết phiên làm việc (F1, chị chốt 16/12/2026). session: câu được gõ sẵn vào ô nhận xét đầu tiên, chưa lưu, rồi cảnh báo tự mở. acts null: rời tình huống thì xóa bản nháp đã tự lưu.
+    { id: 'nv27', g: 'r-nv', sub: 'nv-self', emp: 'e7', role: 'nv', date: '2027-01-12', screen: 'E-05',
+      session: { vi: 'Đã hoàn thành phần lớn kế hoạch của năm, còn một hạng mục chuyển sang quý sau.', en: 'Most of the plan for the year is done; one item moves to next quarter.' },
+      acts: { e7: { selfDraft: null } },
+      vi: 'Hết phiên khi đang nhập Tự đánh giá', en: 'Session expires while entering the self assessment',
+      wvi: 'Ô nhận xét đầu tiên được gõ sẵn, chưa lưu. Sau vài giây hiện Phiên làm việc sắp hết, đếm 20 giây (thật là 5 phút), báo nội dung sẽ tự động lưu nháp; bấm Lưu nháp và đăng nhập lại thì lưu luôn, quay lại đúng màn (prototype không có màn đăng nhập). Để hết giờ: nội dung được lưu nháp, chỉ còn nút Đăng nhập lại; bấm vào thì nội dung vẫn còn. Muốn xem lại bấm nút Sắp hết phiên.',
+      wen: 'The first comment is typed but not saved. A few seconds later the expiry warning counts down 20 seconds (5 minutes in production). Let it run out: the content is saved as a draft and only Sign in again remains; after that the content is still there. Use Session expiring to replay.' },
+    { id: 'nv28', g: 'r-nv', sub: 'nv-self', emp: 'e10', role: 'nv', date: '2027-01-14', screen: 'E-05',
+      session: { vi: 'Bổ sung: đã bàn giao tài liệu cho nhóm.', en: 'Added: handover documents delivered to the team.' },
+      acts: { e10: { selfEditing: { at: '2027-01-14' }, selfDraft: JSON.parse(JSON.stringify({ goalScores: Y.e10.self.goalScores || {}, howScores: Y.e10.self.howScores || [],
+        comments: Y.e10.self.comments || {}, overall: Y.e10.self.overall || {} })) } },
+      vi: 'Hết phiên khi đang sửa bản đã gửi', en: 'Session expires while editing a submitted version',
+      wvi: 'Nhân viên đang sửa bản đã gửi thì hết phiên: popup ghi nội dung đã được lưu nháp, chưa gửi lại. Đăng nhập lại vẫn ở chế độ chỉnh sửa, bản đã gửi trước đó vẫn có hiệu lực.',
+      wen: 'The session expires while editing a submitted version: the popup says the changes are saved but not resubmitted. After signing in the employee is still editing and the submitted version still stands.' },
     { id: 'nv11', g: 'r-nv', sub: 'nv-after', emp: 'e12', role: 'nv', date: '2027-03-04', screen: 'E-05',
       vi: 'Có nhận xét của Quản lý cấp 2 và Trưởng đơn vị', en: 'Comments from the second-level manager and HOD',
       wvi: 'Đã tự đánh giá, có điểm QLTT. Cuối trang có thêm ô nhận xét của Quản lý cấp 2 và Trưởng đơn vị, không hiện điểm của hai cấp này.',
@@ -823,9 +852,13 @@
       wen: 'Yellow box: nothing submitted after 4 reminders, the manager still reviews, due 08/02, plus the disciplinary measure; every field is locked.' },
     // Cùng hồ sơ với nv06 nhưng đã qua hạn nộp bổ sung. fresh: bản nháp làm thử ở nv06 không lọt sang đây.
     { id: 'nv21', g: 'r-nv', sub: 'nv-nosubmit', fresh: true, emp: 'y10', role: 'nv', date: '2027-02-05', screen: 'E-05',
-      vi: 'Không nộp sau 4 lần nhắc, thiếu mục tiêu: Không đánh giá', en: 'Not submitted after 4 reminders, goal missing: not evaluated',
-      wvi: 'Box Dừng quy trình, không có điểm. Lý do: không nộp sau 4 lần nhắc và còn thiếu mục tiêu phát triển; rồi hình thức xử lý.',
-      wen: 'The review stops with no rating. Reason: nothing submitted after 4 reminders and a missing development goal; then the measure.' },
+      vi: 'Không nộp sau 4 lần nhắc, thiếu mục tiêu: bổ sung tới hết hạn QLTT', en: 'Not submitted after 4 reminders, goal missing: can still be added until the manager deadline',
+      wvi: 'Box vàng: bạn cần bổ sung mục tiêu phát triển, hạn chót 08/02; QLTT duyệt rồi đánh giá; quá hạn thì quy trình trên hệ thống dừng; kèm hình thức xử lý. Tab Danh sách mục tiêu có nhãn và dải vàng.',
+      wen: 'Yellow box: add the missing development goal by 08/02; the manager approves it and reviews; otherwise the process stops in the system; plus the measure. The Goal list tab shows the label and the yellow strip.' },
+    { id: 'nv29', g: 'r-nv', sub: 'nv-nosubmit', fresh: true, emp: 'y10', role: 'nv', date: '2027-02-12', screen: 'E-05',
+      vi: 'Không nộp sau 4 lần nhắc, hết hạn QLTT vẫn thiếu mục tiêu: Không đánh giá', en: 'Not submitted after 4 reminders, goal still missing at the manager deadline: not evaluated',
+      wvi: 'Box Dừng quy trình, không có điểm. Lý do: không nộp sau 4 lần nhắc và QLTT không đánh giá trước 08/02; rồi hình thức xử lý.',
+      wen: 'The review stops with no rating. Reason: nothing submitted after 4 reminders and no manager review by 08/02; then the measure.' },
     { id: 'nv25', g: 'r-nv', sub: 'nv-nosubmit', emp: 'e2', role: 'nv', date: '2027-02-12', screen: 'E-05',
       vi: 'Không nộp sau 4 lần nhắc, QLTT không đánh giá: Không đánh giá', en: 'Not submitted after 4 reminders, no manager review: not evaluated',
       wvi: 'Box Dừng quy trình, không có điểm. Lý do: không nộp sau 4 lần nhắc và QLTT không đánh giá trước 08/02; rồi hình thức xử lý.',
@@ -838,7 +871,7 @@
        Tình huống M-05 không có sub. */
     { id: 'lm01', g: 'r-lm', sub: 'lm-pre', emp: 'e10', role: 'lm', date: '2027-01-14', screen: 'M-06', pair: 'nv07',
       vi: 'NV đã hoàn thành Tự đánh giá', en: 'Employee completed the self assessment',
-      wvi: 'Box xanh Nhân viên đã hoàn thành Tự đánh giá, còn chỉnh sửa tới 18/01. Chưa tới bước QLTT nên chưa báo chờ QLTT; QLTT chỉ xem.',
+      wvi: 'Box xanh Nhân viên đã hoàn thành Tự đánh giá, có thể chỉnh sửa tới 18/01. Chưa tới bước QLTT nên chưa báo chờ QLTT; QLTT chỉ xem.',
       wen: 'Green box: the employee completed the self assessment and can edit until 18/01. The manager step has not opened, so nothing awaits the manager; view only.' },
     { id: 'lm02', g: 'r-lm', sub: 'lm-pre', emp: 'y6', role: 'lm', date: '2027-01-08', screen: 'M-06', pair: 'nv09',
       vi: 'NV chưa hoàn thành Tự đánh giá, có LWD', en: 'Employee not self-assessed yet, last working day set',
@@ -852,6 +885,12 @@
       vi: 'NV đã hoàn thành Tự đánh giá, QLTT chưa đánh giá', en: 'Self assessment done, manager not reviewed yet',
       wvi: 'Luồng chuẩn: chấm từng mục tiêu, giá trị cốt lõi, nhận xét và điểm toàn diện. Bấm Gửi khi còn thiếu để xem popup thiếu thông tin và viền đỏ.',
       wen: 'Standard flow: rate each goal and core value, comment, then the overall rating. Submit with gaps to see the missing-info popup and red outlines.' },
+    { id: 'lm31', g: 'r-lm', sub: 'lm-in-std', emp: 'e1', role: 'lm', date: '2027-01-22', screen: 'M-06',
+      session: { vi: 'Hoàn thành đúng cam kết, chủ động xử lý các vấn đề phát sinh.', en: 'Delivered as committed and handled issues proactively.' },
+      acts: { e1: { lmDraft: null } },
+      vi: 'Hết phiên khi QLTT đang đánh giá', en: 'Session expires while the line manager is reviewing',
+      wvi: 'Như nv27 nhưng ở màn của QLTT: ô nhận xét đầu tiên được gõ sẵn, chưa lưu; hết phiên thì lưu nháp, đăng nhập lại nội dung vẫn còn.',
+      wen: 'Same as nv27 on the line manager screen: the first comment is typed but not saved; it is saved as a draft on expiry and still there after signing in.' },
     { id: 'lm05', g: 'r-lm', sub: 'lm-in-std', emp: 'y4', role: 'lm', date: '2027-01-20', screen: 'M-06',
       vi: 'NV có mục tiêu QLTT cũ đã đánh giá hoàn thành', en: 'Goals already closed by the former manager',
       wvi: 'Mục tiêu đã chốt có nhãn Đã đánh giá hoàn thành, điểm khóa, domain QLTT cũ dưới điểm; bấm vào dòng để xem popup hai lượt chấm.',
@@ -904,13 +943,13 @@
       vi: 'NV đã nộp bổ sung ở lần nhắc 4, cắt giảm thưởng', en: 'Late submission at reminder 4, bonus cut',
       wvi: 'Tầng dưới banner ghi hình thức cắt giảm thưởng và tạm hoãn; ô điểm không có khối giới hạn điểm.',
       wen: 'The lower tier shows the bonus cut and deferral; no cap notice on the rating.' },
-    { id: 'lm17', g: 'r-lm', sub: 'lm-in-late', emp: 'y10', role: 'lm', date: '2027-02-04', screen: 'M-06', pair: 'nv21',
-      vi: 'NV quá hạn sau 4 lần nhắc, thiếu mục tiêu: Không đánh giá', en: 'Not submitted, goal missing: not evaluated',
-      wvi: 'Khối vàng Dừng quy trình đánh giá cuối năm ở đầu; các khối mục tiêu và Đánh giá toàn diện vẫn hiện như hồ sơ thường nhưng chỉ để xem, nhóm mục tiêu phát triển trống.',
-      wen: 'A yellow Review stopped block on top; the goal and overall blocks still show as usual but view only, with an empty development group.' },
+    { id: 'lm17', g: 'r-lm', sub: 'lm-in-late', emp: 'y10', role: 'lm', date: '2027-02-05', screen: 'M-06', pair: 'nv21',
+      vi: 'NV quá hạn sau 4 lần nhắc, thiếu mục tiêu: QLTT nhắc, duyệt mục tiêu rồi đánh giá', en: 'Not submitted after 4 reminders, goal missing: the manager reminds, approves, then reviews',
+      wvi: 'Box vàng QLTT cần hoàn thành đánh giá, hạn chót 08/02: nhân viên còn thiếu mục tiêu phát triển, QLTT nhắc bổ sung, duyệt ở tab Danh sách mục tiêu rồi đánh giá; quá hạn thì quy trình trên hệ thống dừng; kèm hình thức xử lý.',
+      wen: 'Yellow box: the line manager needs to review by 08/02; a development goal is missing, so the manager reminds the employee, approves the goal, then reviews; otherwise the process stops in the system; plus the measure.' },
     { id: 'lm18', g: 'r-lm', sub: 'lm-in-done', emp: 'e10', role: 'lm', date: '2027-01-27', screen: 'M-06', pair: 'nv08',
       vi: 'QLTT đã gửi, còn thời gian chỉnh sửa', en: 'Review submitted, still editable',
-      wvi: 'Box xanh QLTT đã hoàn thành đánh giá, chỉnh sửa được tới 08/02. Bấm Chỉnh sửa để xem popup xác nhận và khối đang chỉnh sửa; icon Lịch sử chỉnh sửa cạnh nút tải.',
+      wvi: 'Box xanh QLTT đã hoàn thành đánh giá, có thể chỉnh sửa tới 08/02. Bấm Chỉnh sửa để xem popup xác nhận và khối đang chỉnh sửa; icon Lịch sử chỉnh sửa cạnh nút tải.',
       wen: 'Green box: the manager review is completed and editable until 08/02. Edit opens the confirmation and the editing block; the edit history icon sits next to download.' },
     { id: 'lm19', g: 'r-lm', sub: 'lm-in-done', emp: 'y16', role: 'lm', date: '2027-02-06', screen: 'M-06',
       vi: 'QLTT đã gửi trên hồ sơ nộp bổ sung', en: 'Review submitted on a late profile',
@@ -921,8 +960,8 @@
       wvi: 'Bấm Chỉnh sửa rồi Gửi lại đánh giá: popup xác nhận có dòng báo khi bắt đầu thời gian QL cấp 2 đánh giá, điểm toàn diện của QLTT được điền sẵn vào cột QL cấp 2. Popup Gửi đánh giá lần đầu cũng có dòng này.',
       wen: 'Click Edit then Resubmit review: the confirm popup says the overall rating is pre-filled in the second-level column when the second-level review opens. The first Submit popup has the same line.' },
     { id: 'lm30', g: 'r-lm', sub: 'lm-in-done', emp: 'y18', role: 'lm', date: '2027-02-02', screen: 'M-06',
-      vi: 'Đổi QLTT: Quản lý trước đã gửi', en: 'Line manager changed: previous manager submitted',
-      wvi: 'HRBP đổi QLTT ngày 30/01. Dòng phụ ghi Gửi lúc 16:30 ngày 27/01/2027 bởi Quản lý trước (huy.tran); QLTT mới bấm Chỉnh sửa để sửa và gửi lại, sau đó chỉ còn mốc gửi mới. Lịch sử chỉnh sửa ghi domain người gửi.',
+      vi: 'Đổi QLTT: QLTT cũ đã gửi', en: 'Line manager changed: previous manager submitted',
+      wvi: 'HRBP đổi QLTT ngày 30/01. Dòng phụ ghi Gửi lúc 16:30 ngày 27/01/2027 bởi QLTT cũ (huy.tran); QLTT mới bấm Chỉnh sửa thì box ghi điểm và nhận xét là của QLTT cũ, có thể giữ nguyên hoặc sửa; gửi lại thì chỉ còn mốc gửi mới. Lịch sử chỉnh sửa ghi domain người gửi.',
       wen: 'HRBP changed the line manager on 30/01. The banner says submitted on 27/01/2027 by the previous line manager (huy.tran); the new manager can Edit and resubmit.' },
     { id: 'lm20', g: 'r-lm', sub: 'lm-post', emp: 'e10', role: 'lm', date: '2027-02-09', screen: 'M-06',
       vi: 'QLTT đã gửi, hết thời gian chỉnh sửa', en: 'Review submitted, editing closed',
@@ -936,13 +975,17 @@
       vi: 'NV quá hạn sau 4 lần nhắc, QLTT không đánh giá trước hạn: Không đánh giá', en: 'Not submitted, no manager review by the deadline: not evaluated',
       wvi: 'Nhân viên không nộp bổ sung, đủ mục tiêu, nhưng QLTT không đánh giá tới hết 08/02: khối vàng Dừng quy trình đánh giá cuối năm, hồ sơ không có điểm nào; màn chỉ để xem.',
       wen: 'No late submission, goals complete, but no manager review by 08/02: a yellow Review stopped block, no rating at all; view only.' },
+    { id: 'lm32', g: 'r-lm', sub: 'lm-post', emp: 'y10', role: 'lm', date: '2027-02-09', screen: 'M-06', pair: 'nv29',
+      vi: 'NV quá hạn sau 4 lần nhắc, hết hạn QLTT vẫn thiếu mục tiêu: Không đánh giá', en: 'Goal still missing at the manager deadline: not evaluated',
+      wvi: 'Khối vàng Dừng quy trình đánh giá cuối năm: nhân viên không nộp và QLTT không đánh giá trước 08/02; kèm hình thức xử lý; màn chỉ để xem.',
+      wen: 'A yellow Review stopped block: nothing submitted and no manager review by 08/02; plus the measure; view only.' },
     { id: 'lm22', g: 'r-lm', sub: 'lm-post', emp: 'e1', role: 'lm', date: '2027-02-20', screen: 'M-06',
       vi: 'Quản lý cấp 2 đã đánh giá', en: 'Second-level manager has rated',
-      wvi: 'Box xanh QL cấp 2 đã hoàn thành đánh giá, còn chỉnh sửa tới 22/02; thẻ Đánh giá toàn diện có điểm và nhận xét của QL cấp 2, ô HOD còn trống.',
+      wvi: 'Box xanh QL cấp 2 đã hoàn thành đánh giá, có thể chỉnh sửa tới 22/02; thẻ Đánh giá toàn diện có điểm và nhận xét của QL cấp 2, ô HOD còn trống.',
       wen: 'Green box: the second-level review is completed and editable until 22/02; the overall card shows that review, the HOD panel is empty.' },
     { id: 'lm23', g: 'r-lm', sub: 'lm-post', emp: 'e1', role: 'lm', date: '2027-03-03', screen: 'M-06',
       vi: 'Trưởng đơn vị đã đánh giá', en: 'Head of department has rated',
-      wvi: 'Box xanh HOD đã hoàn thành đánh giá, còn chỉnh sửa tới 08/03. Thẻ Đánh giá toàn diện đủ bốn ô có điểm; Điểm cuối cùng vẫn là dấu gạch.',
+      wvi: 'Box xanh HOD đã hoàn thành đánh giá, có thể chỉnh sửa tới 08/03. Thẻ Đánh giá toàn diện đủ bốn ô có điểm; Điểm cuối cùng vẫn là dấu gạch.',
       wen: 'Green box: the HOD review is completed and editable until 08/03. All four panels have ratings; the final rating is still a dash.' },
     { id: 'lm24', g: 'r-lm', sub: 'lm-post', emp: 'e1', role: 'lm', date: '2027-04-06', screen: 'M-06',
       vi: 'Đã công bố kết quả', en: 'Results published',
@@ -962,7 +1005,7 @@
        Quản lý cấp 2 e5 (LWD), e6 (thai sản), e7 (nộp bổ sung lần 3); Trưởng đơn vị e8 đến e12. */
     { id: 'lm2-01', g: 'r-lm2', sub: 'lm2-pre', emp: 'e5', role: 'lm2', date: '2027-02-05', screen: 'M-06',
       vi: 'Quản lý cấp 2 chưa tới bước, QLTT đã gửi', en: 'Before the second-level step, manager submitted',
-      wvi: 'Box xanh QLTT đã hoàn thành đánh giá, còn chỉnh sửa tới 08/02. Chưa tới bước QL cấp 2 nên chưa báo chờ QL cấp 2.',
+      wvi: 'Box xanh QLTT đã hoàn thành đánh giá, có thể chỉnh sửa tới 08/02. Chưa tới bước QL cấp 2 nên chưa báo chờ QL cấp 2.',
       wen: 'Green box: the manager review is completed and editable until 08/02. The second-level step has not opened, so nothing awaits it.' },
     { id: 'lm2-02', g: 'r-lm2', sub: 'lm2-in', emp: 'e5', role: 'lm2', date: '2027-02-17', screen: 'M-06',
       vi: 'Quản lý cấp 2 chưa đánh giá, có điểm NV và QLTT', en: 'Not rated yet, employee and manager rated',
@@ -978,7 +1021,7 @@
       wen: 'The employee on maternity leave self-assessed anyway; the line manager panel stays empty.' },
     { id: 'lm2-05', g: 'r-lm2', sub: 'lm2-in', emp: 'e5', role: 'lm2', date: '2027-02-20', screen: 'M-06',
       vi: 'Quản lý cấp 2 đã đánh giá', en: 'Second-level rating saved',
-      wvi: 'Box xanh QL cấp 2 đã hoàn thành đánh giá, chỉnh sửa được tới 22/02; không có nút Chỉnh sửa vì QL cấp 2 sửa ở danh sách M-05.',
+      wvi: 'Box xanh QL cấp 2 đã hoàn thành đánh giá, có thể chỉnh sửa tới 22/02; nút Chỉnh sửa mở popup điểm ở danh sách M-05.',
       wen: 'Green box: the second-level review is completed and editable until 22/02; no Edit button, since it is edited in the M-05 list.' },
     { id: 'lm2-06', g: 'r-lm2', sub: 'lm2-post', emp: 'e6', role: 'lm2', date: '2027-02-23', screen: 'M-06',
       vi: 'Quản lý cấp 2 không đánh giá trước hạn', en: 'Second-level manager missed the deadline',
@@ -989,18 +1032,18 @@
       wvi: 'Ô điểm Quản lý cấp 2 để trống (—), không tag; hồ sơ vẫn đi tiếp.',
       wen: 'The second-level score stays empty (—), with no tag; the profile moves on.' },
     { id: 'lm2-09', g: 'r-lm2', sub: 'lm2-list', emp: 'y19', role: 'lm2', date: '2027-02-16', screen: 'M-05',
-      vi: 'Đổi QL cấp 2: QL cấp 2 trước đã lưu điểm', en: 'Second level changed: previous manager rated',
-      wvi: 'Đoàn Minh Tuấn: ô điểm QL cấp 2 là 3.5, dưới ghi (long.pham). QL cấp 2 mới bấm ô để sửa; lưu xong thì dòng domain mất, Lịch sử chỉnh sửa trong popup ghi domain từng lần lưu.',
+      vi: 'Đổi QL cấp 2: QL cấp 2 cũ đã lưu điểm', en: 'Second level changed: previous manager rated',
+      wvi: 'Đoàn Minh Tuấn: ô điểm QL cấp 2 là 3.5, dưới ghi (long.pham), rê chuột thấy là điểm của QL cấp 2 cũ. Bấm nút nhận xét: popup ghi điểm và nhận xét là của QL cấp 2 cũ. QL cấp 2 mới chọn điểm khác thì dòng domain mất, nhận xét cũ vẫn ghi của người cũ.',
       wen: 'Đoàn Minh Tuấn: the second-level score is 3.5 with (long.pham) below. The new manager clicks to edit; after saving the domain line goes away.' },
     { id: 'lm2-08', g: 'r-lm2', sub: 'lm2-list', emp: 'y17', role: 'lm2', date: '2027-02-12', screen: 'M-05',
       vi: 'QLTT cũng là Quản lý cấp 2: điểm được điền sẵn', en: 'Line manager is also second level: rating pre-filled',
-      wvi: 'Hồ Minh Khang: khi bắt đầu thời gian QL cấp 2 đánh giá, điểm QLTT được điền sẵn vào cột Quản lý cấp 2, không có nhãn. Bấm ô điểm để sửa tới hết hạn Quản lý cấp 2.',
+      wvi: 'Hồ Minh Khang: khi bắt đầu thời gian QL cấp 2 đánh giá, điểm QLTT được điền sẵn vào cột Quản lý cấp 2, không có nhãn. Bấm ô điểm để chọn điểm khác tới hết hạn QL cấp 2.',
       wen: 'Hồ Minh Khang: after the line manager deadline the rating is copied to the second-level column, with no label. Click the score to edit it until the second-level deadline.' },
 
     /* ── Trưởng đơn vị ── */
     { id: 'hod01', g: 'r-hod', sub: 'hod-pre', emp: 'e12', role: 'hod', date: '2027-02-20', screen: 'M-06',
       vi: 'Trưởng đơn vị chưa tới bước, Quản lý cấp 2 đã đánh giá', en: 'Before the HOD step, second level rated',
-      wvi: 'Box xanh QL cấp 2 đã hoàn thành đánh giá, còn chỉnh sửa tới 22/02. Chưa tới bước HOD nên chưa báo chờ HOD; ô HOD còn trống.',
+      wvi: 'Box xanh QL cấp 2 đã hoàn thành đánh giá, có thể chỉnh sửa tới 22/02. Chưa tới bước HOD nên chưa báo chờ HOD; ô HOD còn trống.',
       wen: 'Green box: the second-level review is completed and editable until 22/02. The HOD step has not opened; the HOD panel is empty.' },
     { id: 'hod02', g: 'r-hod', sub: 'hod-in', emp: 'e12', role: 'hod', date: '2027-02-24', screen: 'M-06',
       vi: 'Trưởng đơn vị chưa đánh giá, có điểm NV, QLTT và Quản lý cấp 2', en: 'Not rated yet, all lower levels rated',
@@ -1008,7 +1051,7 @@
       wen: 'The second-level completed banner; four panels with an empty HOD panel; view only.' },
     { id: 'hod03', g: 'r-hod', sub: 'hod-in', emp: 'e12', role: 'hod', date: '2027-02-27', screen: 'M-06',
       vi: 'Trưởng đơn vị đã đánh giá', en: 'HOD rating saved',
-      wvi: 'Box xanh HOD đã hoàn thành đánh giá, chỉnh sửa được tới 08/03; không có nút Chỉnh sửa vì HOD sửa ở danh sách M-05.',
+      wvi: 'Box xanh HOD đã hoàn thành đánh giá, có thể chỉnh sửa tới 08/03; nút Chỉnh sửa mở popup điểm ở danh sách M-05.',
       wen: 'Green box: the HOD review is completed and editable until 08/03; no Edit button, since it is edited in the M-05 list.' },
     { id: 'hod04', g: 'r-hod', sub: 'hod-post', emp: 'e10', role: 'hod', date: '2027-03-09', screen: 'M-06',
       vi: 'Trưởng đơn vị không đánh giá trước hạn', en: 'HOD missed the deadline',
@@ -1030,8 +1073,8 @@
        phần nộp bổ sung chỉ ghi trong `acts` của tình huống này: thanh demo ghi vào khi chọn tình huống, gỡ khi sang tình huống
        khác (yer-demo.js, scenarioActs). null là xóa thao tác đó để duyệt lại từ đầu. */
     { id: 'hod09', g: 'r-hod', sub: 'hod-list', emp: 'y20', role: 'hod', date: '2027-03-02', screen: 'M-05',
-      vi: 'Đổi HOD: HOD trước đã lưu điểm', en: 'HOD changed: previous HOD rated',
-      wvi: 'Trịnh Bảo Ngọc: ô điểm HOD là 4, dưới ghi (minh.le). HOD mới bấm ô để sửa; lưu xong thì dòng domain mất.',
+      vi: 'Đổi HOD: HOD cũ đã lưu điểm', en: 'HOD changed: previous HOD rated',
+      wvi: 'Trịnh Bảo Ngọc: ô điểm HOD là 4, dưới ghi (minh.le), rê chuột thấy là điểm của HOD cũ. Bấm nút nhận xét: popup ghi điểm và nhận xét là của HOD cũ; HOD mới sửa được.',
       wen: 'Trịnh Bảo Ngọc: the HOD score is 4 with (minh.le) below. The new HOD clicks to edit; after saving the domain line goes away.' },
     { id: 'hod08', g: 'r-hod', sub: 'hod-list', emp: 'e9', role: 'hod', date: '2027-03-01', screen: 'M-05',
       vi: 'Nhiều nhân viên vượt điểm trần', en: 'Several employees above the cap',
