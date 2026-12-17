@@ -3,7 +3,7 @@
    Dùng ở TX-05 (danh sách) và TX-06 (chi tiết). Dữ liệu ở assets/talent-data.js.
    Spec: docs/modules/talent/TALENT-SPEC.md
    1. Overall Potential (Potential tổng) theo ma trận Learning Agility x Aspiration (TALENT-SPEC §4)
-   2. Kết quả Graduate theo ma trận Performance x Potential (§5), Grade 2 bắt buộc justification (§6)
+   2. Kết quả tốt nghiệp theo ma trận Performance x Potential (§5), quản lý chọn lại được, lý do lựa chọn (§6)
    3. Lịch, trạng thái, quyền sửa theo timeline từng vai, không có nộp trễ (§3, §7)
    4. Lưu bài đánh giá của demo trên trình duyệt (vùng riêng `pms.talent.v1`)
 ═══════════════════════════════════════════════════════════ */
@@ -26,30 +26,45 @@
     return POT_MATRIX[la][asp];
   }
 
+  /* Định nghĩa Potential: nguyên văn bản tiếng Việt của tài liệu `MMTL - Graduation Decision Matrix` (chị chốt 17/12/2026, thay bản
+     tiếng Anh của slide). `pot` là Overall Potential: QL2, HOD chọn thẳng mức tổng nên cần định nghĩa riêng. */
   var CRITERIA = {
     la: {
-      name: 'Learning Agility', dim: 'Head',
-      measures: 'Ability to learn quickly, adapt, and transfer learning into new situations.',
-      behaviours: ['Learns quickly and transfers learning to new/ increasingly complex work', 'Applies feedback effectively', 'Adapts to ambiguity and change'],
+      name: 'Khả năng học hỏi và thích ứng', en: 'Learning Agility',
+      measures: 'Khả năng tiếp thu nhanh, thích ứng với thay đổi và vận dụng những gì đã học vào các tình huống mới.',
+      behaviours: ['Tiếp thu nhanh và áp dụng kiến thức, kinh nghiệm vào công việc mới hoặc có độ phức tạp cao hơn.',
+        'Tiếp nhận và vận dụng phản hồi hiệu quả để cải thiện kết quả công việc.',
+        'Thích ứng khi công việc có sự thay đổi hoặc khi thông tin, yêu cầu chưa rõ ràng.'],
       levels: {
-        high: 'Quickly learns from new experiences and applies learning to new or increasingly complex work, responds effectively to feedback to improve performance, and adapts effectively to ambiguity and change.',
-        mid: 'Learns from new experiences and applies learning to similar or new work with some guidance, applies feedback with occasional coaching, and adapts to ambiguity and change after an adjustment period.',
-        low: 'Struggles to learn from new experiences or apply learning to new or increasingly complex work, shows limited improvement from feedback, and has difficulty adapting to ambiguity and change.'
+        high: 'Nhanh chóng rút ra bài học từ những trải nghiệm mới và vận dụng hiệu quả vào công việc mới hoặc phức tạp hơn. Biết cách áp dụng phản hồi để cải thiện kết quả công việc. Thích ứng tốt với những thay đổi và tình huống chưa rõ ràng.',
+        mid: 'Rút ra được bài học từ những trải nghiệm mới và có thể áp dụng vào công việc tương tự hoặc công việc mới với một số hướng dẫn. Biết vận dụng phản hồi và đôi khi cần thêm sự hỗ trợ từ quản lý. Có thể thích ứng với thay đổi sau một khoảng thời gian điều chỉnh.',
+        low: 'Còn gặp khó khăn trong việc rút ra bài học hoặc vận dụng kinh nghiệm vào công việc mới, phức tạp hơn. Mức độ cải thiện sau khi nhận phản hồi còn hạn chế. Gặp khó khăn khi thích ứng với thay đổi hoặc tình huống chưa rõ ràng.'
       }
     },
     asp: {
-      name: 'Aspiration', dim: 'Heart',
-      measures: 'Motivation to grow, take on greater responsibility, and create broader impact.',
-      behaviours: ['Seeks feedback, development opportunities and stretch assignments', 'Demonstrates ownership beyond assigned work', 'Shows resilience and persistence through challenges'],
+      name: 'Khát vọng phát triển', en: 'Aspiration',
+      measures: 'Động lực phát triển bản thân, đảm nhận trách nhiệm lớn hơn và tạo ra những đóng góp có phạm vi ảnh hưởng rộng hơn.',
+      behaviours: ['Chủ động tìm kiếm phản hồi, cơ hội phát triển và những nhiệm vụ mang tính thử thách.',
+        'Thể hiện tinh thần trách nhiệm ngoài phạm vi công việc được giao.',
+        'Kiên trì và giữ vững nỗ lực khi đối mặt với khó khăn.'],
       levels: {
-        high: 'Consistently seeks stretch assignments, demonstrates ownership beyond assigned responsibilities, and remains resilient and persistent in overcoming challenges.',
-        mid: 'Willingly takes on stretch assignments when encouraged, demonstrates ownership of assigned responsibilities, and remains resilient through most challenges with occasional support.',
-        low: 'Rarely seeks stretch assignments, limits ownership to assigned responsibilities, and struggles to remain resilient and persistent when facing challenges.'
+        high: 'Thường xuyên chủ động tìm kiếm những nhiệm vụ mang tính thử thách. Sẵn sàng đảm nhận trách nhiệm ngoài phạm vi công việc được giao. Kiên trì, chủ động tìm cách vượt qua khó khăn và theo đuổi mục tiêu đến cùng.',
+        mid: 'Sẵn sàng đảm nhận những nhiệm vụ mang tính thử thách khi được khuyến khích. Thể hiện tinh thần trách nhiệm đối với công việc được giao. Duy trì nỗ lực trước phần lớn khó khăn và đôi khi cần thêm sự hỗ trợ.',
+        low: 'Ít chủ động tìm kiếm những nhiệm vụ mang tính thử thách. Chủ yếu tập trung vào phạm vi trách nhiệm được giao. Còn gặp khó khăn trong việc duy trì nỗ lực và sự kiên trì khi đối mặt với trở ngại.'
+      }
+    },
+    pot: {
+      name: 'Tiềm năng phát triển tổng thể', en: 'Overall Potential',
+      levels: {
+        high: 'Thể hiện nhất quán cả khả năng học hỏi, thích ứng nhanh và động lực phát triển mạnh mẽ. Nhanh chóng vận dụng kiến thức, kinh nghiệm và phản hồi vào những tình huống mới hoặc phức tạp hơn. Chủ động tìm kiếm và đảm nhận trách nhiệm lớn hơn, cho thấy tiềm năng phát triển nhanh và vượt ra ngoài phạm vi công việc hiện tại.',
+        mid: 'Thể hiện khả năng và động lực phát triển, dù mức độ thể hiện có thể khác nhau tùy tình huống. Có khả năng vận dụng những điều đã học và phản hồi vào công việc, tiếp nhận trách nhiệm mới khi có sự hướng dẫn phù hợp. Có tiềm năng từng bước đảm nhận công việc phức tạp hơn khi tiếp tục được đào tạo và hỗ trợ.',
+        low: 'Khả năng học hỏi, thích ứng và/hoặc động lực đảm nhận trách nhiệm lớn hơn còn hạn chế, dù đã có cơ hội, phản hồi và sự hỗ trợ phù hợp. Cần nhiều sự hướng dẫn để vận dụng những điều đã học, thích ứng với tình huống mới hoặc chủ động đảm nhận thử thách. Cần tiếp tục củng cố năng lực hoặc động lực phát triển trước khi mở rộng phạm vi trách nhiệm.'
       }
     }
   };
+  function critName(key) { return CRITERIA[key].name + ' (' + CRITERIA[key].en + ')'; }
 
-  /* ── 2. Graduate ──────────────────────────────────────── */
+  /* ── 2. Kết quả tốt nghiệp ──────────────────────────────────────── */
   // Ba dải Performance của ma trận: 1.0 - 2.5, 3.0 - 4.0, 4.5 - 5.0 (điểm toàn diện đi theo bước 0.5)
   var PERF_BANDS = [
     { key: 'low', label: '1.0 - 2.5', min: 1, max: 2.5 },
@@ -63,11 +78,11 @@
     if (v < 4.5) return 'mid';
     return 'high';
   }
-  // Tên kết quả: Fail, Graduate - Grade 1, Graduate - Grade 2 (chị đổi 13/12/2026, thay cách viết của HR `Recommended for Grade 2`)
+  // Tên kết quả: Not pass, Pass - Grade 1, Pass - Grade 2 (chị đổi 17/12/2026, thay `Fail`, `Graduate - Grade …`)
   var GRAD = {
-    fail: { key: 'fail', label: 'Fail', short: 'Fail' },
-    g1: { key: 'g1', label: 'Graduate - Grade 1', short: 'Grade 1' },
-    g2: { key: 'g2', label: 'Graduate - Grade 2', short: 'Grade 2' }
+    fail: { key: 'fail', label: 'Not pass', short: 'Not pass' },
+    g1: { key: 'g1', label: 'Pass - Grade 1', short: 'Grade 1' },
+    g2: { key: 'g2', label: 'Pass - Grade 2', short: 'Grade 2' }
   };
   function graduation(perf, pot) {
     var band = perfBand(perf);
@@ -76,15 +91,29 @@
     if (band === 'high' && pot === 'high') return 'g2';
     return 'g1';
   }
-  function needsJustification(gradKey) { return gradKey === 'g2'; }
+  var GRAD_KEYS = ['fail', 'g1', 'g2'];
+  /* Kết quả theo ma trận, quản lý tự chọn lại được (chị chốt 17/12/2026). Lý do lựa chọn kết quả bắt buộc khi kết quả chọn khác ma trận,
+     hoặc khi là Grade 2 (rule Grade 2 của HR, §6). Nhận kết quả của resultOf. */
+  function needsReason(r) { return !!(r && r.grad && (r.manual || r.grad === 'g2')); }
 
-  /* Kết quả của một bài đánh giá cấp quản lý: Perf, hai tiêu chí, Overall Potential, Graduate */
+  /* Kết quả của một bài đánh giá cấp quản lý: Perf, hai tiêu chí, Overall Potential, kết quả tốt nghiệp */
   /* QLTT chấm hai tiêu chí, Overall Potential tự tính theo ma trận; QL2 và HOD chấm thẳng Overall Potential (chị chốt 13/12/2026) */
   function resultOf(entry) {
     if (!entry) return null;
     var pot = POT_MATRIX[entry.pot] ? entry.pot : potential(entry.la, entry.asp);
     var perf = entry.perf == null || entry.perf === '' ? null : Number(entry.perf);
-    return { perf: perf, la: entry.la || null, asp: entry.asp || null, pot: pot, grad: graduation(perf, pot) };
+    // auto: kết quả theo ma trận; gradPick: kết quả quản lý tự chọn, chỉ tính khi đã có kết quả ma trận và khác nó
+    var auto = graduation(perf, pot);
+    var manual = !!(auto && GRAD[entry.gradPick] && entry.gradPick !== auto);
+    return { perf: perf, la: entry.la || null, asp: entry.asp || null, pot: pot, auto: auto, manual: manual, grad: manual ? entry.gradPick : auto };
+  }
+  /* Đổi một ô đầu vào (perf, la, asp, pot): kết quả ma trận đổi thì bỏ lựa chọn tay cũ để kết quả chạy lại theo ma trận; kết quả ma trận
+     không đổi thì giữ lựa chọn tay. */
+  function setInput(entry, key, value) {
+    var before = resultOf(entry).auto;
+    entry[key] = value;
+    if (resultOf(entry).auto !== before) entry.gradPick = null;
+    return entry;
   }
 
   /* ── 3. Lịch, vai, trạng thái ─────────────────────────── */
@@ -255,7 +284,7 @@
     return out('none', '');
   }
 
-  /* Bước tiếp theo của hồ sơ, cho dòng `Tiếp theo:` ở banner TX-06 (cùng cách Y.nextStep của E-05, chị góp ý 13/12/2026):
+  /* Bước tiếp theo của hồ sơ, cho box trạng thái TX-06 (statusBox, cùng cách Y.nextStep của YER):
      cấp đầu tiên chưa gửi mà bước của cấp đó chưa kết thúc; hết các cấp thì chờ công bố. Câu chữ cùng nhãn cột Trạng thái. */
   function nextStep(p) {
     if (!p || p.published) return null;
@@ -269,19 +298,66 @@
     return { key: 'publish', label: 'Chờ công bố kết quả', login: null };
   }
 
+  /* ── Box trạng thái đầu tab TX-06 (chị chốt 17/12/2026: như box trạng thái của YER, YER-SPEC §42) ──
+     Một box duy nhất, chỉ nói về bước đang diễn ra, theo vai đang xem:
+     - vai đang tới lượt, chưa xong: việc cần làm và hạn chót (vàng, `guide` bật để màn dựng câu hướng dẫn đánh giá);
+     - vai của bước đang mở đã gửi: `[Vai] đã hoàn thành đánh giá`, `Có thể chỉnh sửa tới …` (xanh, mọi người xem đều thấy);
+     - còn lại: đang chờ ai, hạn chót; xanh nếu người xem đã xong việc của mình, chưa xong thì vàng.
+     Không nhắc bước đã qua, không ghi ngày gửi. Trả chữ thô, màn tự escape. */
+  function due(key) { return '18:00 ngày ' + fmt(step(key).to); }
+  function statusBox(viewer, p) {
+    var out = { tone: p[viewer] ? 'done' : 'wait', title: '', sub: [], guide: false, scores: true };
+    if (p.published) {
+      out.tone = 'done';
+      out.title = 'Đã công bố kết quả Đánh giá cuối kỳ ' + (D.program || '');
+      out.sub.push('Ngày công bố: ' + fmt(step('publish').from));
+      return out;
+    }
+    if (p.phase === 'not-open' || (p.phase === 'self' && !p.self)) {
+      out.scores = false; // Chưa có điểm nào
+      out.title = p.phase === 'not-open' ? 'Đánh giá cuối kỳ mở từ ngày ' + fmt(step('self').from)
+        : p.noSelf ? 'Nhân viên không Tự đánh giá cuối kỳ' : 'Nhân viên chưa Tự đánh giá - hạn chót ' + due('self');
+      return out;
+    }
+    // Vai của bước đang mở đã gửi: còn sửa được tới hết hạn, chưa báo chờ cấp kế tiếp
+    var ph = p.phase;
+    if (p[ph] && stepState(ph, p.now) === 'open') {
+      out.tone = 'done';
+      out.title = ph === 'self' ? 'Nhân viên đã hoàn thành Tự đánh giá' : ROLE_SHORT[ph] + ' đã hoàn thành đánh giá';
+      out.sub.push('Có thể chỉnh sửa tới ' + due(ph));
+      return out;
+    }
+    var nx = nextStep(p);
+    if (nx.key === 'publish') {
+      out.title = 'Đang chờ công bố kết quả - ngày ' + fmt(step('publish').from);
+    } else if (stepState(nx.key, p.now) === 'future') {
+      // Khoảng nghỉ giữa hai bước: chưa ai phải chờ ai, chỉ nói bước vừa xong và ngày mở bước kế
+      var last = p.hod ? 'hod' : p.lm2 ? 'lm2' : p.lm ? 'lm' : 'self';
+      out.title = last === 'self' ? (p.self ? 'Nhân viên đã hoàn thành Tự đánh giá' : 'Nhân viên không Tự đánh giá cuối kỳ')
+        : ROLE_SHORT[last] + ' đã hoàn thành đánh giá';
+      out.sub.push(ROLE_SHORT[nx.key] + ' đánh giá từ ngày ' + fmt(step(nx.key).from));
+    } else if (nx.key === viewer) {
+      out.tone = 'act';
+      out.guide = true;
+      out.title = ROLE_SHORT[viewer] + ' cần hoàn thành đánh giá - hạn chót ' + due(viewer);
+      out.sub.push('Sau khi gửi đánh giá, ' + ROLE_SHORT[viewer] + ' có thể chỉnh sửa cho tới hạn chót.');
+      if (p.noSelf) out.sub.push('Nhân viên không Tự đánh giá trong thời hạn.');
+    } else {
+      out.title = 'Đang chờ ' + ROLE_SHORT[nx.key] + (nx.login ? ' (' + nx.login + ')' : '') + ' đánh giá - hạn chót ' + due(nx.key);
+    }
+    return out;
+  }
+
   /* Quyền sửa: chỉ trong timeline của chính vai, sửa nhiều lần tới hết hạn (giữ rule timeline của YER).
-     QL2 và HOD chỉ mở khi đã có bài của QLTT. */
+     Cấp trước không đánh giá thì cấp sau vẫn đánh giá trong bước của mình (chị chốt 17/12/2026). */
   function canEdit(role, p) {
-    if (stepState(role, p.now) !== 'open') return false;
-    if ((role === 'lm2' || role === 'hod') && !p.lm) return false;
-    return true;
+    return stepState(role, p.now) === 'open';
   }
   function lockReason(role, p) {
     var s = step(role);
     var st = stepState(role, p.now);
     if (st === 'future') return 'Bước đánh giá của ' + ROLE_NAME[role] + ' mở từ ' + fmt(s.from) + '.';
     if (st === 'closed') return 'Bước đánh giá của ' + ROLE_NAME[role] + ' đã kết thúc lúc 18:00 ngày ' + fmt(s.to) + '.';
-    if (!p.lm) return 'Chỉ mở sau khi Quản lý trực tiếp gửi đánh giá.';
     return '';
   }
   // Màu trạng thái: hồng khi đang chờ đúng vai đang xem và vai đó làm được ngay; xanh khi đã công bố; còn lại xám
@@ -299,7 +375,7 @@
 
   function hasText(v) { return String(v || '').replace(/<[^>]*>/g, '').trim().length > 0; }
   /* Các ô còn thiếu trước khi gửi. QLTT chấm từng mục tiêu và nhận xét từng nhóm như YER, chấm hai tiêu chí Potential
-     kèm nhận xét. QL2, HOD chấm Điểm toàn diện và Overall Potential, hai ô nhận xét tùy chọn. Grade 2 bắt buộc justification. */
+     kèm một nhận xét chung. QL2, HOD chấm Điểm toàn diện và Overall Potential, hai ô nhận xét tùy chọn. Lý do lựa chọn kết quả: needsReason. */
   function missing(role, p, d) {
     var out = [];
     d = d || {};
@@ -315,16 +391,16 @@
     // Nhận xét toàn diện bắt buộc với QLTT; QL2, HOD không bắt buộc (chị chốt 13/12/2026)
     if (role === 'lm' && !hasText(d.perfComment)) out.push({ key: 'perfComment', label: 'Nhận xét toàn diện (Performance)' });
     if (role === 'lm') {
-      if (!d.la) out.push({ key: 'la', label: 'Đánh giá Learning Agility' });
-      if (!hasText(d.laComment)) out.push({ key: 'laComment', label: 'Nhận xét Learning Agility' });
-      if (!d.asp) out.push({ key: 'asp', label: 'Đánh giá Aspiration' });
-      if (!hasText(d.aspComment)) out.push({ key: 'aspComment', label: 'Nhận xét Aspiration' });
+      if (!d.la) out.push({ key: 'la', label: 'Đánh giá ' + critName('la') });
+      if (!d.asp) out.push({ key: 'asp', label: 'Đánh giá ' + critName('asp') });
+      // Một nhận xét chung cho Potential, thay hai nhận xét riêng (chị chốt 17/12/2026)
+      if (!hasText(d.potComment)) out.push({ key: 'potComment', label: 'Nhận xét chung về Potential' });
     } else {
       if (!d.pot) out.push({ key: 'pot', label: 'Overall Potential' });
       // Nhận xét Overall Potential của QL2, HOD không bắt buộc (chị chốt 13/12/2026)
     }
     var r = resultOf(d);
-    if (r && needsJustification(r.grad) && !hasText(d.justification)) out.push({ key: 'justification', label: 'Justification cho kết quả Graduate - Grade 2' });
+    if (needsReason(r) && !hasText(d.justification)) out.push({ key: 'justification', label: 'Lý do lựa chọn kết quả ' + GRAD[r.grad].label });
     return out;
   }
 
@@ -349,12 +425,12 @@
     data: D,
     LEVELS: LEVELS, LEVEL_LABEL: LEVEL_LABEL, POT_MATRIX: POT_MATRIX, CRITERIA: CRITERIA,
     PERF_BANDS: PERF_BANDS, GRAD: GRAD, ROLES: ROLES, ROLE_NAME: ROLE_NAME, ROLE_SHORT: ROLE_SHORT,
-    potential: potential, perfBand: perfBand, graduation: graduation, needsJustification: needsJustification, resultOf: resultOf,
+    potential: potential, perfBand: perfBand, graduation: graduation, GRAD_KEYS: GRAD_KEYS, needsReason: needsReason, resultOf: resultOf, setInput: setInput, critName: critName,
     step: step, stepState: stepState, stepDueText: stepDueText, phase: phase, published: published, fmt: fmt,
     trainee: trainee, manager: manager, personText: personText, initials: initials,
     session: session, setSession: setSession, acts: acts, saveEntry: saveEntry, saveDraft: saveDraft, draftOf: draftOf, resetTrainee: resetTrainee, resetAll: resetAll,
     profile: profile, relation: relation, rolesOf: rolesOf, roster: roster,
-    status: status, nextStep: nextStep, statusTone: statusTone, rosterRank: rosterRank, canEdit: canEdit, lockReason: lockReason,
+    status: status, nextStep: nextStep, statusBox: statusBox, statusTone: statusTone, rosterRank: rosterRank, canEdit: canEdit, lockReason: lockReason,
     missing: missing, asEmployees: asEmployees
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PMSTalent;

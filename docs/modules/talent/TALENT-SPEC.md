@@ -1,6 +1,7 @@
 # TALENT-SPEC - Đánh giá cuối kỳ trainee MoMo Talent 2026 (vai Quản lý)
 
 Nguồn: slide `Final review for MoMo Talent 2026` (HR-L&OD, 07/2026, Drive) và yêu cầu của chị ngày 13/12/2026.
+Định nghĩa Potential và hai ma trận: tài liệu `[Eng-Viet] MMTL - Graduation Decision Matrix` trên Drive, bản tiếng Việt (chị chốt 17/12/2026).
 Luật tính nằm ở `assets/talent-model.js`, dữ liệu ở `assets/talent-data.js`. Màn chỉ render (DS §20.1).
 
 ## 1. Phạm vi
@@ -34,7 +35,8 @@ Luật tính nằm ở `assets/talent-model.js`, dữ liệu ở `assets/talent-
     Chọn tình huống vẫn ở TX-06 (đổi người đăng nhập, ngày, trainee). Mở TX-06 từ danh sách thì ô ghi `Chọn tình huống`.
   - Các tình huống đi theo Nguyễn Hoàng Sơn qua từng cấp (QLTT chưa tới bước, QLTT đánh giá, QL2 chưa tới bước, QL2 đánh giá,
     HOD chưa tới bước, HOD đánh giá khi QL2 không đánh giá, đã công bố), thêm ca riêng: trainee không tự đánh giá (Lê Nam Tuyên),
-    QLTT và QL2 cho Fail (Trần Phú Khang), Grade 2 (Nguyễn Trần Ngân Hà).
+    QLTT và QL2 cho Not pass (Trần Phú Khang), Grade 2 (Nguyễn Trần Ngân Hà), QLTT chọn kết quả khác ma trận (Đoàn Phương Linh, `lm2-04`),
+    QLTT không đánh giá (Lê Tú Quyên, `lm2-05`).
   - Chuyển tình huống **giữ** dữ liệu đã nhập để thấy cấp sau nhận kết quả của cấp trước (bài chỉ hiện khi ngày gửi không sau ngày đang xem).
     `Làm lại tình huống` xóa thao tác trên trainee đang xem (`PMSTalent.resetTrainee`), `Đặt lại tất cả` xóa mọi thao tác.
   - `Ẩn (D)` hoặc phím D ẩn thanh; nút `Demo` ở góc phải mở lại. Nhóm nút nổi của TX-06 nằm trên thanh demo.
@@ -52,14 +54,18 @@ Luật tính nằm ở `assets/talent-model.js`, dữ liệu ở `assets/talent-
 - **Không áp dụng nộp trễ**: trainee bắt buộc đúng hạn. Hết bước Tự đánh giá mà chưa gửi thì là `Không tự đánh giá`
   (cột Điểm Perf. của NV ghi chữ này), phần của nhân viên khóa, QLTT vẫn đánh giá bình thường.
 - Giữ rule timeline của YER: mỗi vai chỉ đánh giá và chỉnh sửa trong timeline của mình, sửa nhiều lần tới hết hạn.
-  QL2 và HOD chỉ mở khi đã có bài của QLTT.
+  Cấp trước không đánh giá trong thời hạn thì cấp sau **vẫn đánh giá được** trong bước của mình (chị chốt 17/12/2026, áp dụng khi QLTT không đánh
+  giá, thay rule cũ chỉ mở khi có bài của QLTT); ô của cấp không đánh giá để `—`, kết quả cuối lấy cấp cao nhất đã đánh giá (§5).
 
 ## 4. Potential
 
-- **QLTT** chấm hai tiêu chí, mỗi tiêu chí chọn High, Mid hoặc Low, kèm **nhận xét bắt buộc**:
-  Learning Agility và Aspiration. Mô tả, biểu hiện, ý nghĩa High, Mid, Low lấy nguyên văn slide 4, 5 (màn không ghi Head, Heart).
-- Tên gọi thống nhất trên màn: **Overall Potential** (Potential tổng) và **Overall Performance** (chị chốt 13/12/2026).
-- Overall Potential của QLTT tự tính theo ma trận (hàng Learning Agility, cột Aspiration). Ma trận chỉ chạy ngầm, màn không hiện:
+- **QLTT** chấm hai tiêu chí, mỗi tiêu chí chọn High, Mid hoặc Low, kèm **một nhận xét chung bắt buộc** cho Potential (chị chốt 17/12/2026,
+  thay hai nhận xét riêng của từng tiêu chí).
+- Tên tiêu chí tiếng Việt, mở ngoặc tiếng Anh (chị chốt 17/12/2026): `Khả năng học hỏi và thích ứng (Learning Agility)`, `Khát vọng phát triển
+  (Aspiration)`, tên tổng `Tiềm năng phát triển tổng thể (Overall Potential)`. Mô tả, biểu hiện và định nghĩa từng mức đều tiếng Việt, nguyên văn
+  tài liệu, nằm một chỗ ở `PMSTalent.CRITERIA` (`la`, `asp`, `pot`). Ba mức vẫn ghi High, Mid, Low.
+- Nhãn ngắn trong ô và cột: **Overall Potential** (Potential tổng) và **Overall Performance** (chị chốt 13/12/2026).
+- Overall Potential của QLTT tự tính theo ma trận (hàng Learning Agility, cột Aspiration). Xem nhanh ma trận ở ⓘ (§9.2):
 
 | LA \ Aspiration | Low | Mid | High |
 |---|---|---|---|
@@ -68,27 +74,33 @@ Luật tính nằm ở `assets/talent-model.js`, dữ liệu ở `assets/talent-
 | Low | Low | Low | Mid |
 
 - **Quản lý cấp 2 và HOD** không chấm hai tiêu chí, chỉ chấm **Overall Potential** (High, Mid, Low), nhận xét **không bắt buộc**; nhận xét toàn diện (Performance) của QL2, HOD cũng không bắt buộc (chị chốt 13/12/2026)
-  (chị chốt 13/12/2026, thay rule cũ mọi cấp chấm hai tiêu chí). Dữ liệu: QLTT lưu `la`, `asp`; QL2, HOD lưu `pot`, `potComment`
+  (chị chốt 13/12/2026, thay rule cũ mọi cấp chấm hai tiêu chí). Dữ liệu: QLTT lưu `la`, `asp`; QL2, HOD lưu `pot`; nhận xét chung của mọi vai là `potComment`
   (`PMSTalent.resultOf` lấy `pot` nếu có, không thì tính từ `la`, `asp`).
 
-## 5. Kết quả Graduate
+## 5. Kết quả tốt nghiệp
 
 | Performance | Low Potential | Mid Potential | High Potential |
 |---|---|---|---|
-| 1.0 - 2.5 | Fail | Fail | Fail |
-| 3.0 - 4.0 | Fail | Graduate - Grade 1 | Graduate - Grade 1 |
-| 4.5 - 5.0 | Fail | Graduate - Grade 1 | Graduate - Grade 2 |
+| 1.0 - 2.5 | Not pass | Not pass | Not pass |
+| 3.0 - 4.0 | Not pass | Pass - Grade 1 | Pass - Grade 1 |
+| 4.5 - 5.0 | Not pass | Pass - Grade 1 | Pass - Grade 2 |
 
-- Tên kết quả: `Fail`, `Graduate - Grade 1`, `Graduate - Grade 2` (chị chốt 13/12/2026; framework của HR viết `Graduate at Grade 1`,
-  `Recommended for Grade 2`, màn không dùng cách viết này). Grade 2 vẫn là đề xuất, quyết định cuối qua quy trình duyệt.
-- Performance là Điểm toàn diện (bước 0.5) của từng cấp. Màn không hiện ma trận Graduate, chỉ hiện kết quả.
+- Tên kết quả: `Not pass`, `Pass - Grade 1`, `Pass - Grade 2` (chị chốt 17/12/2026, thay `Fail`, `Graduate - Grade 1`, `Graduate - Grade 2`),
+  dùng ở mọi nơi có kết quả. Grade 2 vẫn là đề xuất, quyết định cuối qua quy trình duyệt.
+- Performance là Điểm toàn diện (bước 0.5) của từng cấp. Xem nhanh ma trận ở ⓘ cạnh tiêu đề mục 3 (§9.2).
 - Kết quả cuối là kết quả của cấp cao nhất đã đánh giá (HOD, rồi Quản lý cấp 2, rồi QLTT), chỉ hiện khi công bố.
 
-## 6. Justification và kết quả
+## 6. Chọn lại kết quả và lý do lựa chọn
 
-1. Kết quả `Graduate - Grade 2` bắt buộc justification của chính cấp cho ra kết quả đó. `Fail` không cần lý do.
-2. Justification của mỗi cấp nằm trong ô của cấp đó ở mục Kết quả tốt nghiệp (chỉ xem với cấp khác).
-3. Khi vai đang xem đổi Performance hoặc Potential, kết quả trong ô của vai tính lại ngay (nhấp nháy khi kết quả đổi). Không có dòng
+1. Kết quả tốt nghiệp của từng cấp **tự chạy theo ma trận**, và QLTT, QL2, HOD **chọn lại được** kết quả của chính mình trong thời hạn đánh giá
+   (Not pass, Grade 1, Grade 2) (chị chốt 17/12/2026). Chưa đủ Overall Performance và Overall Potential thì chưa có kết quả để chọn.
+2. **`Lý do lựa chọn kết quả`** (tên cũ Justification) bắt buộc khi: kết quả chọn **khác ma trận**, hoặc kết quả là `Pass - Grade 2`
+   (kể cả khi đúng theo ma trận, chị chốt 17/12/2026). Luật ở `PMSTalent.needsReason`. `Not pass` hay `Grade 1` đúng theo ma trận thì không cần.
+3. Kết quả chọn khác ma trận luôn kèm dòng `Kết quả theo ma trận: …` ở ô của cấp đó (mọi vai thấy) và ⓘ cạnh kết quả ở TX-05, box trạng thái.
+4. Đổi Performance hoặc Potential làm kết quả ma trận đổi thì bỏ lựa chọn tay, kết quả chạy lại theo ma trận; ma trận không đổi thì giữ lựa chọn
+   (`PMSTalent.setInput`). Chọn trùng ma trận thì không tính là chọn tay. Dữ liệu: `gradPick`; `resultOf` trả `auto`, `manual`, `grad`.
+5. Lý do của mỗi cấp nằm trong ô của cấp đó ở mục Kết quả tốt nghiệp (chỉ xem với cấp khác).
+6. Khi vai đang xem đổi Performance hoặc Potential, kết quả trong ô của vai tính lại ngay (nhấp nháy khi kết quả đổi). Không có dòng
    so sánh với kết quả cấp trước hay bản đã gửi (chị bỏ 13/12/2026): ba ô QLTT, Quản lý cấp 2, HOD đặt cạnh nhau nên tự thấy khác biệt.
 
 ## 7. Trạng thái và quyền
@@ -101,8 +113,8 @@ Luật tính nằm ở `assets/talent-model.js`, dữ liệu ở `assets/talent-
   1. **Trên lưới TX-05**: bấm ô kết quả của chính vai, mở popup đánh giá (§8.1).
   2. **Ở màn chi tiết TX-06**: bấm biểu tượng ở cột Chức năng (§9).
   QLTT đánh giá ở màn chi tiết (cần chấm từng mục tiêu như YER).
-- Ô còn thiếu khi gửi (`PMSTalent.missing`): mọi vai chấm Điểm toàn diện, justification nếu Grade 2. QLTT thêm nhận xét toàn diện,
-  từng mục tiêu, từng giá trị cốt lõi, nhận xét từng nhóm như YER và hai tiêu chí Potential kèm nhận xét. QL2, HOD thêm Overall
+- Ô còn thiếu khi gửi (`PMSTalent.missing`): mọi vai chấm Điểm toàn diện, lý do lựa chọn kết quả khi §6 yêu cầu. QLTT thêm nhận xét toàn diện,
+  từng mục tiêu, từng giá trị cốt lõi, nhận xét từng nhóm như YER và hai tiêu chí Potential và nhận xét chung. QL2, HOD thêm Overall
   Potential; **nhận xét toàn diện và nhận xét Overall Potential của QL2, HOD không bắt buộc** (chị chốt 13/12/2026), không có dấu *.
 
 ## 8. TX-05 tab Final review
@@ -115,9 +127,9 @@ Luật tính nằm ở `assets/talent-model.js`, dữ liệu ở `assets/talent-
 - Ô Nhân viên ba dòng riêng: họ tên, `(domain)`, `Dept - Vị trí` (không ghi Division, không gắn tag). Họ tên và dòng vị trí một dòng,
   dài thì `...`, rê chuột thấy đủ. Cột QLTT cùng khuôn cột QL2: họ tên, dòng dưới `(domain)`.
 - Trainee không tự đánh giá: cột `Điểm Perf. của NV` ghi `—` như ô trống khác, rê chuột thấy `Nhân viên không tự đánh giá`.
-- Ô kết quả: dòng chính là tên kết quả (chữ đậm), dưới là hai nhãn nhỏ `Perf. x` và `Pot. y`. Khối kết quả nằm giữa ô nhưng bên trong
-  căn trái, tên kết quả (kể cả `Fail`) thẳng lề với hai nhãn. Màu (chị góp ý 13/12/2026, dùng ở mọi nơi có kết quả: TX-05, popup, TX-06):
-  `Graduate - Grade 1` xanh lá `--ok`, `Graduate - Grade 2` Xanh dương +1 của bảng màu MoMo `#1C66BB`, `Fail` xám `--z700`.
+- Ô kết quả: dòng chính là tên kết quả (chữ đậm), dưới là hai nhãn nhỏ `Perf. x` và `Pot. y`, riêng điểm và mức High, Mid, Low in đậm `--z900` (chị góp ý 17/12/2026). Khối kết quả nằm giữa ô nhưng bên trong
+  căn trái, tên kết quả (kể cả `Not pass`) thẳng lề với hai nhãn. Màu (chị góp ý 13/12/2026, dùng ở mọi nơi có kết quả: TX-05, popup, TX-06):
+  `Pass - Grade 1` xanh lá `--ok`, `Pass - Grade 2` Xanh dương +1 của bảng màu MoMo `#1C66BB`, `Not pass` xám `--z700`.
   Riêng banner đầu TX-06 viết chữ đậm màu chữ chính (§9).
   Cả hai dòng luôn một dòng, không xuống dòng (chị góp ý 13/12/2026); bốn cột kết quả rộng bằng nhau.
 - Bề rộng tối thiểu của bảng vừa vùng nội dung ở 1440 (QLTT 980px, QL2 1100px, HOD 1140px); cửa sổ hẹp hơn thì bảng cuộn ngang,
@@ -135,9 +147,10 @@ Luật tính nằm ở `assets/talent-model.js`, dữ liệu ở `assets/talent-
   đứng yên, thân cuộn). Gọn theo góp ý 13/12/2026: không có dòng `Nhân viên:`, không có thẻ tham khảo kết quả các cấp trước, không có
   dòng hai tiêu chí của QLTT. Ba mục đánh số như TX-06 (số tròn hồng, tên mục viết hoa 13px):
   1. `ĐÁNH GIÁ PERFORMANCE`: Điểm toàn diện (bắt buộc), Ý nghĩa thang điểm khi đang chọn, nhận xét toàn diện (không bắt buộc).
-  2. `ĐÁNH GIÁ POTENTIAL`: Overall Potential (bắt buộc, chữ gợi ý `Chọn High/Mid/Low`), nhận xét Overall Potential (không bắt buộc).
-  3. `KẾT QUẢ TỐT NGHIỆP: [kết quả]` một dòng; chưa đủ hai ô thì có ghi chú xám (icon ⓘ xám, chữ 12px) `Hệ thống tự tính khi có Điểm
-     toàn diện và Overall Potential.`; ô Justification chỉ hiện khi ra Grade 2; dòng hạn chỉnh sửa. Ô cần điền viền theo màu khu như TX-06 (§9): hồng `--brand`, riêng ô Overall Potential và nhận xét của nó viền tím `#7759D2`.
+  2. `ĐÁNH GIÁ POTENTIAL`: Overall Potential (bắt buộc, chữ gợi ý `Chọn High/Mid/Low`), định nghĩa của mức khi đang chọn, nhận xét chung
+     (không bắt buộc).
+  3. `KẾT QUẢ TỐT NGHIỆP: [ô chọn kết quả] ⓘ` một dòng, mặc định là kết quả ma trận, chọn lại được (§6); dưới là ghi chú cùng câu với TX-06; ô
+     `Lý do lựa chọn kết quả` chỉ hiện khi §6 yêu cầu; dòng hạn chỉnh sửa. Ô cần điền viền theo màu khu như TX-06 (§9): hồng `--brand`, riêng ô Overall Potential và nhận xét của nó viền tím `#7759D2`.
 - `Xác nhận` kiểm ô thiếu theo `PMSTalent.missing`: thiếu thì mở lại popup giữ nội dung đang nhập, liệt kê ô thiếu ở đầu và viền đỏ.
   `Hủy`, dấu x, Esc thì không ghi gì.
 - Domain: mọi quản lý đều có domain. Upper LM, HOD trong bảng nguồn chỉ có họ tên nên domain tạo theo cú pháp `tên.họ`
@@ -151,51 +164,65 @@ Thứ tự từ trên xuống:
 1. Hàng nút: Quay lại danh sách trainee, Tiến trình đánh giá, Lưu nháp / Gửi đánh giá (Hủy chỉnh sửa / Lưu thay đổi khi đang sửa).
    Cuộn khuất hàng nút thì nhóm Lưu nháp / Gửi đánh giá nổi ở giữa mép dưới vùng nội dung, nằm trên thanh demo, như M-06 YER
    (`bindFloatingToolbar`, chị góp ý 13/12/2026). Khi đang đánh giá, cuối trang chừa 84px để nhóm nút nổi không che ô cuối.
-2. Banner (`PMSUi.banner`): tầng trên là tiêu đề theo tình trạng (như YER: vai chưa gửi thấy bước gần nhất đã xong,
-   `[Vai] đã hoàn thành Đánh giá cuối kỳ`, `[Vai] đang chỉnh sửa Đánh giá cuối kỳ`, `Đã công bố kết quả ...`), không ghi ngày gửi (chị góp ý 13/12/2026; đã công bố thì vẫn ghi ngày công bố), nút `Chỉnh sửa`;
-   tầng dưới luôn đủ năm cụm theo cùng thứ tự với mọi vai (chị góp ý 13/12/2026): `Điểm NV tự đánh giá`, `Kết quả của QLTT`,
-   `Kết quả của QL2`, `Kết quả của HOD`, `Kết quả cuối cùng` (`—` tới khi công bố).
-   Mỗi cụm xếp dọc: nhãn 12px trên, kết quả chữ đậm màu chữ chính dưới, `Perf. x - Pot. y` chữ xám nhỏ dưới cùng; cấp chưa có kết quả
-   ghi `—`. Năm cụm nằm trên một hàng ở 1440. Không dùng chip xanh trên nền banner xanh. Không có dòng nộp trễ.
-   Dòng dưới tiêu đề là `Tiếp theo: [Chờ QLTT / QL2 / HOD đánh giá | Chờ công bố kết quả] (domain)` như banner E-05 YER (chị góp ý
-   13/12/2026), luật ở `PMSTalent.nextStep`: cấp đầu tiên chưa gửi mà bước chưa kết thúc, hết các cấp thì chờ công bố; đã công bố
-   hoặc đang chỉnh sửa thì không có dòng này. Câu chữ cùng nhãn cột Trạng thái ở TX-05.
-   Nhân viên chưa có Tự đánh giá và chưa cấp nào gửi: banner xám một tầng giống `pendingBanner` của M-06 YER (`Nhân viên chưa hoàn thành
-   / không Tự đánh giá cuối kỳ`, không có tầng điểm; QLTT thấy dòng `QLTT tiến hành đánh giá theo quy trình.` khi không tự đánh giá).
-3. Khối `Lưu ý:` cùng khối của M-06 YER (`.info-note.yer-note-block`, `Lưu ý:` một hàng, gạch đầu dòng bên dưới): hạn của vai đang xem;
-   Nhân viên không Tự đánh giá (với QL2, HOD); khi đang đánh giá có dòng `Kết quả tốt nghiệp của Trainee được tính dựa trên kết quả
-   Performance và Potential.` (không nhắc justification, chị góp ý 13/12/2026).
+2. **Một box trạng thái duy nhất** (chị chốt 17/12/2026, như box trạng thái của YER, YER-SPEC §42; thay banner xanh và khối `Lưu ý:` rời). Khung
+   `PMSUi.banner`, luật ở `PMSTalent.statusBox(vai, hồ sơ)`:
+
+   | Thời điểm | Màu | Tiêu đề | Dòng dưới |
+   |---|---|---|---|
+   | Nhân viên chưa Tự đánh giá | vàng | `Nhân viên chưa Tự đánh giá - hạn chót 18:00 ngày …` | không có, không có tầng điểm |
+   | Trong bước của vai đang xem, chưa gửi | vàng | `QLTT (QL2, HOD) cần hoàn thành đánh giá - hạn chót 18:00 ngày …` | `Sau khi gửi đánh giá, [Vai] có thể chỉnh sửa cho tới hạn chót.`; `Nhân viên không Tự đánh giá trong thời hạn.` (nếu có); hướng dẫn đánh giá |
+   | Vai của bước đang mở đã gửi | xanh, mọi người xem | `[Vai] đã hoàn thành đánh giá`, `Nhân viên đã hoàn thành Tự đánh giá` | `Có thể chỉnh sửa tới 18:00 ngày …`; chính vai đó có nút `Chỉnh sửa` nền hồng |
+   | Chờ vai khác | xanh nếu người xem đã xong việc của mình, chưa thì vàng | `Đang chờ [Vai] (domain) đánh giá - hạn chót …`; hết bước HOD `Đang chờ công bố kết quả - ngày …` | không có |
+   | Giữa hai bước | như trên | bước vừa xong | `[Vai kế] đánh giá từ ngày …` |
+   | Đang chỉnh sửa bản đã gửi | vàng | `[Vai] đang chỉnh sửa đánh giá - lưu thay đổi trước 18:00 ngày …` | `Các cấp quản lý khác đang thấy bản gửi ngày … cho tới khi [Vai] lưu thay đổi.` |
+   | Đã công bố | xanh | `Đã công bố kết quả Đánh giá cuối kỳ MoMo Talent 2026` | `Ngày công bố: …` |
+
+   - **Hướng dẫn đánh giá** (chị chốt 17/12/2026), chỉ khi tới lượt vai đó, hai gạch đầu dòng viết thành câu, chữ gạch chân là liên kết cuộn tới
+     đúng phần (`data-jump`):
+     - Dòng 1: QLTT `Đánh giá tốt nghiệp cho trainee gồm (1) Đánh giá Performance và (2) Đánh giá Potential.` (liên kết tới tiêu đề mục 1, 2);
+       QL2, HOD `… gồm (1) Điểm toàn diện (Performance) và (2) Overall Potential.` (liên kết tới đúng thẻ hai vai này đánh giá).
+     - Dòng 2, mọi vai: `Hệ thống tự tính Kết quả tốt nghiệp theo ma trận từ hai phần trên. [Vai] có thể chọn kết quả tốt nghiệp khác và ghi lý do.`
+     - Cùng một khuôn câu ngắn cho mọi vai, không liệt kê chi tiết từng phần (chị góp ý 17/12/2026).
+   - Tầng dưới cùng luôn đủ bốn cụm theo cùng thứ tự với mọi vai: `Điểm NV tự đánh giá`, `Kết quả của QLTT`, `Kết quả của QL2`,
+     `Kết quả của HOD (kết quả cuối cùng)`. Không có cụm `Kết quả cuối cùng` riêng (chị bỏ 17/12/2026). Đã công bố mà HOD không đánh giá thì chữ
+     `(kết quả cuối cùng)` nằm ở cấp cao nhất đã đánh giá (§5). Mỗi cụm xếp dọc: nhãn 12px trên, kết quả chữ đậm màu chữ
+     chính dưới, `Perf. x - Pot. y` chữ xám nhỏ dưới cùng. Bốn cụm nằm trên một hàng ở 1440. Không có dòng nộp trễ, không ghi ngày gửi.
+3. **Nút Lên đầu trang** (chị yêu cầu 17/12/2026): nút tròn 38px góc phải dưới, trên thanh demo, hiện khi đã cuộn quá 500px, có ở mọi vai, mọi
+   trạng thái và Split View; không đè nhóm Lưu nháp / Gửi đánh giá nổi ở giữa (`bindTopButton`).
 4. Ba mục đánh số, tiêu đề mục viết hoa 15px/700 (lớn hơn tiêu đề thẻ 13px một bậc), không có dòng phụ. Không có thanh chuyển nhanh
    giữa các mục (chị thu hồi 13/12/2026).
 5. Mục 1 `ĐÁNH GIÁ PERFORMANCE`: Mục tiêu công việc, Mục tiêu phát triển, Mục tiêu hành vi (Giá trị cốt lõi), mọi vai thấy đầy đủ, không
    thu gọn (chị thu hồi đề xuất thu gọn cho QL2, HOD 13/12/2026). Sau đó là thẻ
    `Đánh giá toàn diện (Performance)` bốn ô (Nhân viên, QLTT, Quản lý cấp 2, HOD), mỗi ô `Điểm toàn diện: x [tên mức] ⓘ` một hàng đúng như M-06.
 6. Mục 2 `ĐÁNH GIÁ POTENTIAL`, header màu tím để tách khỏi Performance (màu ở §9.1):
-   - Bảng hai tiêu chí xếp trên dưới, không có hàng tiêu đề nhóm: Tiêu chí 12% | Mô tả (biểu hiện) 34% | Nhận xét của QLTT 38% |
-     Đánh giá của QLTT 16% (tối thiểu 180px) (dồn Mô tả sang trái để ô nhận xét rộng). Nhận xét nằm ngay trong hàng của tiêu chí. Ô đánh giá chọn
-     High, Mid, Low (chữ gợi ý `Chọn High/Mid/Low`), cùng kiểu ô chọn điểm. Đang chọn thì không có ⓘ; ô rộng cố định 150px,
-     nằm giữa ô, trước và sau khi chọn không đổi bề rộng. Chữ đang hiện nằm giữa ô, danh sách thả xuống căn trái (chị góp ý 13/12/2026):
-     không dùng `text-align:center` vì trình duyệt áp luôn vào danh sách. Chữ của ô chọn để trong suốt, một lớp chữ căn giữa bằng CSS
-     (`.tx-lv-face`) đè lên, không đo chữ bằng JavaScript, nên chọn bao nhiêu lần cũng không lệch (chị báo lỗi 14/12/2026). Chỉ xem thì `High ⓘ`, ⓘ là ý nghĩa. Mô tả tiêu chí một màu chữ chính `--z900`
-     (dòng mô tả đậm 500, gạch đầu dòng chữ thường), `text-wrap:pretty` để không rớt một chữ xuống dòng cuối. Chỉ QLTT sửa.
-   - Dưới tên mỗi tiêu chí có nút `Hướng dẫn` (icon quyển sách mở, liên kết phụ chữ xám `--z500` 11.5px), luôn hiện với mọi vai, cả lúc
-     đánh giá và lúc chỉ xem (chị chọn 13/12/2026). Bấm mở popup giữa màn `Hướng dẫn đánh giá [tiêu chí]`: ba dòng High, Mid, Low
-     kèm ý nghĩa nguyên văn slide, chia bằng đường kẻ mảnh; không có nút ở chân, đóng bằng dấu x hoặc Esc. Không lặp lại mô tả,
-     biểu hiện đã có ở cột Mô tả.
-   - Thẻ `Overall Potential` ba ô QLTT, Quản lý cấp 2, HOD cùng khung thẻ Đánh giá toàn diện: ô QLTT hiện Overall Potential tự tính kèm
-     dòng ghi chú xám vì không quan trọng (icon ⓘ xám `--z400`, chữ 12px, không có chữ `Ghi chú`) `Hệ thống tự tính từ đánh giá 2 tiêu chí Learning Agility và Aspiration ở trên.`;
-     ô QL2, HOD có ô chọn (bắt buộc) và nhận xét Overall Potential (không bắt buộc, không có dấu *). Kết quả đã có hiện thành nhãn
+   - Bảng hai tiêu chí xếp trên dưới, không có hàng tiêu đề nhóm, **không có cột nhận xét** (chị chốt 17/12/2026). Một tỉ lệ cột cho mọi trạng
+     thái: Tiêu chí 22% | Mô tả 60% | Đánh giá của QLTT 18% (tối thiểu 180px). QLTT đang đánh giá: cột cuối là ô chọn; chọn mức nào thì **định nghĩa
+     của mức đó hiện thành dải riêng ngay dưới hàng**, rộng bằng hai cột Mô tả và Đánh giá (khung `.rt-def`, tiêu đề `Ý nghĩa mức High`), chưa chọn
+     thì không có dải (chị chọn phương án này để không còn khoảng trống khi chưa đánh giá). Chỉ xem: ô ghi `High ⓘ`, định nghĩa nằm trong ⓘ. Chỉ
+     QLTT sửa.
+   - Ô chọn (chữ gợi ý `Chọn High/Mid/Low`) cùng kiểu ô chọn điểm, đang chọn thì không có ⓘ. Chữ đang hiện nằm giữa ô, danh sách thả xuống căn
+     trái (chị góp ý 13/12/2026): không dùng `text-align:center` vì trình duyệt áp luôn vào danh sách. Chữ của ô chọn để trong suốt, một lớp chữ
+     căn giữa bằng CSS (`.tx-lv-face`) đè lên, không đo chữ bằng JavaScript, nên chọn bao nhiêu lần cũng không lệch (chị báo lỗi 14/12/2026).
+   - Mô tả tiêu chí một màu chữ chính `--z900` (dòng mô tả đậm 500, gạch đầu dòng chữ thường), `text-wrap:pretty`.
+   - Dưới tên mỗi tiêu chí có nút `Thang đánh giá` (chị đổi tên 17/12/2026, trước là Hướng dẫn; icon quyển sách mở, liên kết phụ chữ xám `--z500`
+     11.5px), luôn hiện với mọi vai. Bấm mở popup giữa màn `Thang đánh giá [tiêu chí]`: ba dòng High, Mid, Low kèm định nghĩa, chia bằng đường kẻ
+     mảnh, mỗi ý của định nghĩa một gạch đầu dòng (chị góp ý 17/12/2026; ô định nghĩa khi đang chọn và ⓘ cũng vậy, `PMSTalentUi.levelList`); không có nút ở chân, đóng bằng dấu x hoặc Esc.
+   - Thẻ `Tiềm năng phát triển tổng thể (Overall Potential) ⓘ` ba ô QLTT, Quản lý cấp 2, HOD (không có ô của trainee, chị chốt 17/12/2026), cùng khung
+     thẻ Đánh giá toàn diện. Mỗi ô: Overall Potential, rồi `Nhận xét chung của [Vai]`. Ô QLTT tự tính; chỉ lúc QLTT đang đánh giá có ghi chú xám
+     `Hệ thống tự tính theo ma trận từ 2 tiêu chí ở trên.`. Ô QL2, HOD có ô chọn (bắt buộc), nhận xét không bắt buộc, dưới ô nhận xét là định nghĩa
+     của mức tổng khi đang chọn (cùng chỗ với Ý nghĩa thang điểm ở thẻ Đánh giá toàn diện). Kết quả đã có hiện thành nhãn
      tím nổi bật (nền `#EDE8FF`, viền `#DCCFFF`, chữ đậm `#5B2CB6`, bo góc vừa `--rsm` 6px, không bo tròn hẳn) (chị góp ý 13/12/2026).
 7. Mục 3 `KẾT QUẢ TỐT NGHIỆP` (mục riêng, chị chốt 13/12/2026): một thẻ không có hàng tiêu đề lặp lại, ba ô theo vai cùng khung:
-   `Overall Performance`, `Overall Potential`, `Kết quả cuối cùng` (chữ 15px để nổi bật),
-   Justification khi kết quả là Grade 2. Không có ma trận, không có bảng tổng hợp riêng.
+   `Overall Performance`, `Overall Potential`, `Kết quả tốt nghiệp` (chị đổi 17/12/2026, trước là Kết quả cuối cùng; chữ 15px để nổi bật), ghi chú, `Lý do lựa chọn kết quả` khi §6 yêu cầu.
+   Vai đang đánh giá: kết quả là ô chọn, mặc định theo ma trận, dưới là `Hệ thống tự tính theo ma trận. [Vai] có thể chọn kết quả khác và ghi lý do.`;
+   chọn khác thì đổi thành `Kết quả theo ma trận: …`. Không có bảng tổng hợp riêng.
 - Đầu mỗi ô theo vai ghi `[Vai] đánh giá (domain)` (§8). Trong khu Potential icon đầu ô màu tím `#7759D2` theo tông của khu.
 - Bảng (mục tiêu và tiêu chí Potential): hàng header một màu, cột của QLTT không tô xám (`th.th-ql` cùng nền header), thân bảng nền trắng
   đều, kể cả cột điểm của QLTT (chị góp ý 13/12/2026; M-06 YER vẫn để xám).
 - Ô cần điền (ô chọn điểm, ô chọn High/Mid/Low, ô nhận xét đang mở) có viền đậm theo màu khu, không viền xám: khu Performance và
   Kết quả tốt nghiệp viền hồng `--brand`; khu Potential viền tím `#7759D2` (thanh nhấn bên trái của ô nhận xét cũng tím).
 - Không lồng ô (rà UI 13/12/2026): trong một thẻ, các ô theo vai không có khung riêng, chia bằng đường kẻ mảnh `--z200`
-  (thẻ Đánh giá toàn diện 2 x 2, thẻ Overall Potential và Kết quả tốt nghiệp 3 cột). Phần chỉ xem (nhận xét, justification) là chữ
+  (thẻ Đánh giá toàn diện 2 x 2, thẻ Overall Potential và Kết quả tốt nghiệp 3 cột). Phần chỉ xem (nhận xét, lý do lựa chọn) là chữ
   thường 13px màu chữ chính, không bọc trong ô xám có viền; ô nhận xét của Nhân viên trong nhóm mục tiêu không tô nền xám.
 - Đầu ô theo vai (`QUẢN LÝ TRỰC TIẾP ĐÁNH GIÁ (domain)`, `ĐÁNH GIÁ CỦA NHÂN VIÊN`) chữ đậm 700 màu `--z800`, domain chữ thường `--z600`.
 - Câu chữ, cỡ chữ, bo góc, màu dùng lại class của M-06 (`.rv-section`, `.overall-card`, `.overall-panel`, `.op-score-row`, `.ql-val`,
@@ -209,7 +236,15 @@ dịu, không chói, và cùng độ nhạt với header hồng `#fbe4f0` của 
 - Viền dưới header: `#DCCFFF`. Icon trên header: Tím +1 `#5B2CB6`.
 - Số mục vẫn hồng `--brand`.
 
-- Gửi: popup thiếu thông tin liệt kê ô thiếu và viền đỏ, rồi popup xác nhận hai gạch đầu dòng (kết quả, hạn chỉnh sửa).
+### 9.2 Xem nhanh ma trận
+
+ⓘ cạnh tiêu đề thẻ Overall Potential và cạnh tiêu đề mục 3 `KẾT QUẢ TỐT NGHIỆP` (chị chốt 17/12/2026, thay rule 13/12/2026 không hiện ma trận), ở
+popup TX-05 có ⓘ ma trận xét tốt nghiệp. Rê chuột hoặc bấm mở tooltip nền trắng chứa bảng 3 x 3, ô ứng với kết quả hiện tại tô tím viền đậm kèm dòng
+`Kết quả hiện tại theo ma trận` (ma trận Potential theo QLTT, ma trận tốt nghiệp theo vai đang xem). Code: `assets/talent-ui.js` (`matrixTip`).
+
+### 9.3 Gửi và popup
+
+- Gửi: popup thiếu thông tin liệt kê ô thiếu và viền đỏ, rồi popup xác nhận (kết quả; kết quả theo ma trận nếu chọn khác; hạn chỉnh sửa).
 - Mọi popup của TX-05, TX-06 cùng một kiểu (chị góp ý 13/12/2026): hàng tiêu đề nền hồng nhạt `#fbe4f0`, viền dưới `#f3cfe1`, tách rõ
   khỏi nội dung (nội dung cách 16px), dấu x ở góc tiêu đề.
 

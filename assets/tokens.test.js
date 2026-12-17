@@ -19,7 +19,7 @@ const SCREENS = [
   'design-system/index.html',
 ];
 const SHARED_JS = ['H-05/feedback-report-view.js', 'assets/yer-ui.js', 'assets/yer-employee.js', 'assets/yer-manager.js', 'assets/yer-manager-detail.js',
-  'assets/talent-manager.js', 'assets/talent-manager-detail.js'];
+  'assets/talent-manager.js', 'assets/talent-manager-detail.js', 'assets/talent-ui.js'];
 
 const tokensCss = read('assets/tokens.css');
 const TOKENS = new Set([...tokensCss.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));

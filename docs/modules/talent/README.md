@@ -15,8 +15,9 @@ tab Mục tiêu hoặc Giữa năm ở M-05, M-06 thì cân nhắc sửa theo �
 
 ## File dùng chung trong module
 
-- `assets/talent-data.js`: 11 trainee, LM, Upper LM, HOD, mục tiêu, bài đánh giá mẫu, kết quả giữa kỳ, lịch, người đăng nhập, nhóm và 14 tình huống TX-06 của thanh demo.
+- `assets/talent-data.js`: 11 trainee, LM, Upper LM, HOD, mục tiêu, bài đánh giá mẫu, kết quả giữa kỳ, lịch, người đăng nhập, nhóm và 16 tình huống TX-06 của thanh demo.
 - `assets/talent-model.js` (`PMSTalent`): mọi luật trong TALENT-SPEC, màn chỉ render.
+- `assets/talent-ui.js` (`PMSTalentUi`): mảnh giao diện chung của popup TX-05 và TX-06: định nghĩa mức High, Mid, Low, ⓘ hai ma trận, ô chọn kết quả tốt nghiệp.
 - `assets/talent-demo.js`: thanh demo đi theo màn như `yer-demo.js`: TX-05 chọn người đăng nhập và ngày, TX-06 chọn tình huống (ngoài phạm vi DS, TALENT-SPEC §2).
 - Dùng lại không sửa: `assets/yer-ui.js` (ô chọn điểm, banner, Tiến trình đánh giá, popup, toast), `assets/yer-data.js` (thang điểm, giá trị cốt lõi).
 
@@ -24,15 +25,15 @@ tab Mục tiêu hoặc Giữa năm ở M-05, M-06 thì cân nhắc sửa theo �
 
 | File | Nội dung |
 |---|---|
-| `TALENT-SPEC.md` | Rule Final review của trainee: lịch, Potential, Graduate, justification, trạng thái, bố cục TX-05, TX-06 |
+| `TALENT-SPEC.md` | Rule Final review của trainee: lịch, Potential, kết quả tốt nghiệp, chọn lại kết quả và lý do, trạng thái, bố cục TX-05, TX-06 |
 
 Nguồn: slide `Final review for MoMo Talent 2026` trên Drive.
 
 ## Test
 
-`assets/talent-model.test.js` (chạy trong `npm test`): hai ma trận, justification Grade 2, nhận xét Potential bắt buộc, số trainee theo
-người đăng nhập, không nộp trễ, quyền theo timeline, kết quả cuối, nhận xét toàn diện của QL2/HOD không bắt buộc, bước `Tiếp theo`
-ở banner, tình huống thanh demo. `assets/tokens.test.js` quét TX-05, TX-06.
+`assets/talent-model.test.js` (chạy trong `npm test`): hai ma trận, chọn kết quả khác ma trận và lý do lựa chọn, nhận xét chung Potential bắt buộc với
+QLTT, số trainee theo người đăng nhập, không nộp trễ, quyền theo timeline, kết quả cuối, nhận xét của QL2/HOD không bắt buộc, box trạng thái TX-06
+theo vai và ngày, tình huống thanh demo. `assets/tokens.test.js` quét TX-05, TX-06.
 
 ## Trạng thái
 
@@ -43,3 +44,7 @@ người đăng nhập, không nộp trễ, quyền theo timeline, kết quả c
   QLTT/QL2 hai dòng đều nhau, ô nhân viên ba dòng, màu Grade 1 / Grade 2, ô kết quả của chính vai không khung; popup chấm trên lưới gọn,
   đánh số ba mục; TX-06 gỡ ô lồng ô, màu tím cho khu Potential, viền ô cần điền theo màu khu, nút Hướng dẫn tiêu chí, Overall Potential,
   mục Kết quả tốt nghiệp, banner đủ năm cụm kết quả và dòng `Tiếp theo`, bỏ dòng so sánh với cấp trước (TALENT-SPEC §2, §4, §6, §8, §9).
+- [x] **Góp ý 17/12/2026 (TX-05, TX-06):** Potential còn một nhận xét chung, định nghĩa tiếng Việt hiện khi chọn mức, nút
+  Thang đánh giá, ⓘ xem hai ma trận; kết quả tốt nghiệp chọn lại được kèm Lý do lựa chọn kết quả; một box trạng thái theo vai thay banner và khối
+  Lưu ý, có hướng dẫn kèm liên kết; nút Lên đầu trang;
+  QLTT không đánh giá thì QL2, HOD vẫn đánh giá; tên kết quả Pass - Grade 1, Pass - Grade 2, Not pass (TALENT-SPEC §3, §4, §5, §6, §8.1, §9).

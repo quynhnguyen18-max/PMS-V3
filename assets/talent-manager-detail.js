@@ -1,15 +1,15 @@
 /* ═══════════════════════════════════════════════════════════
    MoMo Talent 2026 - TX-06: tab Đánh giá cuối kỳ/ Final review (chỉ vai Quản lý: QLTT, QL2, HOD)
-   Bố cục (chị góp ý 13/12/2026): banner xanh hai tầng, khối Lưu ý, rồi
+   Bố cục (chị góp ý 13/12/2026, sửa 17/12/2026): một box trạng thái (PMSTalent.statusBox) kèm hướng dẫn theo vai, rồi
      1. Đánh giá Performance: 3 nhóm mục tiêu + thẻ Đánh giá toàn diện bốn ô (như M-06)
-     2. Đánh giá Potential: bảng hai tiêu chí như nhóm mục tiêu (QLTT chấm), thẻ Overall Potential ba ô theo vai
-        (QLTT tự tính theo ma trận chạy ngầm, QL2 và HOD chấm thẳng)
-     Thẻ Kết quả Graduate ba ô theo vai: Performance, Potential, kết quả, justification khi Grade 2. Không hiện ma trận.
+     2. Đánh giá Potential: bảng hai tiêu chí (QLTT chọn mức, định nghĩa hiện ngay cạnh), thẻ Overall Potential ba ô theo vai
+        (QLTT tự tính theo ma trận, QL2 và HOD chọn thẳng), mỗi vai một nhận xét chung
+     3. Kết quả tốt nghiệp ba ô theo vai: tự tính theo ma trận, chọn lại được, lý do lựa chọn kết quả
    Tab Danh sách mục tiêu dựng từ mục tiêu của trainee. Luật ở assets/talent-model.js. Spec: TALENT-SPEC §9
 ═══════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var T, U;
+  var T, U, X;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -73,96 +73,71 @@
   }
 
   /* ── banner xanh hai tầng (box xanh đầu tab) ──────────── */
-  // Kết quả Graduate dạng chữ đậm như cột kết quả ở danh sách TX-05: xanh khi graduate, xám khi Fail
+  // Kết quả tốt nghiệp dạng chữ đậm như cột kết quả ở danh sách TX-05: xanh khi Pass, xám khi Not pass
   function gradText(key) {
     if (!key) return '<span class="rt-empty">—</span>';
-    return '<span class="tx-grad-txt tx-grad-' + key + '">' + esc(T.GRAD[key].label) + '</span>';
+    return X.gradText(key);
   }
   // Trong banner xanh, kết quả là chữ đậm màu chữ chính, không thêm chip xanh (chị góp ý 13/12/2026)
   function resultLine(r) {
     if (!r || !r.grad) return '<span class="sb-score-val">—</span>';
-    return '<span class="tx-sb-res"><strong>' + esc(T.GRAD[r.grad].label) + '</strong>' +
+    return '<span class="tx-sb-res"><span class="tx-sb-grad"><strong>' + esc(T.GRAD[r.grad].label) + '</strong>' + X.gradMark(r) + '</span>' +
       '<span class="tx-sb-meta">Perf. ' + esc(r.perf) + ' - Pot. ' + esc(T.LEVEL_LABEL[r.pot]) + '</span></span>';
   }
-  /* Phần phải của banner (chị chốt 13/12/2026): Perf tự đánh giá của nhân viên; Perf, Pot và kết quả của vai đang xem;
-     kết quả cuối (`—` tới khi công bố). Không có dòng nộp trễ. */
+  /* Tầng kết quả của box trạng thái: điểm NV tự đánh giá và kết quả của ba cấp. Không có cụm Kết quả cuối cùng riêng (chị bỏ 17/12/2026):
+     ghi `(kết quả cuối cùng)` ở HOD; đã công bố mà HOD không đánh giá thì ghi ở cấp cao nhất đã đánh giá (p.finalLevel). */
   function bannerRight(p) {
     var selfScore = p.self && p.self.overall ? p.self.overall.score : null;
     var mine = T.resultOf(p[role]);
-    var finalTip = 'Có kết quả khi quy trình đánh giá hoàn tất và hệ thống công bố.';
+    var finalLv = p.published && p.finalLevel ? p.finalLevel : 'hod';
     var canReopen = submitted(p) && T.canEdit(role, p) && !editing;
     return '<div class="sb-score-wrap tx-sb-wrap">' +
         '<div class="sb-score-group"><span class="sb-score-lbl">Điểm NV tự đánh giá</span>' +
           '<span class="sb-score-val">' + (selfScore == null ? '—' : esc(selfScore)) + '</span></div>' +
         // Mọi vai thấy đủ kết quả của cả ba cấp QLTT, QL2, HOD theo cùng một thứ tự (chị góp ý 13/12/2026), như thẻ Đánh giá toàn diện
         T.ROLES.map(function (lv) {
-          return '<div class="sb-score-group"><span class="sb-score-lbl">Kết quả của ' + esc(T.ROLE_SHORT[lv]) + '</span>' +
+          return '<div class="sb-score-group"><span class="sb-score-lbl">Kết quả của ' + esc(T.ROLE_SHORT[lv]) + (lv === finalLv ? ' (kết quả cuối cùng)' : '') + '</span>' +
             resultLine(lv === role ? mine : T.resultOf(p[lv])) + '</div>';
         }).join('') +
-        '<div class="sb-score-group"><span class="sb-score-lbl">Kết quả cuối cùng</span>' +
-          (p.final ? resultLine(p.final) : '<span class="sb-score-val" tabindex="0" data-tip="' + esc(finalTip) + '" onmouseenter="showTip(this)" onmouseleave="hideTip()">—</span>') +
-        '</div></div>' +
-      (canReopen ? '<div class="sb-actions"><button class="btn btn-cta-outline btn-sm" type="button" id="tx-edit" data-tip="' +
-        esc(ROLE_FULL[role] + ' chỉnh sửa được tới hết ' + at18(T.step(role).to)) + '" onmouseenter="showTip(this)" onmouseleave="hideTip()">' +
+      '</div>' +
+      (canReopen ? '<div class="sb-actions"><button class="btn btn-default btn-sm" type="button" id="tx-edit">' +
         '<i class="bx bx-edit-alt"></i>Chỉnh sửa</button></div>' : '');
   }
+  // Mốc giờ trong câu in đậm cả cụm, như M-06 YER
+  function boldDue(text) { return esc(text).replace(/18:00 ngày \d{2}\/\d{2}\/\d{4}/g, '<strong>$&</strong>'); }
+  function jump(id, text) { return '<a href="#' + id + '" class="yer-note-link" data-jump="' + id + '">' + text + '</a>'; }
+  /* Hướng dẫn đánh giá theo vai, chỉ khi tới lượt vai đó (chị chốt 17/12/2026): mọi vai cùng một khuôn câu ngắn, (1) và (2) là phần cần đánh giá,
+     rồi kết quả hệ thống tự tính; không liệt kê chi tiết từng phần. QLTT đánh giá cả mục nên liên kết tới tiêu đề mục; QL2, HOD chỉ đánh giá
+     Điểm toàn diện và Overall Potential nên liên kết tới đúng thẻ đó. */
+  function guideItems() {
+    var lm = role === 'lm';
+    return [
+      'Đánh giá tốt nghiệp cho trainee gồm (1) ' + (lm ? jump('tx-sec-perf', 'Đánh giá Performance') : jump('tx-perf-card', 'Điểm toàn diện (Performance)')) +
+        ' và (2) ' + (lm ? jump('tx-sec-pot', 'Đánh giá Potential') : jump('tx-pot-card', 'Overall Potential')) + '.',
+      'Hệ thống tự tính ' + jump('tx-sec-grad', 'Kết quả tốt nghiệp') + ' theo ma trận từ hai phần trên. ' +
+        esc(T.ROLE_SHORT[role]) + ' có thể chọn kết quả tốt nghiệp khác và ghi lý do.'
+    ];
+  }
+  function noteList(items) {
+    return '<div class="yer-sb-grp"><ul class="yer-note-list"><li>' + items.join('</li><li>') + '</li></ul></div>';
+  }
+  /* Một box trạng thái duy nhất, như M-06 YER (YER-SPEC §42, chị chốt 17/12/2026): tiêu đề, màu và dòng dưới theo PMSTalent.statusBox.
+     Đang chỉnh sửa bản đã gửi thì box vàng nói hạn và các cấp khác đang thấy bản nào, cùng câu với M-06. */
   function banner(p) {
-    var title, sub, icon, cls = '';
-    if (p.published) {
-      title = 'Đã công bố kết quả Đánh giá cuối kỳ MoMo Talent 2026';
-      sub = 'Ngày công bố: ' + T.fmt(T.step('publish').from);
-    } else if (submitted(p) && !editing) {
-      title = ROLE_FULL[role] + ' đã hoàn thành Đánh giá cuối kỳ';
-      sub = ''; // Bỏ ngày gửi, không quan trọng (chị góp ý 13/12/2026)
-    } else if (submitted(p) && editing) {
-      // Đang chỉnh sửa bản đã gửi: bản cũ vẫn giữ tới khi Lưu thay đổi (như luồng Chỉnh sửa của YER)
-      title = ROLE_FULL[role] + ' đang chỉnh sửa Đánh giá cuối kỳ';
-      sub = 'Bản gửi ngày ' + T.fmt(p[role].at) + ' vẫn giữ nguyên tới khi bấm Lưu thay đổi.';
-      icon = 'bx-edit-alt';
-    } else {
-      var prev = role === 'hod' ? (p.lm2 ? 'lm2' : p.lm ? 'lm' : null) : role === 'lm2' && p.lm ? 'lm' : null;
-      if (prev) {
-        title = ROLE_FULL[prev] + ' đã hoàn thành Đánh giá cuối kỳ';
-        sub = ''; // Bỏ ngày gửi, không quan trọng (chị góp ý 13/12/2026)
-      } else if (p.self) {
-        title = 'Nhân viên đã hoàn thành Tự đánh giá cuối kỳ';
-        sub = ''; // Bỏ ngày gửi, không quan trọng (chị góp ý 13/12/2026)
-      } else {
-        title = p.noSelf ? 'Nhân viên không Tự đánh giá cuối kỳ' : 'Nhân viên chưa hoàn thành Tự đánh giá cuối kỳ';
-        sub = p.noSelf && role === 'lm' ? 'QLTT tiến hành đánh giá theo quy trình.' : '';
-        // Cùng banner xám của M-06 YER (pendingBanner): không có tầng điểm vì chưa có điểm nào
-        return U.banner({ cls: 'tx-banner submit-banner--pending', icon: 'bx-time-five', title: esc(title), sub: esc(sub) });
-      }
+    var R = T.ROLE_SHORT[role];
+    if (submitted(p) && editing) {
+      return U.banner({ cls: 'tx-banner', tone: 'act', icon: 'bx-edit-alt',
+        title: esc(R) + ' đang chỉnh sửa đánh giá - lưu thay đổi trước ' + at18(T.step(role).to), right: bannerRight(p),
+        more: [noteList(['Các cấp quản lý khác đang thấy bản gửi ngày <strong>' + T.fmt(p[role].at) + '</strong> cho tới khi ' + esc(R) + ' lưu thay đổi.'])] });
     }
-    // Dòng `Tiếp theo:` cho biết hồ sơ đang chờ ai, như banner E-05 YER (chị góp ý 13/12/2026); luật ở PMSTalent.nextStep
-    var nx = editing ? null : T.nextStep(p);
-    // Cùng một dòng với ngày gửi (chị góp ý 13/12/2026): `Ngày gửi: dd/mm/yyyy - Tiếp theo: Chờ QLTT đánh giá (domain)`
-    var next = nx ? '<span class="tx-next">Tiếp theo: <strong>' + esc(nx.label) + '</strong>' +
-      (nx.login ? ' (' + esc(nx.login) + ')' : '') + '</span>' : '';
-    return U.banner({ cls: 'tx-banner ' + cls, icon: icon, title: esc(title), sub: esc(sub) + (sub && next ? ' - ' : '') + next, right: bannerRight(p) });
+    var b = T.statusBox(role, p);
+    return U.banner({ cls: 'tx-banner', tone: b.tone, icon: b.tone === 'done' ? 'bx-check-circle' : 'bx-time-five', title: esc(b.title),
+      sub: b.sub.map(function (x) { return '<div>' + boldDue(x) + '</div>'; }).join(''),
+      right: b.scores ? bannerRight(p) : '', more: b.guide && formOpen(p) ? [noteList(guideItems())] : [] });
   }
 
-  /* ── khối Lưu ý ─────────────────────────────────────── */
-  function noteBlock(p) {
-    var items = [];
-    var s = T.step(role);
-    if (T.canEdit(role, p)) {
-      items.push(ROLE_FULL[role] + ' đánh giá và chỉnh sửa được nhiều lần tới hết <strong>' + at18(s.to) + '</strong>.');
-    } else {
-      items.push(esc(T.lockReason(role, p)) + (submitted(p) ? ' Kết quả chỉ còn để xem.' : ''));
-    }
-    // QLTT đã đọc ý này ở banner xám (Nhân viên không Tự đánh giá cuối kỳ) nên không lặp lại
-    if (p.noSelf && role !== 'lm') items.push('Nhân viên không Tự đánh giá trong thời hạn.');
-    // Nhắc justification chỉ cần lúc đang đánh giá
-    // Câu dễ hiểu, không nhắc justification (ô Justification tự hiện khi ra Grade 2) (chị góp ý 13/12/2026)
-    if (formOpen(p)) items.push('Kết quả tốt nghiệp của Trainee được tính dựa trên kết quả Performance và Potential.');
-    // Cùng khối Lưu ý của M-06 YER (.info-note.yer-note-block): `Lưu ý:` một hàng, gạch đầu dòng bên dưới
-    return '<div class="info-note yer-note-block"><i class="bx bx-info-circle"></i><div><strong>Lưu ý:</strong><ul class="yer-note-list">' +
-      items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div></div>';
-  }
-
-  function zoneHd(no, title) {
-    return '<div class="tx-zone-hd"><span class="tx-zone-no">' + no + '</span><span class="tx-zone-title">' + esc(title) + '</span></div>';
+  function zoneHd(no, title, id, tip) {
+    return '<div class="tx-zone-hd" id="' + id + '"><span class="tx-zone-no">' + no + '</span><span class="tx-zone-title">' + esc(title) + '</span>' + (tip || '') + '</div>';
   }
 
   /* ── Khu 1: Performance ───────────────────────────────── */
@@ -221,17 +196,12 @@
       '<div class="op-slot">' + (open ? '<div id="tx-perf-def" class="yer-op-def"></div>' : '') + '</div></div>';
   }
   function perfCard(p) {
-    return '<div class="overall-card"><div class="overall-hd"><i class="bx bx-award"></i><span class="overall-title">Đánh giá toàn diện (Performance)</span></div>' +
+    return '<div class="overall-card" id="tx-perf-card"><div class="overall-hd"><i class="bx bx-award"></i><span class="overall-title">Đánh giá toàn diện (Performance)</span></div>' +
       '<div class="overall-grid yer-overall-grid tx-perf-grid">' + ['self', 'lm', 'lm2', 'hod'].map(function (lv) { return perfPanel(p, lv); }).join('') + '</div></div>';
   }
 
   /* ── Khu 2: Potential ─────────────────────────────────── */
   /* Ô mức High / Mid / Low: cùng khuôn ô chọn điểm (`.rt-line` + `.op-select`, chỉ xem là `.ql-val`), ⓘ là ý nghĩa mức */
-  function levelTip(key, v) {
-    if (!v || !T.CRITERIA[key]) return '';
-    return '<span class="pms-tip"><span class="rt-i" tabindex="0" role="button" aria-label="Ý nghĩa">i</span>' +
-      '<span class="pms-tip-body" role="tooltip">' + esc(T.CRITERIA[key].levels[v]) + '</span></span>';
-  }
   function levelField(key, v, editable, miss, centered) {
     if (editable) {
       var sel = '<select class="op-select' + (v ? '' : ' rt-unset') + '" data-lvsel="' + esc(key) + '" aria-label="Chọn High, Mid hoặc Low">' +
@@ -245,28 +215,28 @@
       // Đang chọn thì không có ⓘ (chị góp ý 13/12/2026): ⓘ làm ô lệch và đổi tỉ lệ cột
       return '<div class="rt-line"' + (miss ? ' data-miss="' + esc(miss) + '"' : '') + '>' + sel + '</div>';
     }
-    return v ? '<div class="rt-line"><span class="ql-val">' + T.LEVEL_LABEL[v] + '</span>' + levelTip(key, v) + '</div>' : '<span class="rt-empty">—</span>';
+    return v ? '<div class="rt-line"><span class="ql-val">' + T.LEVEL_LABEL[v] + '</span>' + X.levelTip(key, v) + '</div>' : '<span class="rt-empty">—</span>';
   }
-  /* Bảng hai tiêu chí (chị chốt 13/12/2026): Tiêu chí | Mô tả | Nhận xét của QLTT | Đánh giá của QLTT, nhận xét nằm ngay trong hàng.
-     Không có hàng tiêu đề nhóm; header bảng màu tím để tách khỏi phần Performance. */
+  /* Bảng hai tiêu chí (chị chốt 17/12/2026): Tiêu chí | Mô tả | Đánh giá của QLTT, một tỉ lệ cột cho cả lúc đánh giá và lúc chỉ xem để không
+     có khoảng trống khi chưa chọn. Đang đánh giá mà đã chọn mức thì định nghĩa là dải riêng ngay dưới hàng của tiêu chí; gửi xong còn ⓘ.
+     Không có cột nhận xét: QLTT viết một nhận xét chung ở thẻ Overall Potential. */
   function potCriteria(p) {
     var isLm = role === 'lm', open = formOpen(p) && isLm;
     var e = isLm ? current(p) : (p.lm || {});
     var rows = ['la', 'asp'].map(function (key) {
-      var c = T.CRITERIA[key];
-      // Nút Hướng dẫn dưới tên tiêu chí, luôn hiện (chị chọn 13/12/2026): mở popup ý nghĩa ba mức High, Mid, Low
-      return '<tr><td><div class="g-name">' + esc(c.name) + '</div>' +
-          '<button type="button" class="tx-guide" data-guide="' + key + '" aria-label="Hướng dẫn đánh giá ' + esc(c.name) + '"><i class="bx bx-book-open"></i>Hướng dẫn</button></td>' +
+      var c = T.CRITERIA[key], v = e[key] || null, def = open ? X.levelDef(key, v) : '';
+      // Nút Thang đánh giá dưới tên tiêu chí, luôn hiện (chị chọn 13/12/2026, đổi tên 17/12/2026): mở popup ý nghĩa ba mức High, Mid, Low
+      return '<tr' + (def ? ' class="tx-has-def"' : '') + '><td' + (def ? ' rowspan="2"' : '') + '><div class="g-name">' + esc(c.name) + ' <span class="tx-crit-en">(' + esc(c.en) + ')</span></div>' +
+          '<button type="button" class="tx-guide" data-guide="' + key + '" aria-label="Thang đánh giá ' + esc(T.critName(key)) + '"><i class="bx bx-book-open"></i>Thang đánh giá</button></td>' +
         '<td><div class="tx-crit-tx">' + esc(c.measures) + '</div><ul class="tx-crit-beh">' +
           c.behaviours.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></td>' +
-        '<td class="tx-crit-cmt">' + editor(open ? key + 'Comment' : 'ro-' + key, 'Nêu ví dụ hành vi cụ thể…', e[key + 'Comment'], !open, 500) + '</td>' +
-        '<td class="ql-cell">' + levelField(key, e[key] || null, open, open ? key : '', true) + '</td></tr>';
+        '<td class="ql-cell">' + levelField(key, v, open, open ? key : '', true) + '</td></tr>' +
+        (def ? '<tr class="tx-def-row"><td colspan="2">' + def + '</td></tr>' : '');
     }).join('');
     return '<div class="rv-section tx-pot-crit"><div class="rv-table-wrap"><table class="rv-grid"><thead><tr>' +
-        '<th style="width:12%">Tiêu chí</th><th style="width:34%">Mô tả</th>' +
-        '<th class="th-ql" style="width:38%">Nhận xét của QLTT' + (open ? req() : '') + '</th>' +
-        // Cột đánh giá có bề rộng tối thiểu để ô chọn đủ chỗ cho `Chọn High/Mid/Low` ở mọi cỡ màn
-        '<th class="th-c th-ql" style="width:16%;min-width:180px">Đánh giá của QLTT' + (open ? req() : '') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+        '<th style="width:22%">Tiêu chí</th><th style="width:60%">Mô tả</th>' +
+        // Bề rộng tối thiểu để ô chọn đủ chỗ cho `Chọn High/Mid/Low` ở mọi cỡ màn
+        '<th class="th-c th-ql" style="width:18%;min-width:180px">Đánh giá của QLTT' + (open ? req() : '') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
 
   /* Thẻ theo vai, cùng khung với thẻ Đánh giá toàn diện: ba ô QLTT, Quản lý cấp 2, HOD; ô của vai đang xem có icon bút */
@@ -280,43 +250,41 @@
   function entryOf(p, level) { return level === role ? current(p) : (p[level] || null); }
   function potCard(p) {
     var panels = ['lm', 'lm2', 'hod'].map(function (lv) {
-      var e = entryOf(p, lv);
+      var e = entryOf(p, lv), lm = lv === 'lm';
       var open = formOpen(p) && lv === role;
-      if (lv === 'lm') {
-        // QLTT không chấm Overall Potential: hệ thống tính từ hai tiêu chí theo ma trận (chạy ngầm, không hiện ma trận)
-        var pot = e ? T.potential(e.la, e.asp) : null;
-        return rolePanel(p, lv, [
-          '<div class="op-score-row"><span class="op-score-lbl">Overall Potential:</span>' + levelField('pot', pot, false) + '</div>',
-          // Ghi chú dạng info-note (icon ⓘ, chữ phụ), không phải nội dung đánh giá (chị góp ý 13/12/2026)
-          '<div class="tx-op-note"><i class="bx bx-info-circle"></i><span>Hệ thống tự tính từ đánh giá 2 tiêu chí Learning Agility và Aspiration ở trên.</span></div>', '', ''], false);
-      }
+      // QLTT không chấm Overall Potential: hệ thống tính từ hai tiêu chí theo ma trận; QL2, HOD chọn thẳng
+      var r = T.resultOf(e), v = r ? r.pot : null;
       return rolePanel(p, lv, [
-        '<div class="op-score-row"><span class="op-score-lbl">Overall Potential:' + (open ? req() : '') + '</span>' +
-          levelField('pot', e ? e.pot || null : null, open, open ? 'pot' : '') + '</div>',
-        '<label class="op-flbl">Nhận xét Overall Potential của ' + esc(ROLE_FULL[lv]) + '</label>',
-        editor(open ? 'potComment' : 'ro-pot-' + lv, 'Nêu ví dụ hành vi cụ thể…', e ? e.potComment : '', !open, 500), ''], open);
+        '<div class="op-score-row"><span class="op-score-lbl">Overall Potential:' + (open && !lm ? req() : '') + '</span>' +
+          levelField('pot', v, open && !lm, open && !lm ? 'pot' : '') + '</div>',
+        // Ghi chú dạng icon ⓘ, chữ phụ, không phải nội dung đánh giá (chị góp ý 13/12/2026); chỉ cần lúc QLTT đang đánh giá
+        open && lm ? '<div class="tx-op-note tx-pot-note"><i class="bx bx-info-circle"></i><span>Hệ thống tự tính theo ma trận từ 2 tiêu chí ở trên.</span></div>' : '',
+        // Một nhận xét chung cho Potential của mỗi vai (chị chốt 17/12/2026): QLTT bắt buộc, QL2 và HOD không bắt buộc
+        '<label class="op-flbl">Nhận xét chung của ' + esc(ROLE_FULL[lv]) + (open && lm ? req() : '') + '</label>',
+        editor(open ? 'potComment' : 'ro-pot-' + lv, 'Nêu ví dụ hành vi cụ thể…', e ? e.potComment : '', !open, 1000),
+        open && !lm ? '<div class="yer-op-def">' + X.levelDef('pot', v) + '</div>' : ''], open);
     }).join('');
-    return '<div class="overall-card tx-pot-card"><div class="overall-hd"><i class="bx bx-line-chart"></i><span class="overall-title">Overall Potential</span></div>' +
-      '<div class="overall-grid yer-overall-grid tx-grid3">' + panels + '</div></div>';
+    return '<div class="overall-card tx-pot-card" id="tx-pot-card"><div class="overall-hd"><i class="bx bx-line-chart"></i><span class="overall-title">' + esc(T.critName('pot')) + '</span>' +
+      X.matrixTip('pot', T.resultOf(entryOf(p, 'lm'))) + '</div>' +
+      '<div class="overall-grid yer-overall-grid tx-grid3 tx-pot-grid">' + panels + '</div></div>';
   }
 
-  /* ── Kết quả Graduate ─────────────────────────────────── */
+  /* ── Kết quả tốt nghiệp ─────────────────────────────────── */
   function gradCard(p) {
     var panels = ['lm', 'lm2', 'hod'].map(function (lv) {
       var e = entryOf(p, lv);
       var r = T.resultOf(e);
       var mine = lv === role, open = formOpen(p) && mine;
-      var g2 = r && T.needsJustification(r.grad);
-      var just = '';
-      if (g2 && (open || plain(e.justification))) {
-        just = '<label class="op-flbl">Justification của ' + esc(ROLE_FULL[lv]) + (open ? req() : '') + '</label>' +
-          editor(open ? 'justification' : 'ro-just-' + lv, 'Phạm vi công việc, kết quả nổi bật, mức độ tự chủ của trainee…', e.justification, !open, 1000);
-      }
+      // Lý do lựa chọn kết quả (chị đổi tên 17/12/2026, trước là Justification): khi chọn khác ma trận hoặc Grade 2
+      var just = T.needsReason(r) && (open || plain(e.justification))
+        ? '<label class="op-flbl">Lý do lựa chọn kết quả' + (open ? req() : '') + '</label>' +
+          editor(open ? 'justification' : 'ro-just-' + lv, X.reasonHint(r), e.justification, !open, 1000) : '';
       return rolePanel(p, lv, [
         '<div class="op-score-row"><span class="op-score-lbl">Overall Performance:</span>' + (r && r.perf != null ? '<span class="ql-val">' + esc(r.perf) + '</span>' : '<span class="rt-empty">—</span>') + '</div>',
         '<div class="op-score-row"><span class="op-score-lbl">Overall Potential:</span>' + (r && r.pot ? '<span class="ql-val">' + T.LEVEL_LABEL[r.pot] + '</span>' : '<span class="rt-empty">—</span>') + '</div>',
-        '<div class="op-score-row"><span class="op-score-lbl">Kết quả cuối cùng:</span><span' + (mine ? ' id="tx-grad-val"' : '') + '>' + gradText(r ? r.grad : null) + '</span></div>',
-        just], open && g2);
+        '<div class="op-score-row"><span class="op-score-lbl">Kết quả tốt nghiệp:</span><span' + (mine ? ' id="tx-grad-val"' : '') + '>' +
+          (open && r && r.grad ? X.gradSelect(r) : gradText(r ? r.grad : null)) + '</span></div>',
+        X.gradNote(r, open ? lv : null), just], open);
     }).join('');
     // Mục 3 riêng (chị chốt 13/12/2026): tiêu đề mục là Kết quả tốt nghiệp nên thẻ không có hàng tiêu đề lặp lại
     return '<div class="overall-card tx-grad-card">' +
@@ -360,13 +328,14 @@
     if (!draft) draft = loadDraft(p);
     syncChrome(p);
     var open = formOpen(p);
-    root.innerHTML = navRow(p) + banner(p) + noteBlock(p) +
-      zoneHd(1, 'Đánh giá Performance') +
+    root.innerHTML = navRow(p) + banner(p) +
+      zoneHd(1, 'Đánh giá Performance', 'tx-sec-perf') +
       goalSection(p, 'what') + goalSection(p, 'dev') + goalSection(p, 'how') + perfCard(p) +
-      '<div class="tx-pot-zone">' + zoneHd(2, 'Đánh giá Potential') + potCriteria(p) + potCard(p) + '</div>' +
-      zoneHd(3, 'Kết quả tốt nghiệp') + gradCard(p);
+      '<div class="tx-pot-zone">' + zoneHd(2, 'Đánh giá Potential', 'tx-sec-pot') + potCriteria(p) + potCard(p) + '</div>' +
+      zoneHd(3, 'Kết quả tốt nghiệp', 'tx-sec-grad', X.matrixTip('grad', T.resultOf(entryOf(p, role)))) + gradCard(p);
     afterRender(p);
     bindFloatingToolbar();
+    bindTopButton();
   }
 
   /* Nhóm nút Lưu nháp / Gửi đánh giá nổi ở giữa mép dưới vùng nội dung khi chỗ cũ đã cuộn khuất, cùng cách của M-06 YER
@@ -398,6 +367,23 @@
     sync();
   }
 
+  /* Nút Lên đầu trang (chị yêu cầu 17/12/2026): hiện khi đã cuộn xa đầu trang, nằm góc phải dưới, trên thanh demo; nhóm Lưu nháp / Gửi đánh giá
+     nổi ở giữa nên hai bên không đè nhau. */
+  function bindTopButton() {
+    var btn = el('tx-top-btn');
+    if (!btn) {
+      document.body.insertAdjacentHTML('beforeend', '<span class="pms-tip tx-top" id="tx-top-btn"><button type="button" aria-label="Lên đầu trang"><i class="bx bx-up-arrow-alt"></i></button>' +
+        '<span class="pms-tip-body" role="tooltip">Lên đầu trang</span></span>');
+      btn = el('tx-top-btn');
+      btn.firstElementChild.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); this.blur(); });
+      window.addEventListener('scroll', bindTopButton);
+      window.addEventListener('resize', bindTopButton);
+    }
+    var root = el('tx-detail-root'), demo = el('tx-demo');
+    btn.classList.toggle('show', window.scrollY > 500 && !!root.offsetParent);
+    btn.style.bottom = (demo && !demo.hidden ? demo.offsetHeight : 0) + 20 + 'px';
+  }
+
   function syncChrome(p) {
     var t = p.t;
     var chip = document.querySelector('.emp-chip');
@@ -416,17 +402,17 @@
     }
   }
 
-  /* Popup Hướng dẫn của một tiêu chí Potential: ý nghĩa ba mức High, Mid, Low lấy nguyên văn slide (PMSTalent.CRITERIA).
+  /* Popup Thang đánh giá của một tiêu chí Potential: ý nghĩa ba mức High, Mid, Low (PMSTalent.CRITERIA).
      Không lặp lại mô tả và biểu hiện vì đã có ngay ở cột Mô tả của bảng. */
   function openGuide(key) {
     var c = T.CRITERIA[key];
     if (!c) return;
     U.dialog({
-      title: 'Hướng dẫn đánh giá ' + c.name,
+      title: 'Thang đánh giá ' + T.critName(key),
       className: 'tx-guide-dlg',
       html: '<div class="tx-guide-list">' + T.LEVELS.map(function (lv) {
           return '<div class="tx-guide-lv"><span class="tx-guide-name">' + T.LEVEL_LABEL[lv] + '</span>' +
-            '<p class="tx-guide-tx">' + esc(c.levels[lv]) + '</p></div>';
+            '<div class="tx-guide-tx">' + X.levelList(key, lv) + '</div></div>';
         }).join('') + '</div>',
       buttons: []  // Không có nút Đóng: đóng bằng dấu x hoặc Esc (chị góp ý 13/12/2026)
     });
@@ -460,8 +446,22 @@
     root.querySelectorAll('[data-lvsel]').forEach(function (sel) {
       sel.addEventListener('change', function () {
         collect();
-        draft[sel.dataset.lvsel] = sel.value || null;
+        T.setInput(draft, sel.dataset.lvsel, sel.value || null);
         rerender();
+      });
+    });
+    // Kết quả tốt nghiệp chọn lại: trùng ma trận thì bỏ lựa chọn tay
+    root.querySelectorAll('[data-gradsel]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        collect();
+        draft.gradPick = sel.value === T.resultOf(draft).auto ? null : sel.value;
+        rerender();
+      });
+    });
+    root.querySelectorAll('[data-jump]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        el(a.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
     var back = el('tx-back');
@@ -502,9 +502,9 @@
     var k = key.split(':');
     if (k[0] === 'lm' && k[1] === 'goal') { draft.goalScores = draft.goalScores || {}; draft.goalScores[k[2]] = v; unmark('goals'); return; }
     if (k[0] === 'lm' && k[1] === 'how') { draft.howScores = draft.howScores || []; draft.howScores[Number(k[2])] = v; unmark('how'); return; }
-    if (k[1] === 'perf') { collect(); draft.perf = v; rerender(); }
+    if (k[1] === 'perf') { collect(); T.setInput(draft, 'perf', v); rerender(); }
   }
-  // Dựng lại mà không nhảy vị trí cuộn, để thấy ngay kết quả Graduate đổi theo
+  // Dựng lại mà không nhảy vị trí cuộn, để thấy ngay kết quả tốt nghiệp đổi theo
   function rerender() {
     var y = window.scrollY;
     render();
@@ -535,7 +535,8 @@
     var r = T.resultOf(draft);
     U.dialog({ title: editing ? 'Xác nhận lưu thay đổi' : 'Xác nhận gửi Đánh giá cuối kỳ', className: 'tx-confirm-dlg',
       html: '<ul class="yer-dlg-list"><li>Kết quả của ' + esc(ROLE_FULL[role]) + ': <strong>' + esc(T.GRAD[r.grad].label) + '</strong> (Performance ' + esc(r.perf) +
-        ', Potential ' + T.LEVEL_LABEL[r.pot] + ').</li><li>' + esc(ROLE_FULL[role]) + ' chỉnh sửa được tới hết <strong>' + at18(T.step(role).to) + '</strong>.</li></ul>',
+        ', Potential ' + T.LEVEL_LABEL[r.pot] + ').</li>' +
+        (r.manual ? '<li>Kết quả theo ma trận: <strong>' + esc(T.GRAD[r.auto].label) + '</strong>.</li>' : '') + '<li>' + esc(ROLE_FULL[role]) + ' chỉnh sửa được tới hết <strong>' + at18(T.step(role).to) + '</strong>.</li></ul>',
       buttons: [{ label: 'Hủy', variant: 'outline' },
         { label: editing ? 'Lưu thay đổi' : 'Gửi đánh giá', variant: 'default', icon: 'bx-send', act: function () {
           T.saveEntry(tid, role, Object.assign({}, draft, { at: ses.date }));
@@ -586,12 +587,10 @@
       '#tx-detail-root .tx-banner{margin-bottom:14px}' +
       // Banner hai tầng: tầng trên tiêu đề, ngày gửi, nút Chỉnh sửa; tầng dưới Perf NV, kết quả của vai, kết quả cuối (13/12/2026)
       '.tx-banner .sb-actions{order:2}' +
-      '.tx-banner .tx-sb-wrap{order:3;flex:0 0 calc(100% - 50px);margin:10px 0 0 50px;padding-top:9px;border-top:1px dashed var(--ok-bd);' +
+      '.tx-banner .tx-sb-wrap{order:4;flex:0 0 calc(100% - 50px);margin:10px 0 0 50px;padding-top:9px;border-top:1px dashed var(--ok-bd);' +
         'flex-wrap:wrap;row-gap:8px;justify-content:flex-start}' +
-      '.tx-banner.submit-banner--pending .tx-sb-wrap{border-top-color:var(--z200)}' +
       '.tx-banner .tx-sb-wrap .sb-score-group:first-child{padding-left:0}' +
-      '.tx-next strong{color:var(--z800);font-weight:600}' +
-      /* Tầng điểm của banner (chị góp ý 13/12/2026): bước QL2, HOD có tới 5 cụm nên mỗi cụm xếp dọc, nhãn trên, kết quả dưới,
+      /* Tầng điểm của banner (chị góp ý 13/12/2026): có nhiều cụm nên mỗi cụm xếp dọc, nhãn trên, kết quả dưới,
          Perf. và Pot. ở dòng nhỏ dưới cùng, để mọi cụm nằm trên một hàng ở 1440 */
       '.tx-banner .tx-sb-wrap{align-items:flex-start}' +
       '.tx-banner .tx-sb-wrap .sb-score-group{flex-direction:column;align-items:flex-start;gap:4px;padding:0 18px}' +
@@ -600,15 +599,18 @@
       '.tx-sb-res{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:13px;color:var(--z900)}' +
       '.tx-sb-res strong{font-weight:700}' +
       '.tx-sb-meta{font-size:12px;color:var(--z600)}' +
-      '.tx-grad-txt{font-size:13px;font-weight:700;white-space:nowrap}' +
-      // Grade 1 xanh lá, Grade 2 Xanh dương +1 của bảng màu MoMo để phân biệt hai mức đạt, Fail xám (chị góp ý 13/12/2026)
-      '.tx-grad-txt.tx-grad-g1{color:var(--ok)}.tx-grad-txt.tx-grad-g2{color:#1C66BB}.tx-grad-txt.tx-grad-fail{color:var(--z700)}' +
-      // Khối Lưu ý chép từ yer-manager-detail.js (#yer-mgr-detail-root>.info-note) và yer-employee.js (.yer-note-list)
-      '#tx-detail-root>.info-note{display:flex;gap:8px;align-items:flex-start;margin-bottom:18px;' +
-        'padding:11px 14px;background:var(--z0);border:1px solid var(--z200);border-radius:var(--r);font-size:12px;color:var(--z600);line-height:1.5}' +
-      '#tx-detail-root>.info-note>i{flex-shrink:0;margin-top:1px;font-size:15px;color:var(--brand)}' +
-      '#tx-detail-root>.info-note strong{color:var(--z700);font-weight:600}' +
-      '#tx-detail-root .yer-note-list{margin:5px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:3px}#tx-detail-root .yer-note-list li{line-height:1.55}' +
+      '.tx-sb-grad{display:inline-flex;align-items:center;gap:5px}' +
+      // Box trạng thái: tầng hướng dẫn đứng trước tầng kết quả các cấp; đường kẻ theo tông của box
+      '.tx-banner.yer-sb2 .yer-sb-more{order:3;margin-top:4px}' +
+      '.tx-banner.yer-sb2:is(.sb-act,.sb-wait) .tx-sb-wrap{border-top-color:var(--warn-bd)}' +
+      '.tx-banner .yer-note-list{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px}' +
+      '.tx-banner .yer-note-list li{font-size:12.5px;line-height:1.55;color:var(--z600)}' +
+      '.yer-note-link{color:var(--brand);font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.yer-note-link:hover{color:var(--brand-h)}' +
+      // Liên kết trong box: chừa thanh trên cùng khi cuộn tới
+      '#tx-detail-root :is(.tx-zone-hd,.overall-card){scroll-margin-top:72px}' +
+      '.tx-top{position:fixed!important;z-index:870;right:20px;opacity:0;visibility:hidden;transition:opacity .15s ease}.tx-top.show{opacity:1;visibility:visible}' +
+      '.tx-top button{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--z300);border-radius:50%;background:var(--z0);color:var(--z700);box-shadow:var(--sh-md);cursor:pointer;transition:var(--t)}' +
+      '.tx-top button:hover,.tx-top button:focus-visible{border-color:var(--brand);color:var(--brand);outline:none}.tx-top i{font-size:20px}' +
       '.tx-zone-hd{display:flex;align-items:center;gap:10px;margin:22px 0 12px}' +
       '.tx-zone-no{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand);color:var(--brand-fg);font-size:12px;font-weight:700}' +
       // Tiêu đề mục viết hoa, lớn hơn tiêu đề thẻ (13px) một bậc (chị góp ý 13/12/2026)
@@ -622,14 +624,17 @@
       '#tx-detail-root .tx-pot-zone .rv-grid th,#tx-detail-root .tx-pot-zone .rv-grid th.th-ql{background:#EDE8FF;border-bottom-color:#DCCFFF}' +
       // Ô cần điền viền hồng đậm cho dễ thấy (chị góp ý 13/12/2026): ô chọn điểm, ô chọn High/Mid/Low, ô nhận xét đang mở
       '#tx-detail-root select.op-select,#tx-detail-root select.sc-select,#tx-detail-root .ev-editor-wrap[data-miss]{border-color:var(--brand)}' +
-      '.tx-op-note{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:var(--z600);line-height:1.5}' +
-      // Ghi chú không quan trọng: icon xám, không có chữ `Ghi chú` (chị góp ý 13/12/2026)
-      '.tx-op-note>i{flex-shrink:0;margin-top:1px;font-size:15px;color:var(--z400)}' +
       '.tx-pot-zone .overall-hd{background:#EDE8FF;border-bottom-color:#DCCFFF}' +
       '.tx-pot-zone .overall-hd i{color:#5B2CB6}' +
-      '.tx-pot-crit .tx-crit-cmt{vertical-align:top}' +
-      // Nút Hướng dẫn: kiểu liên kết, màu tím theo khu Potential
-      // Nút Hướng dẫn: liên kết phụ màu xám, chữ nhỏ (chị góp ý 13/12/2026)
+      // Dải định nghĩa của mức đang chọn: cùng một khối với hàng tiêu chí nên không có đường kẻ ở giữa, không đổi nền khi rê chuột
+      '#tx-detail-root .tx-pot-crit tr.tx-has-def td:not([rowspan]),#tx-detail-root .tx-pot-crit tr.tx-has-def:nth-last-child(2) td{border-bottom:0}' +
+      '#tx-detail-root .tx-pot-crit .tx-def-row td{padding-top:0}.tx-def-row .rt-def{margin:0}' +
+      '#tx-detail-root .tx-pot-crit tbody tr:hover{background:none}' +
+      '.tx-crit-en{font-weight:400;color:var(--z600);white-space:nowrap}' +
+      // Tên tiêu chí luôn đủ chữ
+      '.tx-pot-crit .g-name{display:block;overflow:visible;-webkit-line-clamp:none}' +
+      '#tx-detail-root .tx-pot-note,#tx-detail-root .tx-grad-card .tx-op-note{margin:-2px 0 12px}' +
+      // Nút Thang đánh giá: liên kết phụ màu xám, chữ nhỏ (chị góp ý 13/12/2026)
       '.tx-guide{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:0;border:0;background:none;font-family:inherit;' +
         'font-size:11.5px;font-weight:500;color:var(--z500);cursor:pointer;white-space:nowrap}' +
       '.tx-guide i{font-size:13px}.tx-guide:hover{color:var(--z800);text-decoration:underline}' +
@@ -656,7 +661,6 @@
       '.tx-lv-face{position:absolute;left:8px;right:18px;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none;' +
         'white-space:nowrap;overflow:hidden;font-size:13px;font-weight:700;color:var(--z900);line-height:1.2}' +
       '.tx-lv-face.is-unset{font-size:12px;font-weight:500;color:var(--z600)}' +
-      '.tx-pot-crit .tx-crit-cmt .char-ct{text-align:right;font-size:11px;color:var(--z500);margin-top:4px}' +
       // Mục 3 Kết quả tốt nghiệp: kết quả của từng cấp to hơn để nổi bật
       '.tx-grad-card .tx-grad-txt{font-size:15px}' +
       '#tx-detail-root .yer-overall-grid{gap:12px;padding:14px 16px;grid-template-columns:repeat(2,minmax(0,1fr))}' +
@@ -664,7 +668,7 @@
       '#tx-detail-root .yer-overall-grid .overall-panel{border:1px solid var(--z200);border-radius:var(--r);display:grid;grid-template-rows:subgrid;grid-row:span 5;row-gap:0}' +
       '#tx-detail-root .op-slot{min-width:0}' +
       '#tx-detail-root .op-hd-dom{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--z600)}' +
-      '#tx-detail-root .yer-op-def:empty{display:none}#tx-detail-root .yer-op-def .rt-def{margin-top:12px}' +
+      '#tx-detail-root .yer-op-def:empty{display:none}#tx-detail-root .yer-op-def .rt-def{margin-top:12px;text-wrap:pretty}' +
       '#tx-detail-root .sc-cell,#tx-detail-root .ql-cell{text-align:center}' +
       '#tx-detail-root .sc-cell .rt-line,#tx-detail-root .ql-cell .rt-line{justify-content:center}' +
       '#tx-detail-root .ql-cell{vertical-align:middle}' +
@@ -707,11 +711,11 @@
       // Mô tả tiêu chí trong bảng: cùng cỡ chữ với Kết quả cần đạt của nhóm mục tiêu
       '.tx-crit-tx{font-size:13px;font-weight:400;color:var(--z900);line-height:1.45}' +
       '.tx-crit-beh{margin:4px 0 0;padding-left:16px;font-size:13px;font-weight:400;color:var(--z600);line-height:1.45}' +
-      '#tx-detail-root .tx-grad-grid .overall-panel{grid-row:span 5}' +
+      '#tx-detail-root :is(.tx-pot-grid,.tx-grad-grid) .overall-panel{grid-row:span 6}' +
       '.tx-flash{display:inline-block;animation:txFlash 1.2s ease}' +
       '@keyframes txFlash{0%{transform:scale(1)}30%{transform:scale(1.08)}100%{transform:scale(1)}}' +
       '.tx-md-actbar{display:flex}.tx-actions{display:flex;gap:8px}' +
-      // Đang đánh giá: chừa chỗ dưới cùng để nhóm nút nổi không che ô cuối trang (Justification của vai đang xem)
+      // Đang đánh giá: chừa chỗ dưới cùng để nhóm nút nổi không che ô cuối trang (Lý do lựa chọn kết quả của vai đang xem)
       '#tx-detail-root:has(.tx-md-actbar){padding-bottom:84px}' +
       '#tx-detail-root .tx-actions.floating{position:fixed;z-index:880;left:calc(var(--sw) + (100vw - var(--sw)) / 2);transform:translateX(-50%);' +
         'padding:8px;background:var(--z0);border:1px solid var(--z200);border-radius:var(--r);box-shadow:var(--sh-lg)}' +
@@ -722,8 +726,8 @@
   }
 
   function boot() {
-    T = window.PMSTalent; U = window.PMSUi;
-    if (!T || !U) return;
+    T = window.PMSTalent; U = window.PMSUi; X = window.PMSTalentUi;
+    if (!T || !U || !X) return;
     ses = T.session();
     tid = params.get('emp');
     var t = T.trainee(tid);

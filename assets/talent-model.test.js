@@ -30,7 +30,7 @@ test('Potential tổng theo ma trận Learning Agility x Aspiration (slide 6)', 
   assert.equal(T.potential(null, 'high'), null);
 });
 
-test('Graduate theo ma trận Performance x Potential (slide 7)', () => {
+test('Kết quả tốt nghiệp theo ma trận Performance x Potential (slide 7)', () => {
   const perfs = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
   for (const perf of perfs) {
     for (const pot of ['low', 'mid', 'high']) {
@@ -39,12 +39,12 @@ test('Graduate theo ma trận Performance x Potential (slide 7)', () => {
     }
   }
   assert.equal(T.graduation(null, 'high'), null);
-  assert.equal(T.GRAD.g1.label, 'Graduate - Grade 1');
-  assert.equal(T.GRAD.g2.label, 'Graduate - Grade 2');
-  assert.equal(T.GRAD.fail.label, 'Fail');
+  assert.equal(T.GRAD.g1.label, 'Pass - Grade 1');
+  assert.equal(T.GRAD.g2.label, 'Pass - Grade 2');
+  assert.equal(T.GRAD.fail.label, 'Not pass');
 });
 
-test('Grade 2 bắt buộc justification, Fail và Grade 1 thì không', () => {
+test('Kết quả theo ma trận là Grade 2 thì bắt buộc lý do lựa chọn, Not pass và Grade 1 thì không', () => {
   const p = T.profile('t2', '2027-03-09');
   const base = { perf: 4.5, perfComment: 'x', pot: 'high', potComment: 'x' };
   assert.ok(T.missing('hod', p, base).some(m => m.key === 'justification'));
@@ -53,17 +53,40 @@ test('Grade 2 bắt buộc justification, Fail và Grade 1 thì không', () => {
   assert.ok(!T.missing('hod', p, Object.assign({}, base, { pot: 'low' })).some(m => m.key === 'justification'));
 });
 
-test('QLTT chấm hai tiêu chí Potential kèm nhận xét, QL2 và HOD chấm Overall Potential, hai ô nhận xét tùy chọn', () => {
+test('Quản lý chọn kết quả khác ma trận thì bắt buộc lý do; ma trận đổi thì lựa chọn tay bỏ (chị chốt 17/12/2026)', () => {
+  const p = T.profile('t2', '2027-03-09');
+  const base = { perf: 4, pot: 'high' }; // ma trận: Grade 1
+  assert.deepEqual([T.resultOf(base).grad, T.resultOf(base).manual], ['g1', false]);
+  for (const pick of ['fail', 'g2']) {
+    const d = Object.assign({}, base, { gradPick: pick });
+    const r = T.resultOf(d);
+    assert.deepEqual([r.grad, r.auto, r.manual], [pick, 'g1', true]);
+    assert.deepEqual(T.missing('hod', p, d).map(m => m.key), ['justification']);
+    assert.deepEqual(T.missing('hod', p, Object.assign({ justification: 'Lý do' }, d)), []);
+  }
+  // Chọn trùng ma trận không tính là chọn tay; chưa đủ Perf., Pot. thì không có kết quả để chọn
+  assert.equal(T.resultOf(Object.assign({ gradPick: 'g1' }, base)).manual, false);
+  assert.equal(T.resultOf({ perf: 4, gradPick: 'g2' }).grad, null);
+  // Đổi điểm mà kết quả ma trận giữ nguyên thì giữ lựa chọn tay, kết quả ma trận đổi thì chạy lại theo ma trận
+  const d = Object.assign({ gradPick: 'g2' }, base);
+  assert.equal(T.resultOf(T.setInput(d, 'perf', 3.5)).grad, 'g2');
+  assert.deepEqual([T.resultOf(T.setInput(d, 'perf', 2)).grad, d.gradPick], ['fail', null]);
+  // Kết quả cuối khi công bố cũng theo kết quả quản lý chọn
+  assert.equal(T.profile('t7', '2027-03-16').final.grad, 'g2');
+});
+
+test('QLTT chấm hai tiêu chí Potential kèm một nhận xét chung, QL2 và HOD chấm Overall Potential, hai ô nhận xét tùy chọn', () => {
   const p = T.profile('t2', '2027-02-10');
   const lmKeys = T.missing('lm', p, { perf: 3, perfComment: 'x', la: 'mid', asp: 'mid' }).map(m => m.key);
-  assert.ok(lmKeys.includes('laComment') && lmKeys.includes('aspComment'));
+  assert.ok(lmKeys.includes('potComment'));
+  assert.ok(!lmKeys.includes('laComment') && !lmKeys.includes('aspComment'));
   assert.ok(!lmKeys.includes('pot'));
   const hodKeys = T.missing('hod', T.profile('t2', '2027-03-09'), { perf: 3, perfComment: 'x', pot: 'mid' }).map(m => m.key);
   assert.deepEqual(hodKeys, []);
   assert.deepEqual(T.missing('hod', T.profile('t2', '2027-03-09'), { perf: 3, perfComment: 'x' }).map(m => m.key), ['pot']);
   // Nhận xét toàn diện: QLTT bắt buộc, QL2 và HOD không bắt buộc
   assert.deepEqual(T.missing('lm2', T.profile('t2', '2027-03-03'), { perf: 3, pot: 'mid' }).map(m => m.key), []);
-  assert.ok(T.missing('lm', p, { perf: 3, la: 'mid', laComment: 'x', asp: 'mid', aspComment: 'x' }).some(m => m.key === 'perfComment'));
+  assert.ok(T.missing('lm', p, { perf: 3, la: 'mid', asp: 'mid', potComment: 'x' }).some(m => m.key === 'perfComment'));
   // Kết quả của QL2, HOD lấy thẳng Potential tổng, của QLTT tự tính từ hai tiêu chí
   assert.equal(T.resultOf({ perf: 4.5, pot: 'high' }).grad, 'g2');
   assert.equal(T.resultOf({ perf: 4.5, la: 'high', asp: 'mid' }).pot, 'high');
@@ -86,7 +109,14 @@ test('Không có nộp trễ: hết bước Tự đánh giá mà chưa gửi là
   assert.equal(T.profile('t11', '2027-01-20').noSelf, false);
 });
 
-test('Mỗi vai chỉ sửa trong timeline của mình, QL2 và HOD chờ bài của QLTT', () => {
+test('Mỗi vai chỉ sửa trong timeline của mình, cấp trước không đánh giá thì cấp sau vẫn đánh giá', () => {
+  // t1 không có bài của QLTT: QL2, HOD vẫn mở, kết quả cuối lấy cấp cao nhất đã đánh giá (chị chốt 17/12/2026)
+  assert.equal(T.profile('t1', '2027-03-03').lm, null);
+  assert.equal(T.canEdit('lm2', T.profile('t1', '2027-03-03')), true);
+  assert.equal(T.canEdit('hod', T.profile('t1', '2027-03-09')), true);
+  T.saveEntry('t1', 'lm2', { at: '2027-03-03', perf: 4, pot: 'mid' });
+  assert.equal(T.profile('t1', '2027-03-16').final.grad, 'g1');
+  T.resetAll();
   const p = T.profile('t2', '2027-02-10');
   assert.equal(T.canEdit('lm', p), true);
   assert.equal(T.canEdit('lm2', p), false);
@@ -142,7 +172,31 @@ test('Bước tiếp theo ở banner TX-06: cấp đầu tiên chưa gửi mà b
   assert.equal(T.nextStep(T.profile('t3', '2027-03-16')), null);
 });
 
+test('Box trạng thái TX-06: chỉ nói bước đang diễn ra, đúng việc của vai đang xem (chị chốt 17/12/2026)', () => {
+  const box = (r, t, d) => T.statusBox(r, T.profile(t, d));
+  let b = box('lm', 't3', '2027-02-10');
+  assert.deepEqual([b.tone, b.guide, b.title], ['act', true, 'QLTT cần hoàn thành đánh giá - hạn chót 18:00 ngày 26/02/2027']);
+  b = box('lm2', 't3', '2027-02-10'); // chưa tới lượt: không có hướng dẫn
+  assert.deepEqual([b.tone, b.guide, b.title], ['wait', false, 'Đang chờ QLTT (trung.hoang3) đánh giá - hạn chót 18:00 ngày 26/02/2027']);
+  b = box('lm2', 't3', '2027-02-24');
+  assert.deepEqual([b.tone, b.title, b.sub[0]], ['done', 'QLTT đã hoàn thành đánh giá', 'Có thể chỉnh sửa tới 18:00 ngày 26/02/2027']);
+  b = box('lm', 't3', '2027-03-03'); // đã xong việc của mình: xanh, dù còn chờ QL2
+  assert.deepEqual([b.tone, b.title], ['done', 'Đang chờ QL2 (hang.duong) đánh giá - hạn chót 18:00 ngày 05/03/2027']);
+  assert.ok(box('lm', 't11', '2027-02-10').sub.includes('Nhân viên không Tự đánh giá trong thời hạn.'));
+  assert.deepEqual([box('lm2', 't1', '2027-03-03').guide, box('lm2', 't1', '2027-03-03').title], [true, 'QL2 cần hoàn thành đánh giá - hạn chót 18:00 ngày 05/03/2027']);
+  assert.equal(box('hod', 't3', '2027-03-16').title, 'Đã công bố kết quả Đánh giá cuối kỳ MoMo Talent 2026');
+  // Có hướng dẫn đánh giá thì vai đó phải đánh giá được, mọi trainee, mọi ngày
+  for (const t of T.data.trainees) for (let d = new Date('2027-01-04'); d <= new Date('2027-03-19'); d.setDate(d.getDate() + 1)) {
+    const now = d.toISOString().slice(0, 10), p = T.profile(t.id, now);
+    for (const r of T.ROLES) {
+      const x = T.statusBox(r, p);
+      assert.ok(x.title, t.id + now + r);
+      assert.equal(x.guide, T.canEdit(r, p) && !p[r], [t.id, now, r].join(' '));
+    }
+  }
+});
+
 test('Câu chữ không dùng middot (DS §19.0)', () => {
   const fs = require('fs');
-  for (const f of ['talent-data.js', 'talent-model.js', 'talent-demo.js']) assert.ok(!fs.readFileSync(path.join(__dirname, f), 'utf8').includes('·'), f);
+  for (const f of ['talent-data.js', 'talent-model.js', 'talent-demo.js', 'talent-ui.js', 'talent-manager.js', 'talent-manager-detail.js']) assert.ok(!fs.readFileSync(path.join(__dirname, f), 'utf8').includes('·'), f);
 });

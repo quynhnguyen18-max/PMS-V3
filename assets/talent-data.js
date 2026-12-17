@@ -98,8 +98,8 @@
   ];
 
   /* Bài đánh giá đã có sẵn. `at` là ngày gửi: màn chỉ thấy bài có `at` không sau ngày đang xem.
-     self: Tự đánh giá Performance của trainee. lm: Performance + hai tiêu chí Potential (la, asp); lm2, hod: Performance +
-     Overall Potential (pot); mọi cấp kèm justification nếu Grade 2. */
+     self: Tự đánh giá Performance của trainee. lm: Performance + hai tiêu chí Potential (la, asp) và nhận xét chung (potComment); lm2, hod: Performance +
+     Overall Potential (pot); gradPick: kết quả tự chọn khác ma trận. justification: lý do lựa chọn kết quả (§6). */
   function self(at, s, cm) {
     return { at: at, goalScores: s.goals, howScores: s.how, comments: cm, overall: { score: s.overall, comment: s.overallCmt } };
   }
@@ -111,8 +111,8 @@
       lm: { at: '2027-02-12', goalScores: { t2g1: 5, t2g2: 4, t2g3: 4 }, howScores: [5, 4, 4, 5, 4],
         comments: { what: 'Kết quả vượt mục tiêu, số liệu rõ ràng.', dev: 'Tiến bộ nhanh về PRD, cần thêm kinh nghiệm ước lượng.', how: 'Thể hiện tốt tinh thần khách hàng và học hỏi.' },
         perf: 4.5, perfComment: 'Ngân Hà đã vận hành như một Product Owner độc lập ở mảng mở ví SME.',
-        la: 'high', laComment: 'Nắm nghiệp vụ SME rất nhanh và áp dụng ngay vào luồng mới.',
-        asp: 'high', aspComment: 'Chủ động xin thêm phần việc báo cáo phễu cho cả team.',
+        la: 'high', asp: 'high',
+        potComment: 'Nắm nghiệp vụ SME rất nhanh và áp dụng ngay vào luồng mới. Chủ động xin thêm phần việc báo cáo phễu cho cả team.',
         justification: 'Ngân Hà đang tự chịu trách nhiệm một luồng sản phẩm hoàn chỉnh, kết quả vượt mục tiêu và đã dẫn dắt các buổi review với stakeholder. Mức Grade 2 phản ánh đúng phạm vi công việc hiện tại.' },
       lm2: { at: '2027-03-03', perf: 4.5, perfComment: 'Đồng ý với đánh giá của QLTT về kết quả công việc.',
         pot: 'high', potComment: 'Học nhanh, chuyển được kinh nghiệm sang bài toán mới; cần chủ động đề xuất việc thử thách hơn.',
@@ -125,7 +125,7 @@
       lm: { at: '2027-02-20', goalScores: { t3g1: 3, t3g2: 4, t3g3: 3 }, howScores: [4, 3, 4, 3, 4],
         comments: { what: 'Kết quả gần đạt, cách làm có phương pháp.', dev: 'Cần tự chủ hơn với dữ liệu.', how: 'Tinh thần đồng đội tốt.' },
         perf: 3.5, perfComment: 'Sơn hoàn thành tốt công việc được giao, cần chủ động hơn ở phần dữ liệu.',
-        la: 'mid', laComment: 'Học được việc mới khi có hướng dẫn.', asp: 'mid', aspComment: 'Nhận việc thử thách khi được khuyến khích.' }
+        la: 'mid', asp: 'mid', potComment: 'Học được việc mới khi có hướng dẫn. Nhận việc thử thách khi được khuyến khích.' }
     },
     t4: {
       self: self('2027-01-22', { goals: { t4g1: 3, t4g2: 3, t4g3: 3 }, how: [3, 3, 4, 3, 3], overall: 3,
@@ -134,7 +134,7 @@
       lm: { at: '2027-02-15', goalScores: { t4g1: 3, t4g2: 2, t4g3: 3 }, howScores: [3, 3, 3, 2, 3],
         comments: { what: 'Chưa đạt mốc 3 đối tác, báo cáo nhiều lần trễ.', dev: 'Cần chuẩn bị kỹ hơn trước khi trình bày.', how: 'Cần chủ động hơn trong công việc.' },
         perf: 2.5, perfComment: 'Khang chưa đạt kết quả kỳ vọng ở cả hai mục tiêu công việc.',
-        la: 'low', laComment: 'Còn khó áp dụng góp ý vào lần làm tiếp theo.', asp: 'mid', aspComment: 'Sẵn sàng nhận việc khi được giao.' },
+        la: 'low', asp: 'mid', potComment: 'Còn khó áp dụng góp ý vào lần làm tiếp theo. Sẵn sàng nhận việc khi được giao.' },
       lm2: { at: '2027-03-02', perf: 3, perfComment: 'Kết quả ở mức đạt yêu cầu tối thiểu.',
         pot: 'low', potComment: 'Có tiến bộ trong tháng cuối nhưng ít chủ động tìm việc thử thách.' }
     },
@@ -145,13 +145,15 @@
       lm: { at: '2027-02-16', goalScores: { t7g1: 4, t7g2: 4, t7g3: 4 }, howScores: [4, 4, 5, 4, 4],
         comments: { what: 'Điều phối tốt, giữ đúng tiến độ.', dev: 'Áp dụng kiến thức PM vào dự án thật.', how: 'Tinh thần đồng đội nổi bật.' },
         perf: 4, perfComment: 'Phương Linh làm tốt vai trò điều phối, các bên phối hợp nhịp nhàng.',
-        la: 'high', laComment: 'Thích nghi nhanh khi dự án đổi phạm vi.', asp: 'high', aspComment: 'Luôn xin nhận thêm đầu việc mới.' }
+        la: 'high', asp: 'high', potComment: 'Thích nghi nhanh khi dự án đổi phạm vi. Luôn xin nhận thêm đầu việc mới.',
+        // QLTT chọn kết quả khác ma trận (4.0 và High là Grade 1) nên có lý do lựa chọn (§6)
+        gradPick: 'g2', justification: 'Phương Linh đã tự điều phối hai dự án với đối tác ngoài từ đầu đến khi go-live, phạm vi công việc tương đương vị trí Grade 2 trong team EPS.' }
     },
     t11: {
       lm: { at: '2027-02-18', goalScores: { t11g1: 3, t11g2: 3, t11g3: 4 }, howScores: [3, 4, 3, 3, 4],
         comments: { what: 'Tính năng ra mắt đúng hẹn, CSAT đạt 4.1.', dev: 'Tổng hợp tài liệu thuế rất hữu ích cho team.', how: 'Ham học hỏi, cần chủ động chia sẻ hơn.' },
         perf: 3, perfComment: 'Tuyên hoàn thành các mục tiêu chính dù không nộp Tự đánh giá.',
-        la: 'mid', laComment: 'Học nghiệp vụ mới khi có hướng dẫn.', asp: 'high', aspComment: 'Chủ động nhận phần việc khó của team.' }
+        la: 'mid', asp: 'high', potComment: 'Học nghiệp vụ mới khi có hướng dẫn. Chủ động nhận phần việc khó của team.' }
     },
     t1: { self: self('2027-01-26', { goals: { t1g1: 4, t1g2: 4, t1g3: 4 }, how: [4, 4, 4, 4, 4], overall: 4, overallCmt: '' }, {}) },
     t5: { self: self('2027-01-24', { goals: { t5g1: 4, t5g2: 3, t5g3: 4 }, how: [4, 4, 4, 4, 4], overall: 3.5, overallCmt: '' }, {}) }
@@ -175,7 +177,7 @@
   /* Người đăng nhập được ở thanh demo: đủ các cấp quản lý của 4 trainee có HOD là Nguyễn Linh Trang.
      Đường Bội Hằng là Upper LM của 3 trainee (Đoàn Phương Linh có HOD khác), đúng theo bảng nguồn. */
   var personas = ['phuong.nguyen56', 'trung.hoang3', 'toan.nguyen25', 'tuan.truong',
-    'duong-boi-hang', 'nguyen-thi-tra', 'truong-viet-tuan', 'nguyen-linh-trang'];
+    'duong-boi-hang', 'nguyen-thi-tra', 'truong-viet-tuan', 'nguyen-khanh-toan', 'nguyen-linh-trang'];
 
   /* Thanh demo (chép cách của yer-demo.js, chị duyệt 13/12/2026).
      TX-05: chọn người đăng nhập và ngày hệ thống (thanh kéo trong `demoRange`, nút giai đoạn theo `steps`), không có tình huống.
@@ -198,46 +200,52 @@
   var scenarios = [
     { id: 'lm01', sub: 'lm-pre', persona: 'trung.hoang3', date: '2027-01-20', emp: 't3',
       vi: 'Trainee chưa hoàn thành Tự đánh giá',
-      check: 'Banner xám Nhân viên chưa hoàn thành Tự đánh giá; khối Lưu ý báo bước QLTT mở từ 01/02/2027, chưa đánh giá được.' },
+      check: 'Box vàng Nhân viên chưa Tự đánh giá kèm hạn chót; QLTT chưa đánh giá được.' },
     { id: 'lm02', sub: 'lm-in', persona: 'trung.hoang3', date: '2027-02-10', emp: 't3',
       vi: 'Trainee đã tự đánh giá, QLTT cần đánh giá',
-      check: 'QLTT chấm từng mục tiêu, Điểm toàn diện, hai tiêu chí Potential kèm nhận xét; Kết quả tốt nghiệp tự tính khi đủ Overall Performance và Overall Potential' },
+      check: 'Box vàng có hướng dẫn (1) Performance, (2) Potential; chọn High, Mid, Low thì hiện định nghĩa; Kết quả tốt nghiệp tự tính, chọn kết quả khác thì phải ghi lý do.' },
     { id: 'lm03', sub: 'lm-in', persona: 'tuan.truong', date: '2027-02-10', emp: 't11',
       vi: 'Trainee không tự đánh giá, QLTT vẫn đánh giá',
-      check: 'Banner xám Nhân viên không Tự đánh giá cuối kỳ kèm dòng QLTT tiến hành đánh giá theo quy trình; QLTT đánh giá bình thường.' },
+      check: 'Box vàng QLTT cần hoàn thành đánh giá, có dòng Nhân viên không Tự đánh giá trong thời hạn; QLTT đánh giá bình thường.' },
     { id: 'lm04', sub: 'lm-in', persona: 'toan.nguyen25', date: '2027-02-24', emp: 't4',
-      vi: 'QLTT đã gửi, kết quả Fail, còn hạn chỉnh sửa',
-      check: 'Banner xanh có Kết quả của QLTT là Fail và nút Chỉnh sửa; các ô chỉ xem.' },
+      vi: 'QLTT đã gửi, kết quả Not pass, còn hạn chỉnh sửa',
+      check: 'Box xanh QLTT đã hoàn thành đánh giá, có thể chỉnh sửa tới hạn chót và nút Chỉnh sửa; các ô chỉ xem.' },
     { id: 'lm05', sub: 'lm-post', persona: 'trung.hoang3', date: '2027-03-03', emp: 't3',
       vi: 'Sau bước QLTT, chỉ xem',
-      check: 'Khối Lưu ý báo bước QLTT đã kết thúc, kết quả chỉ còn để xem.' },
+      check: 'Box xanh đang chờ QL2 đánh giá; kết quả của QLTT chỉ còn để xem.' },
     { id: 'lm2-01', sub: 'lm2-pre', persona: 'duong-boi-hang', date: '2027-02-24', emp: 't3',
       vi: 'QLTT đã gửi, QL2 chưa tới bước',
-      check: 'Banner xanh Quản lý trực tiếp đã hoàn thành; khối Lưu ý báo bước QL2 mở từ 01/03/2027.' },
+      check: 'Box xanh QLTT đã hoàn thành đánh giá; QL2 chỉ xem.' },
     { id: 'lm2-02', sub: 'lm2-in', persona: 'duong-boi-hang', date: '2027-03-03', emp: 't3',
       vi: 'QL2 cần đánh giá',
-      check: 'QL2 chấm Điểm toàn diện kèm nhận xét và Overall Potential; chọn xong thì ô của QL2 ở mục Kết quả tốt nghiệp có kết quả và dòng so với kết quả của QLTT.' },
+      check: 'Box vàng có hướng dẫn cho QL2; chọn Overall Potential thì hiện định nghĩa; đủ hai phần thì ô của QL2 ở mục Kết quả tốt nghiệp có kết quả, chọn lại được.' },
     { id: 'lm2-03', sub: 'lm2-in', persona: 'duong-boi-hang', date: '2027-03-03', emp: 't2',
-      vi: 'QL2 đã gửi, kết quả Graduate - Grade 2',
-      check: 'Mục Kết quả tốt nghiệp: QLTT và QL2 cùng Graduate - Grade 2, mỗi cấp có Justification.' },
-    { id: 'lm2-04', sub: 'lm2-post', persona: 'nguyen-thi-tra', date: '2027-03-09', emp: 't4',
+      vi: 'QL2 đã gửi, kết quả Pass - Grade 2',
+      check: 'Mục Kết quả tốt nghiệp: QLTT và QL2 cùng Pass - Grade 2, mỗi cấp có Lý do lựa chọn kết quả.' },
+    { id: 'lm2-04', sub: 'lm2-in', persona: 'duong-boi-hang', date: '2027-03-03', emp: 't7',
+      vi: 'QLTT chọn kết quả khác ma trận, QL2 cần đánh giá',
+      check: 'Ô của QLTT ở mục Kết quả tốt nghiệp là Pass - Grade 2, ghi kết quả theo ma trận là Pass - Grade 1 và có Lý do lựa chọn kết quả.' },
+    { id: 'lm2-05', sub: 'lm2-in', persona: 'nguyen-khanh-toan', date: '2027-03-03', emp: 't1',
+      vi: 'QLTT không đánh giá, QL2 vẫn đánh giá',
+      check: 'Các ô của QLTT để trống; QL2 vẫn chọn Điểm toàn diện, Overall Potential và có kết quả tốt nghiệp như bình thường.' },
+    { id: 'lm2-06', sub: 'lm2-post', persona: 'nguyen-thi-tra', date: '2027-03-09', emp: 't4',
       vi: 'Sau bước QL2, chỉ xem',
-      check: 'Khối Lưu ý báo bước QL2 đã kết thúc; QL2 xem được kết quả của mình và của QLTT.' },
+      check: 'Box xanh đang chờ HOD đánh giá; QL2 xem được kết quả của mình và của QLTT.' },
     { id: 'hod01', sub: 'hod-pre', persona: 'nguyen-linh-trang', date: '2027-03-03', emp: 't3',
       vi: 'QLTT đã gửi, HOD chưa tới bước',
-      check: 'Khối Lưu ý báo bước HOD mở từ 08/03/2027; HOD chỉ xem.' },
+      check: 'Box vàng đang chờ QL2 đánh giá; HOD chỉ xem.' },
     { id: 'hod02', sub: 'hod-in', persona: 'nguyen-linh-trang', date: '2027-03-09', emp: 't3',
       vi: 'QL2 không đánh giá, HOD đánh giá tiếp',
-      check: 'Ô của QL2 để trống; HOD chọn xong thì ô của HOD có kết quả và dòng so với kết quả của QLTT.' },
+      check: 'Ô của QL2 để trống; HOD chọn xong thì ô của HOD có kết quả.' },
     { id: 'hod03', sub: 'hod-in', persona: 'nguyen-linh-trang', date: '2027-03-09', emp: 't4',
-      vi: 'HOD cần đánh giá, QL2 cho kết quả Fail',
-      check: 'HOD chọn Điểm toàn diện và Overall Potential thì ô của HOD có kết quả ngay, kèm dòng so với kết quả Fail của QL2.' },
+      vi: 'HOD cần đánh giá, QL2 cho kết quả Not pass',
+      check: 'HOD chọn Điểm toàn diện và Overall Potential thì ô của HOD có kết quả ngay, đặt cạnh kết quả Not pass của QL2.' },
     { id: 'hod04', sub: 'hod-in', persona: 'nguyen-linh-trang', date: '2027-03-09', emp: 't11',
       vi: 'Trainee không tự đánh giá, HOD vẫn đánh giá',
-      check: 'Khối Lưu ý có dòng Nhân viên không Tự đánh giá trong thời hạn; HOD đánh giá bình thường.' },
+      check: 'Box vàng có dòng Nhân viên không Tự đánh giá trong thời hạn; HOD đánh giá bình thường.' },
     { id: 'hod05', sub: 'hod-post', persona: 'nguyen-linh-trang', date: '2027-03-16', emp: 't3',
       vi: 'Đã công bố kết quả',
-      check: 'Banner Đã công bố kết quả có Kết quả cuối cùng; mọi ô chỉ xem.' }
+      check: 'Box xanh Đã công bố kết quả; HOD và QL2 không đánh giá nên kết quả cuối cùng là Kết quả của QLTT; mọi ô chỉ xem.' }
   ];
 
   window.PMS_TALENT = {
