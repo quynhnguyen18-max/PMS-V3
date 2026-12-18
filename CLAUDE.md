@@ -13,7 +13,7 @@ Chị sẽ nói đang làm module nào. Chỉ đọc file này, `DESIGN-SYSTEM.m
 | Goal setting | `docs/modules/goal-setting/README.md` | Tab Mục tiêu trong E-05, M-06; M-05, M-01b |
 | Đánh giá giữa năm (MYR) | `docs/modules/myr/README.md` | Tab Giữa năm trong E-05, M-06; M-05 |
 | Đánh giá cuối năm (YER) | `docs/modules/yer/README.md` | E-05, M-05, M-06, YER-demo |
-| MoMo Talent 2026 (Final review trainee, vai Quản lý) | `docs/modules/talent/README.md` | TX-05, TX-06 |
+| MoMo Talent 2026 (Final review trainee, vai Quản lý, TR upload kết quả HOD) | `docs/modules/talent/README.md` | TX-05, TX-06, TX-08 |
 
 `archive/` là bản lưu trữ đóng băng (vd `archive/yer-nop-tre-v1/`: E-05, M-06 theo rule nộp trễ cũ). Không sửa, không đọc, không rà, không áp quy tắc DS.
 

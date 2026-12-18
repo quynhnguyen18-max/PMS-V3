@@ -159,6 +159,38 @@
     t5: { self: self('2027-01-24', { goals: { t5g1: 4, t5g2: 3, t5g3: 4 }, how: [4, 4, 4, 4, 4], overall: 3.5, overallCmt: '' }, {}) }
   };
 
+  /* Kết quả của HOD do TR upload thay HOD (chị chốt 18/12/2026): `at` ngày TR member tải lên, `approvedAt` ngày TR manager duyệt (chưa có là
+     chờ duyệt). Có ca có nhận xét chung của HOD và ca không có, để xem giao diện cả hai. */
+  // Giờ gửi của bài có sẵn, để box đang chỉnh sửa và lịch sử chỉnh sửa ghi đủ giờ như YER (chị góp ý 18/12/2026)
+  var SENT_AT = { lm: '16:30', lm2: '10:15' };
+  Object.keys(reviews).forEach(function (tid) {
+    ['lm', 'lm2'].forEach(function (r) { if (reviews[tid][r] && !reviews[tid][r].time) reviews[tid][r].time = SENT_AT[r]; });
+  });
+
+  var hodUploads = {
+    t2: { perf: 4.5, pot: 'high', grad: 'g2', comment: 'Đồng ý đề xuất Grade 2. Ngân Hà đã tự vận hành một luồng sản phẩm, cần tiếp tục rèn kỹ năng dẫn dắt nhóm.',
+      at: '2027-03-13', by: 'thu.tran', approvedAt: '2027-03-13', approvedBy: 'nam.le' },
+    t11: { perf: 3, pot: 'mid', grad: 'g1', comment: '', at: '2027-03-13', by: 'thu.tran', approvedAt: '2027-03-13', approvedBy: 'nam.le' },
+    t4: { perf: 3, pot: 'low', grad: 'fail', comment: 'Thống nhất với QL2.', at: '2027-03-13', by: 'thu.tran' }
+  };
+  /* File mẫu TR member tải lên trong demo TX-08: kết quả HOD gửi TR sau buổi đánh giá offline */
+  var trFile = {
+    t1: { perf: 4, pot: 'mid', grad: 'g1', comment: '' },
+    t3: { perf: 3.5, pot: 'mid', grad: 'g1', comment: 'Sơn tiến bộ rõ ở nửa sau chương trình.' },
+    t4: { perf: 3, pot: 'low', grad: 'fail', comment: 'Thống nhất với QL2.' },
+    t5: { perf: 3.5, pot: 'high', grad: 'g1', comment: '' },
+    t6: { perf: 3, pot: 'mid', grad: 'g1', comment: '' },
+    t7: { perf: 4, pot: 'high', grad: 'g2', comment: 'Đồng ý với đề xuất Grade 2 của QLTT.' },
+    t8: { perf: 2.5, pot: 'mid', grad: 'fail', comment: '' },
+    t9: { perf: 4, pot: 'mid', grad: 'g1', comment: '' },
+    t10: { perf: 3.5, pot: 'mid', grad: 'g1', comment: '' }
+  };
+  /* Người dùng màn TX-08 (vai HR, nhóm Total Rewards) */
+  var tr = {
+    member: { id: 'tr-member', name: 'Trần Minh Thư', login: 'thu.tran', role: 'TR member' },
+    manager: { id: 'tr-manager', name: 'Lê Hoàng Nam', login: 'nam.le', role: 'TR manager' }
+  };
+
   /* Kết quả Đánh giá giữa kỳ (Mid point review) theo khuôn PMS_MYR của tab Giữa năm. */
   var myr = {
     t1: { submitted: true, nv: 4, lm1: 4, lm2: null, hod: null, final: 4 },
@@ -235,17 +267,23 @@
       vi: 'QLTT đã gửi, HOD chưa tới bước',
       check: 'Box vàng đang chờ QL2 đánh giá; HOD chỉ xem.' },
     { id: 'hod02', sub: 'hod-in', persona: 'nguyen-linh-trang', date: '2027-03-09', emp: 't3',
-      vi: 'QL2 không đánh giá, HOD đánh giá tiếp',
-      check: 'Ô của QL2 để trống; HOD chọn xong thì ô của HOD có kết quả.' },
-    { id: 'hod03', sub: 'hod-in', persona: 'nguyen-linh-trang', date: '2027-03-09', emp: 't4',
-      vi: 'HOD cần đánh giá, QL2 cho kết quả Not pass',
-      check: 'HOD chọn Điểm toàn diện và Overall Potential thì ô của HOD có kết quả ngay, đặt cạnh kết quả Not pass của QL2.' },
-    { id: 'hod04', sub: 'hod-in', persona: 'nguyen-linh-trang', date: '2027-03-09', emp: 't11',
-      vi: 'Trainee không tự đánh giá, HOD vẫn đánh giá',
-      check: 'Box vàng có dòng Nhân viên không Tự đánh giá trong thời hạn; HOD đánh giá bình thường.' },
-    { id: 'hod05', sub: 'hod-post', persona: 'nguyen-linh-trang', date: '2027-03-16', emp: 't3',
+      vi: 'HOD đánh giá ngoài hệ thống',
+      check: 'Box vàng Đang chờ HOD đánh giá kèm hạn chót, không nhắc bước TR; không có ô nhập, ô của HOD để trống.' },
+    { id: 'hod03', sub: 'hod-post', persona: 'nguyen-linh-trang', date: '2027-03-13', emp: 't3',
+      vi: 'Hết hạn bước HOD, chưa có kết quả',
+      check: 'Box vẫn ghi Đang chờ HOD đánh giá kèm hạn chót tới khi có kết quả; ô của HOD để trống.' },
+    { id: 'hod04', sub: 'hod-post', persona: 'nguyen-linh-trang', date: '2027-03-13', emp: 't4',
+      vi: 'TR đã upload nhưng chưa duyệt',
+      check: 'Box vẫn ghi Đang chờ HOD đánh giá; kết quả chưa hiện ở ô của HOD tới khi TR manager duyệt ở TX-08.' },
+    { id: 'hod05', sub: 'hod-post', persona: 'nguyen-linh-trang', date: '2027-03-13', emp: 't2',
+      vi: 'TR đã duyệt kết quả, HOD có nhận xét',
+      check: 'Ô của HOD có Performance, Potential, kết quả tốt nghiệp và Nhận xét chung của HOD, ghi kết quả do TR upload thay HOD.' },
+    { id: 'hod06', sub: 'hod-post', persona: 'nguyen-linh-trang', date: '2027-03-13', emp: 't11',
+      vi: 'TR đã duyệt kết quả, HOD không có nhận xét',
+      check: 'Ô của HOD có Performance, Potential, kết quả tốt nghiệp; Nhận xét chung của HOD là dấu gạch.' },
+    { id: 'hod07', sub: 'hod-post', persona: 'nguyen-linh-trang', date: '2027-03-16', emp: 't2',
       vi: 'Đã công bố kết quả',
-      check: 'Box xanh Đã công bố kết quả; HOD và QL2 không đánh giá nên kết quả cuối cùng là Kết quả của QLTT; mọi ô chỉ xem.' }
+      check: 'Box xanh Đã công bố kết quả; kết quả của HOD là kết quả cuối cùng; mọi ô chỉ xem.' }
   ];
 
   window.PMS_TALENT = {
@@ -254,6 +292,9 @@
     trainees: trainees,
     steps: steps,
     reviews: reviews,
+    hodUploads: hodUploads,
+    trFile: trFile,
+    tr: tr,
     myr: myr,
     personas: personas,
     demoRange: demoRange,

@@ -92,9 +92,9 @@
     return 'g1';
   }
   var GRAD_KEYS = ['fail', 'g1', 'g2'];
-  /* Kết quả theo ma trận, quản lý tự chọn lại được (chị chốt 17/12/2026). Lý do lựa chọn kết quả bắt buộc khi kết quả chọn khác ma trận,
-     hoặc khi là Grade 2 (rule Grade 2 của HR, §6). Nhận kết quả của resultOf. */
-  function needsReason(r) { return !!(r && r.grad && (r.manual || r.grad === 'g2')); }
+  /* Kết quả theo ma trận, quản lý tự chọn lại được (chị chốt 17/12/2026). Lý do lựa chọn kết quả chỉ hiện và bắt buộc khi kết quả chọn khác
+     ma trận (chị chốt 18/12/2026, thay rule Grade 2 luôn bắt buộc lý do). Nhận kết quả của resultOf. */
+  function needsReason(r) { return !!(r && r.manual); }
 
   /* Kết quả của một bài đánh giá cấp quản lý: Perf, hai tiêu chí, Overall Potential, kết quả tốt nghiệp */
   /* QLTT chấm hai tiêu chí, Overall Potential tự tính theo ma trận; QL2 và HOD chấm thẳng Overall Potential (chị chốt 13/12/2026) */
@@ -120,6 +120,8 @@
   var ROLES = ['lm', 'lm2', 'hod'];
   var ROLE_NAME = { lm: 'Quản lý trực tiếp', lm2: 'Quản lý cấp 2', hod: 'HOD' };
   var ROLE_SHORT = { lm: 'QLTT', lm2: 'QL2', hod: 'HOD' };
+  // Tên vai trong câu chữ (chị góp ý 18/12/2026: không viết tắt QL2 trong câu); ROLE_SHORT chỉ dùng cho tên cột, nhãn ngắn, chip trạng thái
+  var ROLE_SAY = { lm: 'QLTT', lm2: 'Quản lý cấp 2', hod: 'HOD' };
 
   function step(key) { return D.steps.filter(function (s) { return s.key === key; })[0] || null; }
   function fmt(iso) {
@@ -199,9 +201,24 @@
     else data.acts[tid][key] = value;
     save(data);
   }
+  /* Lịch sử chỉnh sửa (chị góp ý 18/12/2026, như M-06 YER): mỗi lần gửi lưu một bản; bài có sẵn của dữ liệu mẫu là lần gửi đầu */
+  function snap(e) { return { at: e.at, time: e.time || null, perf: e.perf, la: e.la || null, asp: e.asp || null, pot: e.pot || null, gradPick: e.gradPick || null }; }
   function saveEntry(tid, role, entry) {
+    var a = acts(tid), log = (a[role + 'Log'] || []).slice();
+    var first = a[role] || (D.reviews[tid] || {})[role];
+    if (!log.length && first) log.push(snap(first));
+    log.push(snap(entry));
+    writeAct(tid, role + 'Log', log);
     writeAct(tid, role, entry);
     writeAct(tid, role + 'Draft', null);
+  }
+  /* Mốc gửi có giờ như YER (PMSYer.atText): `lúc hh:mm ngày dd/mm/yyyy`, bài không có giờ thì `ngày dd/mm/yyyy` (chị góp ý 18/12/2026) */
+  function atText(e) { return !e || !e.at ? '' : (e.time ? 'lúc ' + e.time + ' ' : '') + 'ngày ' + fmt(e.at); }
+  // Giờ hiện tại hh:mm, ghi kèm mỗi lần gửi
+  function clock() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function logOf(p, role) {
+    var log = (acts(p.id)[role + 'Log'] || []).filter(function (x) { return x.at <= p.now; });
+    return log.length ? log : p[role] && role !== 'hod' ? [snap(p[role])] : [];
   }
   function saveDraft(tid, role, draft) { writeAct(tid, role + 'Draft', draft); }
   function draftOf(tid, role) { return acts(tid)[role + 'Draft'] || null; }
@@ -230,7 +247,12 @@
       var s = seed[level];
       return s && s.at <= now ? s : null;
     }
-    var p = { id: tid, t: t, now: now, self: pick('self'), lm: pick('lm'), lm2: pick('lm2'), hod: pick('hod') };
+    var p = { id: tid, t: t, now: now, self: pick('self'), lm: pick('lm'), lm2: pick('lm2') };
+    /* HOD đánh giá ngoài hệ thống (chị chốt 18/12/2026): kết quả của HOD là bản TR upload thay HOD, chỉ tính khi TR manager đã duyệt */
+    var up = mine.hodUpload || (D.hodUploads || {})[tid] || null;
+    p.hodUpload = up && up.at <= now ? up : null;
+    p.hod = p.hodUpload && p.hodUpload.approvedAt && p.hodUpload.approvedAt <= now
+      ? { at: up.approvedAt, perf: up.perf, pot: up.pot, gradPick: up.grad, hodComment: up.comment || '', source: 'tr' } : null;
     p.phase = phase(now);
     p.published = published(now);
     // Không có nộp trễ: hết bước Tự đánh giá mà chưa gửi thì là Không tự đánh giá, QLTT vẫn đánh giá (§3)
@@ -276,9 +298,10 @@
       if (p.lm2) return out('lm2-done', 'QL2 đã đánh giá');
       return out('wait-lm2', 'Chờ QL2 đánh giá');
     }
+    // Bước HOD diễn ra ngoài hệ thống; hết hạn thì chờ TR upload, chờ TR manager duyệt, rồi chờ công bố
+    // Bước HOD: các bước TR upload, TR duyệt là việc vận hành, màn của Quản lý chỉ ghi chờ HOD đánh giá tới khi có kết quả (chị chốt 18/12/2026)
     if (ph === 'hod') {
-      if (after) return out('wait-publish', 'Chờ công bố kết quả');
-      if (p.hod) return out('hod-done', 'HOD đã đánh giá');
+      if (p.hod) return out('wait-publish', 'Chờ công bố kết quả');
       return out('wait-hod', 'Chờ HOD đánh giá');
     }
     return out('none', '');
@@ -323,8 +346,18 @@
     var ph = p.phase;
     if (p[ph] && stepState(ph, p.now) === 'open') {
       out.tone = 'done';
-      out.title = ph === 'self' ? 'Nhân viên đã hoàn thành Tự đánh giá' : ROLE_SHORT[ph] + ' đã hoàn thành đánh giá';
-      out.sub.push('Có thể chỉnh sửa tới ' + due(ph));
+      out.title = ph === 'self' ? 'Nhân viên đã hoàn thành Tự đánh giá' : ROLE_SAY[ph] + ' đã hoàn thành đánh giá';
+      // Câu có chủ ngữ (chị góp ý 18/12/2026): ai có thể chỉnh sửa tới khi nào; nút Chỉnh sửa chỉ có ở chính vai đó
+      out.sub.push((ph === 'self' ? 'Nhân viên' : ROLE_SAY[ph]) + ' có thể chỉnh sửa tới ' + due(ph));
+      return out;
+    }
+    /* Bước HOD (chị chốt 18/12/2026): chỉ ghi chờ HOD đánh giá và hạn chót tới khi có kết quả; TR upload, TR duyệt là việc vận hành nên không
+       hiện ở box. HOD đánh giá ngoài hệ thống nên không có hướng dẫn hay nút đánh giá. */
+    if (ph === 'hod' && !p.hod) {
+      var hm = manager(p.t.hod) || {};
+      // HOD xem: vàng tới khi có kết quả (tiêu đề còn là chờ HOD đánh giá)
+      out.tone = viewer === 'hod' ? (stepState('hod', p.now) === 'open' ? 'act' : 'wait') : out.tone;
+      out.title = 'Đang chờ HOD' + (hm.login ? ' (' + hm.login + ')' : '') + ' đánh giá - hạn chót ' + due('hod');
       return out;
     }
     var nx = nextStep(p);
@@ -334,16 +367,16 @@
       // Khoảng nghỉ giữa hai bước: chưa ai phải chờ ai, chỉ nói bước vừa xong và ngày mở bước kế
       var last = p.hod ? 'hod' : p.lm2 ? 'lm2' : p.lm ? 'lm' : 'self';
       out.title = last === 'self' ? (p.self ? 'Nhân viên đã hoàn thành Tự đánh giá' : 'Nhân viên không Tự đánh giá cuối kỳ')
-        : ROLE_SHORT[last] + ' đã hoàn thành đánh giá';
-      out.sub.push(ROLE_SHORT[nx.key] + ' đánh giá từ ngày ' + fmt(step(nx.key).from));
+        : ROLE_SAY[last] + ' đã hoàn thành đánh giá';
+      out.sub.push(ROLE_SAY[nx.key] + ' đánh giá từ ngày ' + fmt(step(nx.key).from));
     } else if (nx.key === viewer) {
       out.tone = 'act';
       out.guide = true;
-      out.title = ROLE_SHORT[viewer] + ' cần hoàn thành đánh giá - hạn chót ' + due(viewer);
-      out.sub.push('Sau khi gửi đánh giá, ' + ROLE_SHORT[viewer] + ' có thể chỉnh sửa cho tới hạn chót.');
+      out.title = ROLE_SAY[viewer] + ' cần hoàn thành đánh giá - hạn chót ' + due(viewer);
+      out.sub.push('Sau khi gửi đánh giá, ' + ROLE_SAY[viewer] + ' có thể chỉnh sửa cho tới hạn chót.');
       if (p.noSelf) out.sub.push('Nhân viên không Tự đánh giá trong thời hạn.');
     } else {
-      out.title = 'Đang chờ ' + ROLE_SHORT[nx.key] + (nx.login ? ' (' + nx.login + ')' : '') + ' đánh giá - hạn chót ' + due(nx.key);
+      out.title = 'Đang chờ ' + ROLE_SAY[nx.key] + (nx.login ? ' (' + nx.login + ')' : '') + ' đánh giá - hạn chót ' + due(nx.key);
     }
     return out;
   }
@@ -351,11 +384,16 @@
   /* Quyền sửa: chỉ trong timeline của chính vai, sửa nhiều lần tới hết hạn (giữ rule timeline của YER).
      Cấp trước không đánh giá thì cấp sau vẫn đánh giá trong bước của mình (chị chốt 17/12/2026). */
   function canEdit(role, p) {
-    return stepState(role, p.now) === 'open';
+    // HOD đánh giá ngoài hệ thống: chức năng đánh giá của HOD luôn khóa (chị chốt 18/12/2026)
+    return role !== 'hod' && stepState(role, p.now) === 'open';
   }
   function lockReason(role, p) {
     var s = step(role);
     var st = stepState(role, p.now);
+    if (role === 'hod' && st !== 'future') {
+      // Không nhắc các bước TR ở màn của Quản lý (chị chốt 18/12/2026)
+      return p.hod ? 'Kết quả do TR upload thay HOD.' : p.published ? 'Không có kết quả của HOD.' : 'Chưa có kết quả của HOD.';
+    }
     if (st === 'future') return 'Bước đánh giá của ' + ROLE_NAME[role] + ' mở từ ' + fmt(s.from) + '.';
     if (st === 'closed') return 'Bước đánh giá của ' + ROLE_NAME[role] + ' đã kết thúc lúc 18:00 ngày ' + fmt(s.to) + '.';
     return '';
@@ -404,6 +442,30 @@
     return out;
   }
 
+  /* ── TR upload kết quả của HOD (màn TX-08, chị chốt 18/12/2026) ──
+     TR member tải file lên sau hạn chót bước HOD, kết quả ở trạng thái chờ duyệt; TR manager chỉ có thao tác Duyệt, duyệt xong mới hiện ở
+     cột kết quả của HOD. Tải lên lại thì ghi đè bản chưa duyệt, bản đã duyệt giữ nguyên. Mỗi dòng: perf, pot, grad, comment (không bắt buộc). */
+  function canUpload(now) { return now > step('hod').to && now < step('publish').from; }
+  function trState(p) { return p.hod ? 'approved' : p.hodUpload ? 'pending' : 'none'; }
+  function trUpload(rows, now, by) {
+    var done = [];
+    rows.forEach(function (r) {
+      var p = profile(r.tid, now);
+      if (!p || p.hod) return;
+      writeAct(r.tid, 'hodUpload', { perf: r.perf, pot: r.pot, grad: r.grad, comment: r.comment || '', at: now, by: by });
+      done.push(r.tid);
+    });
+    return done;
+  }
+  function trApprove(tids, now, by) {
+    return tids.filter(function (tid) {
+      var p = profile(tid, now);
+      if (!p || trState(p) !== 'pending') return false;
+      writeAct(tid, 'hodUpload', Object.assign({}, p.hodUpload, { approvedAt: now, approvedBy: by }));
+      return true;
+    });
+  }
+
   /* Dữ liệu cho tab Mục tiêu và tab Giữa kỳ (khuôn PMS_EMPLOYEES, PMS_MYR của M-05, M-06):
      chỉ gồm trainee của người đăng nhập, `lvl` là vai của người đó với từng trainee. */
   function asEmployees(personaId) {
@@ -424,14 +486,14 @@
   root.PMSTalent = {
     data: D,
     LEVELS: LEVELS, LEVEL_LABEL: LEVEL_LABEL, POT_MATRIX: POT_MATRIX, CRITERIA: CRITERIA,
-    PERF_BANDS: PERF_BANDS, GRAD: GRAD, ROLES: ROLES, ROLE_NAME: ROLE_NAME, ROLE_SHORT: ROLE_SHORT,
+    PERF_BANDS: PERF_BANDS, GRAD: GRAD, ROLES: ROLES, ROLE_NAME: ROLE_NAME, ROLE_SHORT: ROLE_SHORT, ROLE_SAY: ROLE_SAY,
     potential: potential, perfBand: perfBand, graduation: graduation, GRAD_KEYS: GRAD_KEYS, needsReason: needsReason, resultOf: resultOf, setInput: setInput, critName: critName,
     step: step, stepState: stepState, stepDueText: stepDueText, phase: phase, published: published, fmt: fmt,
     trainee: trainee, manager: manager, personText: personText, initials: initials,
-    session: session, setSession: setSession, acts: acts, saveEntry: saveEntry, saveDraft: saveDraft, draftOf: draftOf, resetTrainee: resetTrainee, resetAll: resetAll,
+    session: session, setSession: setSession, acts: acts, saveEntry: saveEntry, logOf: logOf, atText: atText, clock: clock, saveDraft: saveDraft, draftOf: draftOf, resetTrainee: resetTrainee, resetAll: resetAll,
     profile: profile, relation: relation, rolesOf: rolesOf, roster: roster,
     status: status, nextStep: nextStep, statusBox: statusBox, statusTone: statusTone, rosterRank: rosterRank, canEdit: canEdit, lockReason: lockReason,
-    missing: missing, asEmployees: asEmployees
+    missing: missing, asEmployees: asEmployees, canUpload: canUpload, trState: trState, trUpload: trUpload, trApprove: trApprove
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PMSTalent;
 })(typeof window !== 'undefined' ? window : globalThis);

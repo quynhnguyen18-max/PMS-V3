@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TX-08 - MoMo Talent 2026 - Kết quả của HOD | MoMo HRM</title>
+<link rel="icon" href="data:,"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet"/>
+<link rel="stylesheet" href="../assets/tokens.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:'Public Sans',sans-serif;font-size:14px;line-height:1.5;color:var(--z700);background:var(--z50);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}button{cursor:pointer}a{text-decoration:none;color:inherit}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:var(--z300);border-radius:50px}
+.app{display:flex;min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sw);background:var(--z0);border-right:1px solid var(--z200);display:flex;flex-direction:column;z-index:20}
+.brand{display:flex;align-items:center;gap:9px;padding:13px 16px;border-bottom:1px solid var(--z100);min-height:52px}
+.logo{width:26px;height:26px;border-radius:var(--rsm);background:var(--brand);color:var(--brand-fg);display:grid;place-items:center;font-size:13px;font-weight:800}
+.brand-name{font-size:13.5px;font-weight:700;color:var(--z900)}.brand-sub{font-size:11px;color:var(--z500)}
+.role-switch{display:flex;gap:2px;padding:10px 12px 6px}.role-btn{flex:1;padding:4px 0;border:1px solid var(--z200);background:var(--z0);color:var(--z500);border-radius:var(--rxs);font-size:12px;font-weight:600}.role-btn:hover{background:var(--z100);color:var(--z900)}.role-btn.on{background:var(--brand);border-color:var(--brand);color:var(--brand-fg)}
+.nav{flex:1;padding:4px 6px}.nav-label{display:block;padding:12px 8px 4px;text-transform:uppercase;letter-spacing:.6px;font-size:10.5px;font-weight:600;color:var(--z400)}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 10px;margin:1px 0;border-radius:var(--rsm);font-size:13px;color:var(--z600);transition:var(--t)}.nav-item i{font-size:16px;color:var(--z500)}.nav-item:hover{background:var(--z100);color:var(--z900)}.nav-item.on{background:var(--brand-muted);color:var(--brand);font-weight:600}.nav-item.on i{color:var(--brand)}
+.profile{border-top:1px solid var(--z100);padding:11px 14px;display:flex;gap:9px;align-items:center}.profile-avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--brand-muted);color:var(--brand);font-size:10px;font-weight:700}.profile-name{font-size:12.5px;font-weight:600;color:var(--z900)}.profile-role{font-size:10.5px;color:var(--z500)}
+.workspace{margin-left:var(--sw);min-width:0;flex:1}.topbar{position:sticky;top:0;z-index:12;height:var(--nh);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:var(--z0);border-bottom:1px solid var(--z200)}.tb-name{font-size:13px;color:var(--z600)}.tb-help{display:inline-flex;align-items:center;gap:5px;color:var(--z500);font-size:12px}
+.page{padding:20px 24px 30px}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:16px}.page-title{font-size:18px;line-height:1.35;font-weight:700;letter-spacing:-.4px;color:var(--z900)}.page-sub{margin-top:3px;color:var(--z600);font-size:12.5px}.page-actions{display:flex;gap:8px;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:6px 12px;border-radius:var(--rsm);font-size:13px;font-weight:600;border:1px solid transparent;line-height:1.4;white-space:nowrap;transition:var(--t)}.btn[hidden]{display:none}.btn i{font-size:16px}.btn-default{background:var(--brand);border-color:var(--brand);color:var(--brand-fg)}.btn-default:hover{background:var(--brand-h);border-color:var(--brand-h)}.btn-outline{background:var(--z0);border-color:var(--z300);color:var(--z700)}.btn-outline:hover{background:var(--z100);border-color:var(--z400)}.btn-secondary{background:var(--z100);border-color:var(--z200);color:var(--z700)}.btn-ghost{background:transparent;border-color:transparent;color:var(--z600)}.btn:disabled{background:var(--z100);border-color:var(--z200);color:var(--z400);cursor:not-allowed}
+  .scope-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;padding:12px 14px;border:1px solid var(--z300);border-radius:var(--r);background:var(--z0);box-shadow:var(--sh)}.scope-left{display:flex;align-items:center;gap:14px;min-width:0}.scope-heading{display:flex;flex-direction:column;min-width:174px;padding-right:14px;border-right:1px solid var(--z200)}.scope-title{font-size:12.5px;font-weight:700;color:var(--z900)}.scope-copy{margin-top:1px;font-size:11px;color:var(--z500)}.scope-fields{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}.scope-field{display:grid;gap:4px}.scope-field .fc{min-width:164px;padding:0 30px 0 10px}.filter-btn{gap:6px;flex:none}
+/* Ô tìm kiếm ngoài, bên trái nút Bộ lọc, như M-05 (chị chốt 15/12/2026); mẫu DS COMPONENTS §18 `.search-box`, cao bằng .btn */
+.scope-actions{display:flex;align-items:center;gap:8px;flex:none}
+.search-box{position:relative;max-width:320px}
+.search-box>i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--z400);font-size:16px;pointer-events:none}
+.search-box input{width:100%;padding:0 10px 0 32px;height:34px;border:1px solid var(--z300);border-radius:var(--rsm);font-size:13px;font-family:inherit;color:var(--z900);background:var(--z0);outline:none;transition:var(--t)}
+.search-box input:focus{border-color:var(--brand);outline:2px solid var(--brand-ring);outline-offset:1px}
+.search-box input::placeholder{color:var(--z400)}
+.list-search{width:240px}.filter-btn[aria-expanded="true"]{border-color:var(--brand);color:var(--brand);background:var(--brand-muted)}.filter-count{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:50px;background:var(--brand);color:var(--brand-fg);font-size:10px;font-weight:700}.filter-count[hidden]{display:none}
+  .panel{border:1px solid var(--z300);border-radius:var(--r);background:var(--z0);box-shadow:var(--sh)}.list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-bottom:1px solid var(--z200)}.list-title{font-size:13px;font-weight:700;color:var(--z900)}.list-copy{margin-top:2px;font-size:11.5px;color:var(--z600)}
+  .table-wrap{overflow-x:auto}.data-table{width:100%;min-width:990px;table-layout:fixed;border-collapse:separate;border-spacing:0}.data-table.goals{min-width:900px}.data-table th{text-align:left;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.35px;color:var(--z500);background:var(--brand-muted);padding:9px 8px;border-bottom:1px solid var(--brand-ring);white-space:nowrap}.data-table td{padding:10px 8px;border-bottom:1px solid var(--z200);vertical-align:middle;color:var(--z900);font-size:12px;line-height:1.4}.data-table tbody tr:hover{background:var(--z50)}.data-table tbody tr:last-child td{border-bottom:0}.data-table thead tr:first-child th:first-child{border-top-left-radius:calc(var(--r) - 1px)}.data-table tbody tr:last-child td:first-child{border-bottom-left-radius:calc(var(--r) - 1px)}.col-no{width:36px}.data-table th.col-no,.data-table td.col-no{text-align:center}.col-person{width:150px}.col-cycle{width:95px}.col-org{width:85px}.col-manager{width:100px}.col-hod{width:95px}.col-score{width:76px}.data-table th.col-score,.data-table td.col-score{text-align:center}.data-table th.col-score{white-space:normal;line-height:1.2}.col-status{width:116px}.col-approved-goals{width:200px}.goal-counts{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.goal-count{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border:1px solid var(--z200);border-radius:var(--rxs);background:var(--z100);color:var(--z700);font-size:11.5px;font-weight:500;white-space:nowrap}.goal-count i{font-size:14px;color:var(--z600)}.goal-count-empty{color:var(--z500);font-size:11.5px}.col-action{position:sticky;right:0;z-index:2;width:64px;text-align:center;background:var(--z0);box-shadow:-1px 0 0 var(--z200)}th.col-action{z-index:3;background:var(--brand-muted);box-shadow:-1px 0 0 var(--brand-ring)}.data-table tbody tr:hover .col-action{background:var(--z50)}.data-table tbody tr:last-child .col-action{border-bottom-right-radius:calc(var(--r) - 1px)}
+  .person-line{display:flex;align-items:flex-start;flex-direction:column;gap:4px}.person-name{font-size:13px;font-weight:600;line-height:1.35;color:var(--z900);white-space:normal}.person-link:hover .person-name{color:var(--brand);text-decoration:underline}.er-login{color:var(--z500);font-size:13px;font-weight:400}.myr-manager{font-size:12.5px;color:var(--z800);line-height:1.35}.myr-manager .er-login{display:block;margin-top:2px}.emp-tag{display:inline-flex;align-items:center;padding:1px 8px;border:1px solid;border-radius:50px;font-size:10px;font-weight:500;line-height:1.6;white-space:nowrap}.emp-tag-late{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}.meta{display:block;margin-top:2px;font-size:10.5px;color:var(--z600)}.meta.ellipsis{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cycle-name{font-weight:600;color:var(--z900);white-space:nowrap}.score{font-size:13px;font-weight:700;color:var(--z900)}.score-empty{color:var(--z400)}.score-by{display:block;margin-top:2px;color:var(--z600);font-size:10px;text-align:center}.myr-status{display:inline-flex;align-items:center;justify-content:flex-start;max-width:100%;padding:3px 7px;border:1px solid;border-radius:50px;font-size:11.5px;font-weight:500;line-height:1.3;text-align:left;white-space:nowrap}.myr-status.completed{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-bd)}.myr-status.incomplete{color:var(--brand);background:var(--brand-muted);border-color:var(--brand-ring)}.myr-status.pending{color:var(--z600);background:var(--z100);border-color:var(--z300)}.chip{display:inline-flex;align-items:center;gap:4px;width:max-content;max-width:100%;padding:2px 7px;border:1px solid var(--z300);border-radius:50px;background:var(--z100);color:var(--z600);font-size:10.5px;font-weight:600;white-space:nowrap}.chip i{font-size:12px}.chip.action{border-color:var(--brand-ring);background:var(--brand-muted);color:var(--brand)}.chip.done{border-color:var(--ok-bd);background:var(--ok-bg);color:var(--ok)}.actions{display:flex;justify-content:center;gap:2px}.icon-btn{display:inline-grid;place-items:center;width:28px;height:28px;border:0;border-radius:var(--rxs);background:transparent;color:var(--z500);position:relative}.icon-btn>i{font-size:16px}.icon-btn:hover,.icon-btn:focus-visible{background:var(--z100);color:var(--z900);outline:none}.pms-tooltip-content{position:absolute;right:0;bottom:calc(100% + 7px);z-index:30;width:max-content;max-width:220px;padding:5px 9px;border-radius:var(--rsm);background:var(--z900);color:var(--brand-fg);font-size:12px;font-weight:500;line-height:1.4;opacity:0;pointer-events:none;transform:translateY(3px);transition:var(--t)}.icon-btn:hover .pms-tooltip-content,.icon-btn:focus-visible .pms-tooltip-content{opacity:1;transform:translateY(0)}.row-download{position:relative}.row-download-menu{display:none;position:absolute;right:0;top:34px;z-index:25;min-width:165px;padding:4px;border:1px solid var(--z200);border-radius:var(--rsm);background:var(--z0);box-shadow:var(--sh-lg)}.row-download.open .row-download-menu{display:block}.empty{padding:42px 20px;text-align:center;color:var(--z500)}.empty i{display:block;margin-bottom:7px;font-size:28px;color:var(--z300)}
+.fc{height:34px;border:1px solid var(--z200);border-radius:var(--rsm);background:var(--z0);color:var(--z900);font-size:12.5px;outline:none}.fc:focus{border-color:var(--brand);outline:2px solid var(--brand-ring)}.sheet-layer{position:fixed;inset:0;z-index:1100;display:none}.sheet-layer.open{display:block}.sheet-scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(1px)}.sheet{position:absolute;top:0;right:0;bottom:0;width:340px;max-width:92vw;background:var(--z0);border-left:1px solid var(--z200);box-shadow:var(--sh-lg);display:flex;flex-direction:column}.sheet-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border-bottom:1px solid var(--z200)}.sheet-title{font-size:14px;font-weight:700;color:var(--z900)}.sheet-body{flex:1;padding:16px;overflow-y:auto}.sheet-foot{padding:12px 16px;border-top:1px solid var(--z200);display:flex;gap:7px;justify-content:flex-end}.filter-fields{display:grid;gap:13px}.filter-field{display:grid;gap:5px}.filter-field[hidden]{display:none}.filter-field .fc{width:100%;height:42px;padding:0 32px 0 12px;font-size:13px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:16px;z-index:1000}.overlay.open{display:flex}.dialog{width:min(680px,100%);max-height:90vh;display:flex;flex-direction:column;background:var(--z0);border:1px solid var(--z200);border-radius:var(--r);box-shadow:var(--sh-lg);overflow:hidden}.dialog.wide{width:min(900px,100%)}.dlg-hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;background:#fbe4f0;border-bottom:1px solid #f3cfe1}.dlg-title{font-size:15px;font-weight:600;color:var(--z900)}.dlg-x{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:var(--rsm);background:transparent;color:var(--z600)}.dlg-x:hover{background:var(--z0)}.dlg-x i{font-size:19px}.dlg-body{padding:16px 18px;overflow:auto}.dlg-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--z200)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.flbl{font-size:12.5px;font-weight:500;color:var(--z700)}.req{color:var(--err);margin-left:2px}.field .fc{width:100%;padding:0 10px}.fhint{font-size:11px;color:var(--z600)}.file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.file-selected{display:none;align-items:center;gap:6px;width:max-content;max-width:100%;margin-top:7px;color:var(--ok);font-size:11.5px;font-weight:600}.file-selected.show{display:flex}.file-selected>i{flex:none;font-size:15px}.file-name{min-width:0;max-width:310px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-remove{display:grid;place-items:center;flex:none;width:24px;height:24px;padding:0;border:0;border-radius:var(--rxs);background:transparent;color:var(--z500)}.file-remove:hover{background:var(--z100);color:var(--err)}.file-remove i{font-size:15px}.form-error{display:none;margin-top:6px;color:var(--err);font-size:11.5px}.form-error.show{display:block}
+  .upload-dialog{width:min(820px,100%)}.upload-lead{margin:14px 0 8px;color:var(--z600);font-size:12.5px;line-height:1.5}.upload-flow{margin:0;padding:0;border:1px solid var(--z200);border-radius:var(--r);list-style:none;overflow:hidden}.upload-step{display:grid;grid-template-columns:145px minmax(0,1fr);gap:14px;align-items:start;padding:14px 16px;border-bottom:1px solid var(--z200)}.upload-step:last-child{border-bottom:0}.upload-step-head{display:flex;align-items:center;gap:8px;min-height:34px;color:var(--brand);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}.upload-step-icon{display:grid;place-items:center;width:20px;height:20px;color:var(--z500)}.upload-step-icon i{font-size:17px}.upload-step-copy{min-width:0}.upload-step-line{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:34px;flex-wrap:wrap}.upload-step-title{display:flex;align-items:center;min-height:34px;font-size:12.5px;line-height:1.45;color:var(--z900)}.upload-step-line .upload-step-title{min-height:0}.upload-step-action{flex:none}.upload-step-note{display:flex;align-items:flex-start;gap:5px;margin-top:3px;color:var(--z500);font-size:11px;line-height:1.45}.upload-step-note i{flex:none;margin-top:1px;color:var(--brand);font-size:13px}
+.confirm-info{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--z200);border-radius:var(--rsm);background:var(--z50);color:var(--z700);font-size:12.5px;line-height:1.5}.confirm-info>i{flex:none;margin-top:2px;color:var(--brand);font-size:16px}.confirm-info-list{margin:0;padding-left:0;list-style:none}.confirm-info-list li+li{margin-top:3px}.confirm-info strong{color:var(--z900)}.confirm-overwrite{color:var(--brand)}.preview-table-wrap{border:1px solid var(--z200);border-radius:var(--r);overflow-x:auto}.preview-table{width:100%;min-width:700px;table-layout:fixed;border-collapse:collapse}.preview-table th{padding:8px 10px;background:var(--z50);border-bottom:1px solid var(--z200);text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.35px;color:var(--z500);white-space:normal;line-height:1.25}.preview-table td{padding:9px 10px;border-bottom:1px solid var(--z100);vertical-align:top;font-size:11.5px;color:var(--z700)}.preview-table tr:last-child td{border-bottom:0}.preview-table strong{color:var(--z900)}.preview-person-head{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}.preview-person-head .emp-tag{flex:none}.preview-table .preview-upload{padding-left:14px}.preview-upload-score{display:block;font-size:12px;text-align:left}.preview-treatment{display:block;margin-top:4px;color:var(--z600);font-size:10.5px;line-height:1.4;text-align:left}.preview-treatment.warn{color:var(--warn)}
+.warning-box{margin-top:14px;padding:12px 13px;border:1px solid var(--warn-bd);border-radius:var(--r);background:var(--warn-bg);color:var(--z800);font-size:12px;line-height:1.55}.warning-title{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-weight:700;color:var(--z900)}.warning-title i{font-size:16px;color:var(--warn)}.warning-list{margin:6px 0 8px 20px}.ack{display:flex;align-items:flex-start;gap:7px;font-weight:600;color:var(--z900)}.ack input{margin-top:3px;accent-color:var(--brand)}
+  .detail-summary{min-width:0}.detail-employee-line{display:flex;align-items:baseline;gap:4px;margin-bottom:10px;color:var(--z600);font-size:13px}.detail-employee-line strong{color:var(--z900);font-size:14px}.detail-domain{font-weight:400;color:var(--z500)}.detail-score-grid{display:flex;gap:8px}.detail-score-card{flex:1 1 0;padding:8px 10px;border:1px solid var(--z200);border-radius:var(--rsm);background:var(--z50);min-width:0}.detail-score-label{font-size:11px;font-weight:600;color:var(--z500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.detail-score-domain{font-weight:400}.detail-score-value{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:14px;font-weight:700;color:var(--z900)}.detail-cap{color:var(--warn);font-size:15px}.detail-warning{display:flex;align-items:flex-start;gap:7px;margin-top:10px;padding:9px 11px;border:1px solid var(--warn-bd);border-radius:var(--rsm);background:var(--warn-bg);color:var(--z700);font-size:11.5px;line-height:1.5}.detail-warning i{flex:none;margin-top:1px;color:var(--warn);font-size:15px}.detail-foot{align-items:center;justify-content:space-between}.detail-download{position:relative}.detail-download-menu{display:none;position:absolute;right:0;bottom:calc(100% + 6px);z-index:20;min-width:168px;padding:4px;border:1px solid var(--z200);border-radius:var(--rsm);background:var(--z0);box-shadow:var(--sh-lg)}.detail-download.open .detail-download-menu{display:block}.detail-download.open>.btn{border-color:var(--brand);color:var(--brand);background:var(--brand-muted)}.download-option{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border:0;border-radius:var(--rxs);background:transparent;color:var(--z700);font-size:12.5px;font-weight:500;text-align:left;white-space:nowrap}.download-option:hover{background:var(--z100);color:var(--z900)}.download-option i{width:16px;color:var(--z500);font-size:15px;text-align:center}
+  .detail-dialog{width:min(720px,100%)}.detail-dialog .dlg-body{padding:16px 18px}.detail-inline-action{display:flex;justify-content:flex-end;padding-top:12px}
+  .detail-score-source{font-size:10.5px;font-weight:400;color:var(--z500)}
+.toast{position:fixed;left:calc(var(--sw) + (100vw - var(--sw))/2);bottom:28px;z-index:1500;display:flex;align-items:center;gap:7px;padding:10px 14px;border-radius:var(--rsm);background:var(--z900);color:var(--brand-fg);font-size:12.5px;box-shadow:var(--sh-lg);opacity:0;transform:translate(-50%,12px);pointer-events:none;transition:var(--t)}.toast.show{opacity:1;transform:translate(-50%,0)}.toast i{font-size:16px;color:var(--ok)}
+  #pms-demo{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--z900);color:#fff;font-family:'Public Sans',sans-serif;font-size:12px;box-shadow:0 -4px 16px rgba(0,0,0,.18)}#pms-demo.hidden{display:none}#pms-demo .dm-row{display:flex;align-items:center;gap:14px;padding:8px 16px;flex-wrap:wrap}#pms-demo .dm-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:50px;background:rgba(255,255,255,.12);font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}#pms-demo label{display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,.62);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}#pms-demo select{min-width:280px;max-width:430px;padding:4px 8px;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(255,255,255,.10);color:#fff;font:12px 'Public Sans',sans-serif;text-transform:none;letter-spacing:0}#pms-demo select option{color:var(--z900)}#pms-demo .dm-hint{color:rgba(255,255,255,.78);font-size:11.5px;line-height:1.4}#pms-demo .dm-spacer{flex:1}#pms-demo button{padding:4px 10px;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(255,255,255,.10);color:#fff;font:600 11.5px 'Public Sans',sans-serif}#pms-demo button:hover{background:rgba(255,255,255,.20)}#pms-demo-pill{position:fixed;right:16px;bottom:16px;z-index:900;display:none;align-items:center;gap:6px;padding:7px 14px;border:0;border-radius:50px;background:var(--z900);color:#fff;font:700 11.5px 'Public Sans',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.22)}#pms-demo-pill.show{display:inline-flex}
+  /* H-08: compact scope and table alignment, consistent with management screens. */
+  .scope-left{gap:18px}.scope-heading{padding-right:0;border-right:0}.data-table{min-width:1140px}.data-table.goals{min-width:1040px}.data-table:not(.goals){min-width:0}.data-table td{vertical-align:top}.data-table:not(.goals) th,.data-table:not(.goals) td{width:auto}.data-table:not(.goals) th.col-manager,.data-table:not(.goals) th.col-hod{white-space:normal;line-height:1.2}.data-table:not(.goals) col.cg-no{width:3%}.data-table:not(.goals) col.cg-person{width:11.5%}.data-table:not(.goals) col.cg-cycle{width:10%}.data-table:not(.goals) col.cg-division{width:8%}.data-table:not(.goals) col.cg-department{width:9.5%}.data-table:not(.goals) col.cg-lm1{width:8.75%}.data-table:not(.goals) col.cg-lm2{width:8.75%}.data-table:not(.goals) col.cg-hod{width:9.5%}.data-table:not(.goals) col.cg-hrbp-score{width:6.5%}.data-table:not(.goals) col.cg-hod-score{width:6%}.data-table:not(.goals) col.cg-status{width:10.5%}.data-table:not(.goals) col.cg-action{width:8%}.col-cycle{width:90px}.col-org{width:84px}.col-manager{width:105px}.col-hod{width:100px}.col-approved-goals{width:182px}.col-action{position:static;width:104px;background:transparent;box-shadow:none}.data-table th.col-action,.data-table td.col-action{text-align:center}.data-table th.col-action{background:var(--brand-muted);box-shadow:none}.data-table td.col-action .actions{align-items:flex-start;justify-content:center}.data-table tbody tr:hover .col-action{background:transparent}.person-identity{display:flex;align-items:flex-start;flex-direction:column;gap:1px}.person-name{display:block}.er-login{display:block;font-size:11px;line-height:1.35}.myr-manager .er-login{margin-top:2px}
+  @media(max-width:900px){.scope-bar,.scope-left{align-items:stretch;flex-direction:column}.scope-heading{padding-bottom:2px}}@media(max-width:780px){:root{--sw:0px}.sidebar{display:none}.workspace{margin-left:0}.page{padding:16px}.page-head{align-items:stretch;flex-direction:column}.page-actions{width:100%;flex-wrap:wrap}.page-actions .btn{width:100%}.scope-fields{display:grid;grid-template-columns:1fr 1fr}.filter-btn{align-self:flex-start}.form-grid{grid-template-columns:1fr}.upload-step{grid-template-columns:1fr;gap:7px}.upload-step-line{align-items:flex-start;flex-direction:column}.detail-score-grid{flex-direction:column}.toast{left:50%}#pms-demo .dm-row{align-items:stretch;flex-direction:column;gap:8px}#pms-demo label{align-items:stretch;flex-direction:column}#pms-demo select{width:100%;min-width:0;max-width:none}#pms-demo .dm-spacer{display:none}#pms-demo button{align-self:flex-end}}
+
+/* TX-08 (MoMo Talent 2026, chép khung H-08): cột kết quả theo kiểu TX-05, ô chọn để TR manager duyệt nhiều dòng */
+.tr-note{display:flex;gap:8px;align-items:flex-start;margin-bottom:14px;padding:11px 14px;border:1px solid var(--z200);border-radius:var(--r);background:var(--z0);font-size:12.5px;line-height:1.55;color:var(--z600)}
+.tr-note>i{flex:none;margin-top:2px;font-size:16px;color:var(--brand)}.tr-note strong{color:var(--z900);font-weight:600}
+.data-table.tr-table{min-width:1080px}.tr-table th,.tr-table td{width:auto}.tr-table th.col-score,.tr-table td.col-score{text-align:center}
+.tr-table .col-pick{text-align:center}.tr-table .person-name{white-space:nowrap}
+.tr-meta{display:block;font-size:11.5px;color:var(--z600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.tx-res{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px}
+.tx-grad{font-size:12px;font-weight:700;white-space:nowrap}.tx-grad-g1{color:var(--ok)}.tx-grad-g2{color:#1C66BB}.tx-grad-fail{color:var(--z700)}
+.tx-tags{display:inline-flex;gap:3px}.tx-mini{font-size:10.5px;font-weight:500;color:var(--z600);padding:0 4px;border:1px solid var(--z200);border-radius:var(--rxs);background:var(--z0);white-space:nowrap}
+.tx-mini b{font-weight:700;color:var(--z900)}
+.icon-btn.accent{color:var(--brand)}.icon-btn.accent:hover{background:var(--brand-muted);color:var(--brand)}
+.tr-diff{margin-top:3px;font-size:11px;color:var(--z600)}
+.tr-cmt{margin-top:14px}.tr-cmt p{margin-top:5px;font-size:13px;line-height:1.55;color:var(--z900)}
+.tr-info{font-size:13px;line-height:1.6;color:var(--z700)}.tr-info strong{color:var(--z900)}
+.tr-list{list-style:disc;padding-left:18px;font-size:13px;line-height:1.6;color:var(--z700)}.tr-list strong{color:var(--z900)}
+.detail-score-card .tx-res{margin-top:4px}
+.scope-fields .fc{padding:0 10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">M</div><div><div class="brand-name">MoMo HRM</div><div class="brand-sub">Performance</div></div></div>
+    <div class="role-switch"><button class="role-btn" onclick="location.href='../E-05/index.html'">Nhân viên</button><button class="role-btn" onclick="location.href='../TX-05/index.html'">Quản lý</button><button class="role-btn on">HR</button></div>
+    <nav class="nav">
+      <span class="nav-label">Không gian quản trị</span>
+      <a class="nav-item" href="../H-05/index.html"><i class="bx bx-home-alt-2"></i>Tổng quan</a>
+      <a class="nav-item" href="../H-05/index.html"><i class="bx bx-message-square-detail"></i>Phản hồi</a>
+      <span class="nav-label">Hiệu quả công việc</span>
+      <a class="nav-item" href="../H-08/index.html"><i class="bx bx-list-check"></i>Quản lý hiệu quả công việc</a>
+      <a class="nav-item on" href="index.html"><i class="bx bx-medal"></i>MoMo Talent 2026</a>
+    </nav>
+    <div class="profile"><div class="profile-avatar" id="trProfileAv"></div><div><div class="profile-name" id="trProfileName"></div><div class="profile-role" id="trProfileRole"></div></div></div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar"><div class="tb-name">Không gian quản trị - Hiệu quả công việc</div><div class="tb-help"><i class="bx bx-shield-quarter"></i>Phạm vi Total Rewards</div></header>
+    <main class="page">
+      <div class="page-head">
+        <div><h1 class="page-title">MoMo Talent 2026 - Kết quả của HOD</h1></div>
+        <div class="page-actions" id="pageActions"></div>
+      </div>
+      <div id="trNote"></div>
+      <div class="scope-bar">
+        <div class="scope-left">
+          <div class="scope-heading"><span class="scope-title">Phạm vi danh sách</span><span class="scope-copy">Trainee chương trình MoMo Talent 2026</span></div>
+          <div class="scope-fields" aria-label="Phạm vi danh sách">
+            <label class="scope-field"><span class="flbl">Chu kỳ</span><select class="fc"><option>MoMo Talent 2026</option></select></label>
+            <label class="scope-field"><span class="flbl">Phạm vi</span><select class="fc"><option>Đánh giá cuối kỳ/ Final review</option></select></label>
+          </div>
+        </div>
+        <div class="scope-actions"><div class="search-box list-search"><i class="bx bx-search"></i><input type="search" id="listSearch" placeholder="Tìm kiếm" aria-label="Tìm trainee theo tên hoặc domain" autocomplete="off"/></div>
+          <select class="fc" id="statusFilter" aria-label="Lọc theo trạng thái" style="padding:0 10px"><option value="">Mọi trạng thái</option><option value="none">Chưa upload</option><option value="pending">Chờ TR duyệt</option><option value="approved">Đã duyệt</option></select></div>
+      </div>
+      <section class="panel">
+        <header class="list-head"><div><h2 class="list-title">Danh sách trainee</h2><p class="list-copy" id="listCopy"></p></div></header>
+        <div class="table-wrap"><table class="data-table tr-table"><colgroup id="tableCols"></colgroup><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="uploadOverlay" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+  <section class="dialog upload-dialog">
+    <header class="dlg-hd"><h2 class="dlg-title" id="uploadTitle">Tải lên kết quả HOD</h2><button class="dlg-x" type="button" data-close="uploadOverlay" aria-label="Đóng"><i class="bx bx-x"></i></button></header>
+    <div class="dlg-body">
+      <p class="upload-lead">Hoàn thành 3 bước dưới đây để tải lên kết quả HOD gửi về cho MoMo Talent 2026.</p>
+      <ol class="upload-flow">
+        <li class="upload-step"><div class="upload-step-head"><span class="upload-step-icon"><i class="bx bx-download"></i></span><span>Bước 1</span></div><div class="upload-step-copy"><div class="upload-step-line"><strong class="upload-step-title">Tải file mẫu có sẵn danh sách trainee</strong><button class="btn btn-outline upload-step-action" type="button" id="templateButton"><i class="bx bx-download"></i>Tải file mẫu</button></div></div></li>
+        <li class="upload-step"><div class="upload-step-head"><span class="upload-step-icon"><i class="bx bx-edit-alt"></i></span><span>Bước 2</span></div><div class="upload-step-copy"><strong class="upload-step-title">Điền Overall Performance, Overall Potential, kết quả tốt nghiệp và nhận xét chung của HOD</strong><span class="upload-step-note"><i class="bx bx-info-circle"></i>Nhận xét chung không bắt buộc. Giữ nguyên domain trainee để hệ thống đối soát.</span></div></li>
+        <li class="upload-step"><div class="upload-step-head"><span class="upload-step-icon"><i class="bx bx-cloud-upload"></i></span><span>Bước 3</span></div><div class="upload-step-copy"><div class="upload-step-line"><strong class="upload-step-title">Tải lên file đã điền kết quả</strong><label class="btn btn-outline upload-step-action" for="scoreFile"><i class="bx bx-cloud-upload"></i>Chọn tệp</label></div><div class="file-selected" id="fileSelected" aria-live="polite"><i class="bx bx-check-circle"></i><span class="file-name" id="fileName"></span><button class="file-remove" type="button" id="fileRemove" aria-label="Xóa tệp đã chọn"><i class="bx bx-trash"></i></button></div><span class="form-error" id="fileError">Vui lòng chọn tệp kết quả HOD.</span><input class="file-input" id="scoreFile" type="file" accept=".xlsx,.xls"/></div></li>
+      </ol>
+    </div>
+    <footer class="dlg-foot"><button class="btn btn-ghost" type="button" data-close="uploadOverlay">Hủy</button><button class="btn btn-default" type="button" id="previewButton"><i class="bx bx-upload"></i>Tải lên kết quả HOD</button></footer>
+  </section>
+</div>
+
+<div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <section class="dialog wide">
+    <header class="dlg-hd"><h2 class="dlg-title" id="confirmTitle">Xác nhận tải lên kết quả HOD</h2><button class="dlg-x" type="button" data-close="confirmOverlay" aria-label="Đóng"><i class="bx bx-x"></i></button></header>
+    <div class="dlg-body" id="confirmBody"></div>
+    <footer class="dlg-foot"><button class="btn btn-ghost" type="button" id="backButton">Quay lại</button><button class="btn btn-default" id="applyButton" type="button"><i class="bx bx-check"></i>Tải lên</button></footer>
+  </section>
+</div>
+
+<div class="overlay" id="approveOverlay" role="dialog" aria-modal="true" aria-labelledby="approveTitle">
+  <section class="dialog">
+    <header class="dlg-hd"><h2 class="dlg-title" id="approveTitle">Xác nhận duyệt kết quả HOD</h2><button class="dlg-x" type="button" data-close="approveOverlay" aria-label="Đóng"><i class="bx bx-x"></i></button></header>
+    <div class="dlg-body" id="approveBody"></div>
+    <footer class="dlg-foot"><button class="btn btn-ghost" type="button" data-close="approveOverlay">Hủy</button><button class="btn btn-default" id="approveApply" type="button"><i class="bx bx-check-double"></i>Duyệt</button></footer>
+  </section>
+</div>
+
+<div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <section class="dialog detail-dialog">
+    <header class="dlg-hd"><h2 class="dlg-title" id="detailTitle">Chi tiết</h2><button class="dlg-x" type="button" data-close="detailOverlay" aria-label="Đóng"><i class="bx bx-x"></i></button></header>
+    <div class="dlg-body" id="detailBody"></div>
+    <footer class="dlg-foot"><button class="btn btn-outline" type="button" data-close="detailOverlay">Đóng</button></footer>
+  </section>
+</div>
+
+<div class="overlay" id="infoOverlay" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+  <section class="dialog">
+    <header class="dlg-hd"><h2 class="dlg-title" id="infoTitle"></h2><button class="dlg-x" type="button" data-close="infoOverlay" aria-label="Đóng"><i class="bx bx-x"></i></button></header>
+    <div class="dlg-body" id="infoBody"></div>
+    <footer class="dlg-foot"><button class="btn btn-default" type="button" data-close="infoOverlay">Đã hiểu</button></footer>
+  </section>
+</div>
+
+<div id="pms-demo" class="hidden" aria-hidden="true" aria-label="Thanh điều khiển Demo TR">
+  <div class="dm-row">
+    <span class="dm-tag"><i class="bx bx-test-tube"></i>Demo TR</span>
+    <label for="trDemoRole">Người đăng nhập <select id="trDemoRole"></select></label>
+    <label for="trDemoDate">Ngày hệ thống <select id="trDemoDate"></select></label>
+    <span class="dm-spacer"></span>
+    <button id="trDemoReset" type="button">Đặt lại tất cả</button>
+    <button id="trDemoHide" type="button">Ẩn (D)</button>
+  </div>
+</div>
+<button id="pms-demo-pill" class="show" type="button" aria-controls="pms-demo" aria-expanded="false"><i class="bx bx-slider-alt"></i>Demo</button>
+
+<div class="toast" id="toast"><i class="bx bx-check-circle"></i><span id="toastText"></span></div>
+
+<script src="../assets/talent-data.js"></script>
+<script src="../assets/talent-model.js"></script>
+<script src="../assets/talent-tr.js"></script>
+</body>
+</html>

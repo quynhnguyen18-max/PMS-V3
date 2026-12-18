@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
    MoMo Talent 2026 - mảnh giao diện dùng chung của TX-05 (popup đánh giá) và TX-06 (màn chi tiết), chị chốt 17/12/2026:
      - định nghĩa mức High, Mid, Low khi đang chọn (levelDef) và ⓘ sau khi gửi (levelTip)
-     - ⓘ xem nhanh hai ma trận: Overall Potential, xét tốt nghiệp (matrixTip)
+     - ⓘ xem nhanh hai ma trận: Overall Potential, kết quả tốt nghiệp (matrixTip)
      - ô chọn kết quả tốt nghiệp: chạy theo ma trận, quản lý chọn lại được (gradSelect, gradNote, gradMark)
    Luật ở assets/talent-model.js. Dùng tooltip `.pms-tip` và khung `.rt-def` của assets/yer-ui.js.
 ═══════════════════════════════════════════════════════════ */
@@ -36,11 +36,15 @@
 
   /* Bảng ma trận trong tooltip nền trắng. kind: 'pot' (hàng Learning Agility, cột Aspiration) hoặc 'grad' (hàng Potential, cột Performance).
      r là kết quả của resultOf: ô ứng với kết quả đang có được tô đậm. */
-  function matrixTip(kind, r) {
+  /* label: chữ của liên kết trong câu hướng dẫn (chị góp ý 18/12/2026: ma trận là hướng dẫn, không phải nút); bấm hoặc rê chuột mở bảng */
+  function matrixTip(kind, r, label) {
     var pot = kind === 'pot', band = r ? T.perfBand(r.perf) : null;
     var cols = pot ? ['low', 'mid', 'high'].map(function (k) { return { key: k, label: T.LEVEL_LABEL[k] }; }) : T.PERF_BANDS;
-    var title = pot ? 'Ma trận ' + T.critName('pot') : 'Ma trận xét tốt nghiệp';
-    var rowName = pot ? T.CRITERIA.la.name : 'Overall Potential', colName = pot ? T.CRITERIA.asp.name : 'Overall Performance';
+    var title = pot ? 'Ma trận ' + T.critName('pot') : 'Ma trận kết quả tốt nghiệp';
+    // Tên tiêu chí kèm tên tiếng Anh trong ngoặc (chị góp ý 18/12/2026), cùng cách viết với bảng tiêu chí
+    var rowName = pot ? T.critName('la') : 'Overall Potential', colName = pot ? T.critName('asp') : 'Overall Performance';
+    // Ô tiêu đề hàng: tên tiếng Anh xuống dòng riêng (chị góp ý 18/12/2026)
+    var rowHead = pot ? esc(T.CRITERIA.la.name) + '<br>(' + esc(T.CRITERIA.la.en) + ')' : esc(rowName);
     var on = false;
     var body = T.LEVELS.map(function (lv) {
       return '<tr><th scope="row">' + T.LEVEL_LABEL[lv] + '</th>' + cols.map(function (c) {
@@ -50,9 +54,10 @@
         return '<td' + (hit ? ' class="on"' : '') + '>' + val + '</td>';
       }).join('') + '</tr>';
     }).join('');
-    return '<span class="pms-tip tx-mx"><span class="rt-i" tabindex="0" role="button" aria-label="Xem ' + esc(title) + '">i</span>' +
+    // Nút chữ `Xem ma trận` thay cho ⓘ để dễ thấy (chị góp ý 18/12/2026); rê chuột hoặc bấm vào đều mở bảng
+    return '<span class="pms-tip tx-mx"><button type="button" class="tx-mx-link" aria-label="Xem ' + esc(title) + '">' + esc(label || 'ma trận') + '</button>' +
       '<span class="pms-tip-body tx-mx-body tx-mx-' + kind + '" role="tooltip"><span class="tx-mx-ti">' + esc(title) + '</span>' +
-      '<table><thead><tr><th rowspan="2" class="tx-mx-row">' + esc(rowName) + '</th><th colspan="3">' + esc(colName) + '</th></tr><tr>' +
+      '<table><thead><tr><th rowspan="2" class="tx-mx-row">' + rowHead + '</th><th colspan="3">' + esc(colName) + '</th></tr><tr>' +
         cols.map(function (c) { return '<th>' + esc(c.label) + '</th>'; }).join('') + '</tr></thead><tbody>' + body + '</tbody></table>' +
       (on ? '<span class="tx-mx-cap"><i></i>Kết quả hiện tại theo ma trận</span>' : '') + '</span></span>';
   }
@@ -63,17 +68,18 @@
       return '<option value="' + k + '"' + (r.grad === k ? ' selected' : '') + '>' + esc(T.GRAD[k].label) + '</option>';
     }).join('') + '</select>';
   }
-  // Gợi ý viết lý do: Grade 2 cần nói phạm vi công việc, kết quả nổi bật; chọn khác ma trận ở mức khác thì nói vì sao chọn
-  function reasonHint(r) {
-    return r && r.grad !== 'g2' ? 'Nêu lý do chọn kết quả khác ma trận…' : 'Phạm vi công việc, kết quả nổi bật, mức độ tự chủ của trainee…';
+  // Gợi ý viết lý do: ô chỉ hiện khi chọn kết quả khác ma trận
+  function reasonHint() { return 'Nêu lý do chọn kết quả khác ma trận…'; }
+  /* Câu hướng dẫn của mục Kết quả tốt nghiệp, luôn hiện (chị góp ý 18/12/2026): hệ thống đề xuất theo ma trận, ai được chọn lại.
+     who: tên vai đang đánh giá (popup), không có thì `Quản lý`. r là kết quả đang xem để tô ô trong ma trận. */
+  function gradGuide(r, who) {
+    return 'Hệ thống đề xuất kết quả theo ' + matrixTip('grad', r, 'ma trận kết quả tốt nghiệp') + ' từ Overall Performance và Overall Potential. ' +
+      // Câu quản lý được chọn lại in đậm (chị góp ý 18/12/2026)
+      '<strong class="tx-guide-key">' + (who || 'Quản lý') + ' có thể chọn kết quả khác và ghi rõ lý do.</strong>';
   }
-  // Dòng ghi chú dưới kết quả. role có khi vai đó đang đánh giá
-  function gradNote(r, role) {
-    var text = r && r.manual ? 'Kết quả theo ma trận: <strong>' + esc(T.GRAD[r.auto].label) + '</strong>.'
-      : !role ? ''
-      : !r || !r.grad ? 'Hệ thống tự tính theo ma trận khi có Overall Performance và Overall Potential.'
-      : 'Hệ thống tự tính theo ma trận. ' + T.ROLE_SHORT[role] + ' có thể chọn kết quả khác và ghi lý do.';
-    return text ? '<div class="tx-op-note"><i class="bx bx-info-circle"></i><span>' + text + '</span></div>' : '';
+  // Dòng ghi chú dưới kết quả: chỉ khi kết quả chọn khác ma trận
+  function gradNote(r) {
+    return r && r.manual ? '<div class="tx-op-note">Kết quả theo ma trận: <strong>' + esc(T.GRAD[r.auto].label) + '</strong>.</div>' : '';
   }
   // ⓘ cạnh kết quả quản lý tự chọn, ở danh sách và box trạng thái; không dùng icon bút vì dễ nhầm là nút sửa
   function gradMark(r) {
@@ -96,9 +102,14 @@
       'select.tx-grad-sel option{color:var(--z900);font-weight:500}' +
       // Ghi chú không quan trọng: icon xám, không có chữ `Ghi chú` (chị góp ý 13/12/2026)
       '.tx-op-note{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:var(--z600);line-height:1.5}' +
-      '.tx-op-note>i{flex-shrink:0;margin-top:1px;font-size:15px;color:var(--z400)}' +
+      // Ghi chú không icon (chị góp ý 18/12/2026: bớt chữ i trong cùng một khung)
+      '.tx-op-note>i{display:none}' +
       '.tx-op-note strong{font-weight:600;color:var(--z900)}' +
       '.tx-lv-list{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:3px;text-wrap:pretty}.tx-lv-list li{font-size:inherit;line-height:inherit;color:inherit}' +
+      // Liên kết mở ma trận: chữ hồng gạch chân chấm, nằm trong câu hướng dẫn
+      '.tx-mx-link{display:inline;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--brand);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}' +
+      '.tx-mx-link:hover,.tx-mx-link:focus-visible{color:var(--brand-h);text-decoration-style:solid;outline:none}' +
+      '.tx-guide-key{font-weight:600;color:var(--z900)}' +
       '.tx-mark i{font-size:13px;color:var(--z500);cursor:help}' +
       // Tooltip ma trận: nền trắng để đọc bảng, không dùng nền tối của tooltip chữ
       '.pms-tip-body.tx-mx-body{max-width:none;padding:12px 14px;background:var(--z0);color:var(--z900);border:1px solid var(--z300);border-radius:var(--r);box-shadow:var(--sh-lg)}' +
@@ -108,7 +119,7 @@
       '.tx-mx-body th,.tx-mx-body td{border:1px solid var(--z200);padding:7px 12px;text-align:center;white-space:nowrap;background:var(--z0)}' +
       '.tx-mx-body th{font-size:12px;font-weight:600;color:var(--z700);background:var(--z50)}' +
       '.tx-mx-body td{min-width:74px}.tx-mx-body td strong{color:var(--z900);font-weight:600}.tx-mx-body .tx-grad-txt{font-size:12px}' +
-      '.tx-mx-body .tx-mx-row{white-space:normal;max-width:124px}' +
+      '.tx-mx-body .tx-mx-row{white-space:normal;max-width:none;min-width:150px}' +
       '.tx-mx-body td.on{background:#EDE8FF;box-shadow:inset 0 0 0 2px #7759D2}' +
       '.tx-mx-cap{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:400;color:var(--z600)}' +
       '.tx-mx-cap i{width:12px;height:12px;border-radius:var(--rxs);background:#EDE8FF;box-shadow:inset 0 0 0 2px #7759D2}';
@@ -116,5 +127,5 @@
   }
   injectCss();
 
-  window.PMSTalentUi = { levelList: levelList, levelDef: levelDef, levelTip: levelTip, matrixTip: matrixTip, gradText: gradText, gradSelect: gradSelect, reasonHint: reasonHint, gradNote: gradNote, gradMark: gradMark };
+  window.PMSTalentUi = { gradGuide: gradGuide, levelList: levelList, levelDef: levelDef, levelTip: levelTip, matrixTip: matrixTip, gradText: gradText, gradSelect: gradSelect, reasonHint: reasonHint, gradNote: gradNote, gradMark: gradMark };
 })();

@@ -6,18 +6,20 @@
 |---|---|---|
 | Quản lý (QLTT, QL2, HOD) | TX-05 MoMo Talent 2026: danh sách trainee, tab Mục tiêu, Giữa kỳ/ Mid point review, Cuối kỳ/ Final review (QL2, HOD đánh giá được ngay trên lưới) | `TX-05/index.html`, `assets/talent-manager.js` |
 | Quản lý (QLTT, QL2, HOD) | TX-06 Chi tiết đánh giá của Nhân viên: tab Danh sách mục tiêu, Giữa kỳ, Final review | `TX-06/index.html`, `assets/talent-manager-detail.js` |
+| HR (TR member, TR manager) | TX-08 MoMo Talent 2026 - Kết quả của HOD: TR upload thay HOD, TR manager duyệt | `TX-08/index.html`, `assets/talent-tr.js` |
 
-Không có màn của trainee: Final review chỉ dành cho vai Quản lý.
-Lối vào: mục `MoMo Talent 2026` ở sidebar vai Quản lý của M-05, M-06, M-01b, M-04.
+Không có màn của trainee: Final review dành cho vai Quản lý, HOD đánh giá ngoài hệ thống và TR upload thay ở TX-08.
+Lối vào: mục `MoMo Talent 2026` ở sidebar vai Quản lý của M-05, M-06, M-01b, M-04; vai HR ở H-05, H-08.
 
 TX-05, TX-06 dựng từ M-05, M-06 (ngày 13/12/2026), nên tab Mục tiêu và Giữa kỳ giữ đúng rule và tính năng của bản gốc. Sửa
 tab Mục tiêu hoặc Giữa năm ở M-05, M-06 thì cân nhắc sửa theo ở TX-05, TX-06.
 
 ## File dùng chung trong module
 
-- `assets/talent-data.js`: 11 trainee, LM, Upper LM, HOD, mục tiêu, bài đánh giá mẫu, kết quả giữa kỳ, lịch, người đăng nhập, nhóm và 16 tình huống TX-06 của thanh demo.
+- `assets/talent-data.js`: 11 trainee, LM, Upper LM, HOD, mục tiêu, bài đánh giá mẫu, kết quả giữa kỳ, lịch, người đăng nhập, nhóm và 18 tình huống TX-06 của thanh demo.
 - `assets/talent-model.js` (`PMSTalent`): mọi luật trong TALENT-SPEC, màn chỉ render.
 - `assets/talent-ui.js` (`PMSTalentUi`): mảnh giao diện chung của popup TX-05 và TX-06: định nghĩa mức High, Mid, Low, ⓘ hai ma trận, ô chọn kết quả tốt nghiệp.
+- `assets/talent-tr.js`: màn TX-08 (TR upload, duyệt kết quả của HOD).
 - `assets/talent-demo.js`: thanh demo đi theo màn như `yer-demo.js`: TX-05 chọn người đăng nhập và ngày, TX-06 chọn tình huống (ngoài phạm vi DS, TALENT-SPEC §2).
 - Dùng lại không sửa: `assets/yer-ui.js` (ô chọn điểm, banner, Tiến trình đánh giá, popup, toast), `assets/yer-data.js` (thang điểm, giá trị cốt lõi).
 
@@ -32,8 +34,8 @@ Nguồn: slide `Final review for MoMo Talent 2026` trên Drive.
 ## Test
 
 `assets/talent-model.test.js` (chạy trong `npm test`): hai ma trận, chọn kết quả khác ma trận và lý do lựa chọn, nhận xét chung Potential bắt buộc với
-QLTT, số trainee theo người đăng nhập, không nộp trễ, quyền theo timeline, kết quả cuối, nhận xét của QL2/HOD không bắt buộc, box trạng thái TX-06
-theo vai và ngày, tình huống thanh demo. `assets/tokens.test.js` quét TX-05, TX-06.
+QLTT, số trainee theo người đăng nhập, không nộp trễ, quyền theo timeline, kết quả cuối, nhận xét của QL2/HOD không bắt buộc, TR upload và duyệt kết quả HOD, box trạng thái TX-06
+theo vai và ngày, tình huống thanh demo. `assets/tokens.test.js` quét TX-05, TX-06, TX-08.
 
 ## Trạng thái
 
@@ -48,3 +50,9 @@ theo vai và ngày, tình huống thanh demo. `assets/tokens.test.js` quét TX-0
   Thang đánh giá, ⓘ xem hai ma trận; kết quả tốt nghiệp chọn lại được kèm Lý do lựa chọn kết quả; một box trạng thái theo vai thay banner và khối
   Lưu ý, có hướng dẫn kèm liên kết; nút Lên đầu trang;
   QLTT không đánh giá thì QL2, HOD vẫn đánh giá; tên kết quả Pass - Grade 1, Pass - Grade 2, Not pass (TALENT-SPEC §3, §4, §5, §6, §8.1, §9).
+- [x] **Góp ý 18/12/2026 (TX-05, TX-06, TX-08 mới):** HOD đánh giá ngoài hệ thống, TR member upload và TR manager duyệt ở TX-08; popup QL2 vừa
+  một màn, HOD xem kết quả TR upload trên popup; lý do chỉ khi chọn khác ma trận; cột `Kết quả trao đổi với NV`; nút `Xem ma trận`;
+  hướng dẫn dùng thống nhất Đánh giá Performance, Đánh giá Potential (TALENT-SPEC §3, §5, §6, §7, §8, §9, §11).
+- [x] **Góp ý theo hình 18/12/2026:** bỏ nút Quay lại, Tiến trình dạng chữ và hàng Tìm kiếm, Bộ lọc, Đổi chế độ xem như YER; nút Chỉnh sửa và Lịch sử
+  chỉnh sửa như M-06; ma trận thành liên kết trong câu hướng dẫn; dòng Kết quả tốt nghiệp nổi bật; popup QL2 hai cột thẳng hàng (TALENT-SPEC §8, §9).
+- [x] **Góp ý 18/12/2026 (tiếp):** thanh Chu kỳ và nút Đổi chế độ xem như M-05; câu chữ viết đủ Quản lý cấp 2; câu quản lý được chọn lại kết quả in đậm.

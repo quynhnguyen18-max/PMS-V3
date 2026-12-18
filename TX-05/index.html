@@ -28,6 +28,10 @@ input,select,textarea{font-family:inherit}
 .workspace{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-width:0}
 /* ── SPLIT SHELL (M-01d layout inside M-01 page) ── */
 .page-sticky-hd{position:sticky;top:0;background:var(--z50);z-index:10;padding-bottom:4px}
+/* Thanh Chu kỳ + Đổi chế độ xem cấp trang như M-05 (chị chốt 18/12/2026); nút riêng của từng tab ẩn đi, nút trên thanh bấm thay */
+.page-ctl-bar{display:flex;align-items:center;gap:10px;margin:-4px 0 16px}
+.page-ctl-bar .cycle-row{margin-bottom:0}
+#split-view-btn,#myr-split-view-btn,#tx-mgr-split{display:none!important}
 .sp-shell{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:calc(100vh - 220px);border:1px solid var(--z200);border-radius:var(--r);background:var(--z0);box-shadow:var(--sh-sm);overflow:hidden}
 .sp-left{border-right:1px solid var(--z200);display:flex;flex-direction:column;background:var(--z0)}
 .sp-search-bar{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--z200)}
@@ -641,11 +645,18 @@ textarea.fc{resize:vertical}
         <h1 class="page-title">MoMo Talent 2026</h1>
         <div class="page-sub">Theo dõi mục tiêu và đánh giá của các trainee chương trình MoMo Talent 2026 đang phụ trách.</div>
       </div>
-      <div class="cycle-row" style="margin-bottom:0;flex-shrink:0">
+    </div>
+
+    <!-- Thanh Chu kỳ + Đổi chế độ xem cấp trang như M-05 YER (chị chốt 18/12/2026): dùng chung cho cả ba tab, nút bấm thay nút riêng của tab đang mở -->
+    <div class="page-ctl-bar">
+      <div class="cycle-row">
         <i class="bx bx-calendar"></i>
         <span class="cycle-lbl">Chu kỳ</span>
         <select class="cycle-sel"><option>MoMo Talent 2026</option></select>
       </div>
+      <button class="btn btn-cta-outline btn-sm split-view-btn" id="page-split-btn" type="button" aria-pressed="false" onclick="togglePageSplit()">
+        <i class="bx bx-columns"></i>Đổi chế độ xem
+      </button>
     </div>
 
     <!-- ── Primary cycle tabs: Mục tiêu / MYR / YER ── -->
@@ -669,10 +680,10 @@ textarea.fc{resize:vertical}
       <div class="role-sw-row">
         <div class="role-main-group">
           <button class="role-main-btn on" id="tab-lm1" onclick="setRole('lm1')">
-            <i class="bx bx-user-check"></i><span>Direct reports</span>
+            <i class="bx bx-user-check"></i><span>NV báo cáo trực tiếp</span>
           </button>
           <button class="role-main-btn" id="tab-indirect" onclick="if(S.role==='lm1')setRole('lm2')">
-            <i class="bx bx-sitemap"></i><span>Indirect reports</span>
+            <i class="bx bx-sitemap"></i><span>NV báo cáo gián tiếp</span>
           </button>
         </div>
 <div class="role-sub-group" id="role-sub-group" style="display:none">
@@ -765,10 +776,10 @@ textarea.fc{resize:vertical}
       <div class="role-sw-row">
         <div class="role-main-group">
           <button class="role-main-btn on" id="myr-tab-lm1" onclick="setMyrRole('lm1')">
-            <i class="bx bx-user-check"></i><span>Direct reports</span>
+            <i class="bx bx-user-check"></i><span>NV báo cáo trực tiếp</span>
           </button>
           <button class="role-main-btn" id="myr-tab-indirect" onclick="if(S.myrRole==='lm1')setMyrRole('lm2')">
-            <i class="bx bx-sitemap"></i><span>Indirect reports</span>
+            <i class="bx bx-sitemap"></i><span>NV báo cáo gián tiếp</span>
           </button>
         </div>
         <div class="role-sub-group" id="myr-role-sub-group" style="display:none">
@@ -868,7 +879,7 @@ textarea.fc{resize:vertical}
     <button class="calib-back" onclick="closeCalibScreen()"><i class="bx bx-left-arrow-alt"></i> Quay lại</button>
     <div class="calib-hd-info">
       <div class="calib-hd-title">Phê duyệt điểm hiệu chuẩn</div>
-      <div class="calib-hd-sub">MYR 2026 - HOD - Indirect reports</div>
+      <div class="calib-hd-sub">MYR 2026 - HOD - NV báo cáo gián tiếp</div>
     </div>
     <button id="calib-approve-btn" class="btn btn-default btn-sm" disabled onclick="approveCalibRatings()">
       <i class="bx bx-check-shield"></i> Duyệt điểm
@@ -1138,6 +1149,25 @@ function badgePrio(p){
 }
 
 /* ═══════════ CYCLE TABS (Mục tiêu / MYR / YER) ═══════════ */
+/* Nút Đổi chế độ xem cấp trang (chép M-05, chị chốt 18/12/2026): bấm thay nút riêng của tab đang mở, trạng thái lấy theo nút đó */
+function activeSplitBtn(){
+  const n=[0,1,2].find(i=>{const b=document.getElementById('cy-'+i); return b&&b.classList.contains('on');});
+  return document.getElementById(n===0?'split-view-btn':n===1?'myr-split-view-btn':'tx-mgr-split');
+}
+function syncPageSplit(){
+  const b=activeSplitBtn(), p=document.getElementById('page-split-btn');
+  if(!p) return;
+  const v=b?(b.getAttribute('aria-pressed')||'false'):'false';
+  if(p.getAttribute('aria-pressed')!==v) p.setAttribute('aria-pressed',v);
+}
+function togglePageSplit(){
+  const b=activeSplitBtn();
+  if(b) b.click();
+  syncPageSplit();
+}
+// Tab tự tắt Đổi chế độ xem hoặc dựng lại nút riêng thì nút trên thanh đổi theo
+new MutationObserver(function(list){ if(list.some(m=>m.target.id!=='page-split-btn')) syncPageSplit(); }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});
+
 function switchCycleTab(n){
   [0,1,2].forEach(i=>{
     const btn=document.getElementById('cy-'+i);

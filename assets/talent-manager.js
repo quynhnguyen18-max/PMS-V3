@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    MoMo Talent 2026 - TX-05: danh sách trainee của Quản lý
-   1. Khung chung của màn: người đăng nhập, nút Direct / Indirect reports theo đúng vai của người đó (cả ba tab)
+   1. Khung chung của màn: người đăng nhập, nút NV báo cáo trực tiếp / NV báo cáo gián tiếp theo đúng vai của người đó (cả ba tab)
    2. Tab Đánh giá cuối kỳ/ Final review: bảng trainee, Bộ lọc, Tiến trình đánh giá, Split View
    Luật ở assets/talent-model.js (PMSTalent). Spec: docs/modules/talent/TALENT-SPEC.md §8
 ═══════════════════════════════════════════════════════════ */
@@ -83,12 +83,11 @@
       '<div class="tx-res-tags"><span class="tx-mini">Perf. <b>' + esc(r.perf) + '</b></span>' +
       '<span class="tx-mini">Pot. <b>' + esc(T.LEVEL_LABEL[r.pot]) + '</b></span></div></div>';
   }
+  // Kết quả trao đổi với NV: kết quả tốt nghiệp và Performance, chỉ có khi công bố
   function finalCell(p) {
     if (!p.final || !p.final.grad) return '<span class="myr-score empty">—</span>';
     var r = p.final;
-    return '<div class="tx-res">' + gradCell(r) +
-      '<div class="tx-res-tags"><span class="tx-mini">Perf. <b>' + esc(r.perf) + '</b></span>' +
-      '<span class="tx-mini">Pot. <b>' + esc(T.LEVEL_LABEL[r.pot]) + '</b></span></div></div>';
+    return '<div class="tx-res">' + gradCell(r) + '<div class="tx-res-tags"><span class="tx-mini">Perf. <b>' + esc(r.perf) + '</b></span></div></div>';
   }
   function selfCell(p) {
     if (p.self && p.self.overall && p.self.overall.score != null) return '<span class="myr-score">' + esc(p.self.overall.score) + '</span>';
@@ -116,6 +115,11 @@
         : 'Bước đánh giá của ' + R + ' đã kết thúc lúc 18:00 ngày ' + T.fmt(s.to) + ', kết quả chỉ còn để xem.';
     return ' <i class="bx bx-info-circle tx-th-info" tabindex="0" aria-label="' + esc(text) + '"' + tipAttr(text) + '></i>';
   }
+  // ⓘ ở cột kết quả của HOD, mọi vai đều thấy (chị chốt 18/12/2026): HOD đánh giá ngoài hệ thống, TR upload thay
+  function hodInfo() {
+    var text = 'Kết quả do TR upload thay HOD (HOD đánh giá ngoài hệ thống) và là kết quả cuối cùng.';
+    return ' <i class="bx bx-info-circle tx-th-info" tabindex="0" aria-label="' + esc(text) + '"' + tipAttr(text) + '></i>';
+  }
   function colgroup() {
     var c = function (w) { return '<col style="width:' + w + '">'; };
     // Bốn cột kết quả rộng bằng nhau, đủ cho `Pass - Grade 2` và hai nhãn Perf., Pot. nằm một dòng (chị góp ý 13/12/2026)
@@ -133,9 +137,10 @@
     cols.push('<th>Trạng thái</th>');
     cols.push('<th class="score">' + two('Điểm Perf.', 'của NV') + '</th>');
     ['lm', 'lm2', 'hod'].forEach(function (lv) {
-      cols.push('<th class="score">' + two('Kết quả', 'của ' + SHORT[lv] + (lv === r ? rateInfo() : '')) + '</th>');
+      cols.push('<th class="score">' + two('Kết quả', 'của ' + SHORT[lv] + (lv === 'hod' ? hodInfo() : lv === r ? rateInfo() : '')) + '</th>');
     });
-    cols.push('<th class="score">' + two('Kết quả', 'cuối cùng') + '</th><th class="score">' + two('Chức', 'năng') + '</th>');
+    // Kết quả trao đổi với NV (chị đổi tên 18/12/2026, trước là Kết quả cuối cùng): kết quả tốt nghiệp và Performance, không có Potential
+    cols.push('<th class="score">' + two('Kết quả trao', 'đổi với NV') + '</th><th class="score">' + two('Chức', 'năng') + '</th>');
     return '<tr>' + cols.join('') + '</tr>';
   }
   function detailUrl(p, embed) {
@@ -172,8 +177,8 @@
     var r = state.role, indirect = r !== 'lm';
     var firstIndirect = roles.lm2 ? 'lm2' : roles.hod ? 'hod' : null;
     return '<div class="role-sw-row"><div class="role-main-group">' +
-      (roles.lm ? '<button class="role-main-btn' + (indirect ? '' : ' on') + '" data-role="lm"><i class="bx bx-user-check"></i><span>Direct reports</span></button>' : '') +
-      (firstIndirect ? '<button class="role-main-btn' + (indirect ? ' on' : '') + '" data-role="' + (indirect ? r : firstIndirect) + '"><i class="bx bx-sitemap"></i><span>Indirect reports</span></button>' : '') +
+      (roles.lm ? '<button class="role-main-btn' + (indirect ? '' : ' on') + '" data-role="lm"><i class="bx bx-user-check"></i><span>NV báo cáo trực tiếp</span></button>' : '') +
+      (firstIndirect ? '<button class="role-main-btn' + (indirect ? ' on' : '') + '" data-role="' + (indirect ? r : firstIndirect) + '"><i class="bx bx-sitemap"></i><span>NV báo cáo gián tiếp</span></button>' : '') +
       '</div>' +
       (indirect ? '<div class="role-sub-group"><span class="role-sub-lbl">Vai trò:</span>' +
         (roles.lm2 ? '<button class="role-sub-btn' + (r === 'lm2' ? ' on' : '') + '" data-role="lm2">LM2</button>' : '') +
@@ -187,20 +192,24 @@
       return { name: names[s.key], date: T.stepDueText(s.key), state: st === 'closed' ? 'done' : st === 'open' ? 'open' : 'todo' };
     });
   }
+  /* Ô tìm kiếm ngoài, bên trái nút Bộ lọc, như M-05 YER (DS COMPONENTS §18 `.search-box`); Bộ lọc chỉ còn ô QLTT nên chỉ QL2, HOD có */
+  function searchBox() {
+    return '<div class="search-box list-search"><i class="bx bx-search"></i><input type="search" data-f="q" placeholder="Tìm kiếm" aria-label="Tìm trainee theo tên hoặc domain" value="' +
+      esc(state.q) + '"></div>';
+  }
   function filterMenu() {
+    if (state.role === 'lm') return '';
     var lms = {};
     base().forEach(function (p) { lms[p.t.lm] = true; });
-    var count = (state.q.trim() ? 1 : 0) + (state.lm ? 1 : 0);
-    var lmField = state.role === 'lm' ? '' :
-      '<select class="f-combo" data-f="lm"><option value="">Quản lý trực tiếp</option>' + Object.keys(lms).map(function (id) {
+    var count = state.lm ? 1 : 0;
+    var lmField = '<select class="f-combo" data-f="lm"><option value="">Quản lý trực tiếp</option>' + Object.keys(lms).map(function (id) {
         return '<option value="' + esc(id) + '"' + (state.lm === id ? ' selected' : '') + '>' + esc(T.personText(id)) + '</option>';
       }).join('') + '</select>';
     return '<div class="filter-menu">' +
       '<button class="btn btn-outline btn-sm filter-toggle" type="button" aria-expanded="' + state.filterOpen + '" data-f-toggle="1">' +
         '<i class="bx bx-filter-alt"></i> Bộ lọc' + (count ? '<span class="filter-count">' + count + '</span>' : '') +
         '<i class="bx bx-chevron-down"></i></button>' +
-      (state.filterOpen ? '<div class="filter-popover' + (lmField ? '' : ' is-single') + '"><div class="filter-popover-grid">' +
-        '<input class="f-combo" data-f="q" placeholder="Tìm theo tên hoặc domain" value="' + esc(state.q) + '">' + lmField + '</div>' +
+      (state.filterOpen ? '<div class="filter-popover is-single"><div class="filter-popover-grid">' + lmField + '</div>' +
         '<div class="filter-popover-foot"><span class="filter-hint">Có thể chọn nhiều điều kiện</span>' +
         '<button class="filter-clear" type="button" data-f-clear="1"' + (count ? '' : ' disabled') + '>Xóa bộ lọc</button></div></div>' : '') +
       '</div>';
@@ -238,7 +247,8 @@
     var src = own || T.draftOf(p.id, role) || {};
     var cur = keep || {
       perf: src.perf == null ? null : src.perf, perfComment: toText(src.perfComment),
-      pot: src.pot || null, potComment: toText(src.potComment), gradPick: src.gradPick || null, justification: toText(src.justification)
+      pot: src.pot || null, potComment: toText(src.potComment), gradPick: src.gradPick || null, justification: toText(src.justification),
+      hodComment: src.hodComment || ''
     };
     var missKeys = (miss || []).map(function (m) { return m.key; });
     function bad(k) { return missKeys.indexOf(k) >= 0 ? ' tx-pp-miss' : ''; }
@@ -246,34 +256,44 @@
     function sec(no, title, first, extra) {
       return '<div class="tx-pp-sec' + (first ? ' is-first' : '') + '"><span class="tx-pp-no">' + no + '</span><span class="tx-pp-sec-t">' + esc(title) + '</span>' + (extra || '') + '</div>';
     }
-    var potSel = '<div class="rt-line"><select class="op-select' + (cur.pot ? '' : ' rt-unset') + '" id="tx-pp-pot" aria-label="Overall Potential"' + (can ? '' : ' disabled') + '>' +
+    // Chỉ xem thì là chữ kèm ⓘ định nghĩa, như ô điểm của Performance; còn hạn thì là ô chọn
+    var potSel = !can ? (cur.pot ? '<div class="rt-line"><span class="ql-val">' + T.LEVEL_LABEL[cur.pot] + '</span>' + X.levelTip('pot', cur.pot) + '</div>' : '<span class="rt-empty">—</span>') :
+      '<div class="rt-line"><select class="op-select' + (cur.pot ? '' : ' rt-unset') + '" id="tx-pp-pot" aria-label="Overall Potential"' + (can ? '' : ' disabled') + '>' +
       '<option value="">Chọn High/Mid/Low</option>' + T.LEVELS.map(function (lv) {
         return '<option value="' + lv + '"' + (cur.pot === lv ? ' selected' : '') + '>' + T.LEVEL_LABEL[lv] + '</option>';
       }).join('') + '</select></div>';
+    // Kết quả của HOD do TR upload chỉ có điểm, kết quả và một nhận xét chung, không có nhận xét riêng cho Performance, Potential
+    var hod = role === 'hod';
+    function text(key, rows, ph) {
+      return '<textarea class="tx-pp-text' + bad(key) + '" rows="' + rows + '" maxlength="1000" data-pp-t="' + key + '"' + (can ? '' : ' readonly') +
+        ' placeholder="' + (can ? ph : '') + '">' + esc(cur[key]) + '</textarea>';
+    }
+    /* Bố cục vừa một màn (chị chốt 18/12/2026): Performance và Potential đặt cạnh nhau, mỗi bên ô chọn, định nghĩa của mức đang chọn, nhận xét
+       hai dòng; mục 3 bên dưới trải hết bề ngang. Ô lý do chỉ hiện khi chọn kết quả khác ma trận. */
     var html =
       (missKeys.length ? '<div class="tx-pp-misslist"><i class="bx bx-error-circle"></i><div>Vui lòng bổ sung trước khi xác nhận:<ul>' +
         miss.map(function (m) { return '<li>' + esc(m.label) + '</li>'; }).join('') + '</ul></div></div>' : '') +
-      // Gọn theo góp ý 13/12/2026: tên nhân viên ở tiêu đề popup, không có thẻ tham khảo; ba mục đánh số như TX-06
-      sec(1, 'Đánh giá Performance', true) +
-      '<div class="tx-pp-flbl">Điểm toàn diện' + star() + '</div>' +
-      '<div class="tx-pp-field' + bad('perf') + '"><div id="tx-pp-rating"></div></div><div id="tx-pp-def" class="tx-pp-def"' + (cur.perf == null || keep ? '' : ' hidden') + '></div>' +
-      '<div class="tx-pp-flbl">Nhận xét toàn diện</div>' +
-      '<textarea class="tx-pp-text' + bad('perfComment') + '" rows="2" maxlength="1000" data-pp-t="perfComment"' + (can ? '' : ' readonly') +
-        ' placeholder="Nhìn chung, nhân viên đã…">' + esc(cur.perfComment) + '</textarea>' +
-      sec(2, 'Đánh giá Potential') +
-      '<div class="tx-pp-flbl">Overall Potential' + star() + '</div>' +
-      '<div class="tx-pp-field' + bad('pot') + '">' + potSel + '</div>' +
-      // Định nghĩa của mức đang chọn, như Ý nghĩa thang điểm ở mục 1 (chị chốt 17/12/2026)
-      '<div id="tx-pp-pot-def" class="tx-pp-def">' + (can && keep ? X.levelDef('pot', cur.pot) : '') + '</div>' +
-      '<div class="tx-pp-flbl">Nhận xét chung</div>' +
-      '<textarea class="tx-pp-text' + bad('potComment') + '" rows="2" maxlength="1000" data-pp-t="potComment"' + (can ? '' : ' readonly') +
-        ' placeholder="Nêu ví dụ hành vi cụ thể…">' + esc(cur.potComment) + '</textarea>' +
-      // Mục 3 một dòng: số mục, tên mục và kết quả
-      sec(3, 'Kết quả tốt nghiệp:', false, '<span id="tx-pp-grad"></span><span id="tx-pp-mx"></span>') + '<div id="tx-pp-res"></div>' +
-      '<div id="tx-pp-just" hidden><div class="tx-pp-flbl">Lý do lựa chọn kết quả' + star() + '</div>' +
-        '<textarea class="tx-pp-text' + bad('justification') + '" rows="3" maxlength="1000" data-pp-t="justification"' + (can ? '' : ' readonly') +
-          ' placeholder="Phạm vi công việc, kết quả nổi bật, mức độ tự chủ của trainee…">' + esc(cur.justification) + '</textarea></div>' +
-      (can ? '<div class="tx-pp-until"><i class="bx bx-time-five"></i>' + esc(ROLE_FULL[role]) + ' chỉnh sửa được tới hết <strong>18:00 ngày ' +
+      /* Lưới chia hàng chung cho hai cột (chị góp ý 18/12/2026, hai cột lệch khi định nghĩa dài ngắn khác nhau): tiêu đề, nhãn, ô chọn, định nghĩa,
+         nhãn nhận xét, ô nhận xét của Performance và Potential luôn cùng một hàng; hai khung định nghĩa cao bằng nhau */
+      '<div class="tx-pp-cols">' +
+        '<div class="tx-pp-c">' + sec(1, 'Đánh giá Performance', true) + '</div><div class="tx-pp-c">' + sec(2, 'Đánh giá Potential', true) + '</div>' +
+        '<div class="tx-pp-c"><div class="tx-pp-flbl">Điểm toàn diện' + star() + '</div></div><div class="tx-pp-c"><div class="tx-pp-flbl">Overall Potential' + star() + '</div></div>' +
+        '<div class="tx-pp-c"><div class="tx-pp-field' + bad('perf') + '"><div id="tx-pp-rating"></div></div></div>' +
+        '<div class="tx-pp-c"><div class="tx-pp-field' + bad('pot') + '">' + potSel + '</div></div>' +
+        '<div class="tx-pp-c tx-pp-def" id="tx-pp-def"' + (cur.perf == null || keep ? '' : ' hidden') + '></div>' +
+        // Định nghĩa của mức đang chọn, như Ý nghĩa thang điểm ở mục 1 (chị chốt 17/12/2026)
+        '<div class="tx-pp-c tx-pp-def" id="tx-pp-pot-def">' + (can && keep ? X.levelDef('pot', cur.pot) : '') + '</div>' +
+        (hod ? '' : '<div class="tx-pp-c"><div class="tx-pp-flbl">Nhận xét toàn diện</div></div><div class="tx-pp-c"><div class="tx-pp-flbl">Nhận xét chung</div></div>' +
+          '<div class="tx-pp-c">' + text('perfComment', 2, 'Nhìn chung, nhân viên đã…') + '</div><div class="tx-pp-c">' + text('potComment', 2, 'Nêu ví dụ hành vi cụ thể…') + '</div>') +
+      '</div>' +
+      /* Mục 3 (chị góp ý 18/12/2026): ô kết quả là thông tin chính nên nằm trong dải nền nhấn; một câu nói rõ hệ thống đề xuất theo ma trận và quản lý
+         được chọn lại, ma trận là chữ liên kết trong câu, không phải nút */
+      sec(3, 'Kết quả tốt nghiệp') +
+      '<div class="tx-pp-gradbox"><span class="tx-pp-gradlbl">Kết quả tốt nghiệp:</span><span id="tx-pp-grad"></span><span id="tx-pp-auto"></span></div>' +
+      '<div id="tx-pp-res"></div>' +
+      (hod ? '<div class="tx-pp-flbl">Nhận xét chung của HOD</div><div class="tx-pp-ro">' + (cur.hodComment ? esc(cur.hodComment) : '<span class="rt-empty">—</span>') + '</div>'
+        : '<div id="tx-pp-just" hidden><div class="tx-pp-flbl">Lý do lựa chọn kết quả' + star() + '</div>' + text('justification', 2, 'Nêu lý do chọn kết quả khác ma trận…') + '</div>') +
+      (can ? '<div class="tx-pp-until"><i class="bx bx-time-five"></i>' + esc(T.ROLE_SAY[role]) + ' có thể chỉnh sửa tới <strong>18:00 ngày ' +
         esc(T.fmt(T.step(role).to)) + '</strong></div>' : '');
 
     var lastGrad;
@@ -285,8 +305,11 @@
         // Còn hạn và đã có kết quả ma trận thì là ô chọn (chọn khác ma trận phải ghi lý do), không thì chữ; ghi chú cùng câu với TX-06
         var gslot = document.getElementById('tx-pp-grad');
         if (gslot) gslot.innerHTML = !grad ? '<span class="rt-empty">—</span>' : can ? X.gradSelect(r) : gradChip(grad);
-        document.getElementById('tx-pp-mx').innerHTML = X.matrixTip('grad', r);
-        node.innerHTML = X.gradNote(r, can ? role : null);
+        // Câu hướng dẫn có liên kết mở ma trận, cùng câu với mục 3 của TX-06 (chị góp ý 18/12/2026: ma trận là hướng dẫn, không phải nút)
+        // HOD chỉ xem kết quả, không có câu hướng dẫn chọn lại; không ghi dòng TR upload (chị bỏ 18/12/2026)
+        node.innerHTML = role === 'hod' ? '' : '<div class="tx-op-note">' + X.gradGuide(r, T.ROLE_SAY[role]) + '</div>';
+        // Chọn khác ma trận: kết quả theo ma trận ghi ngay trong dải, cạnh ô kết quả
+        document.getElementById('tx-pp-auto').innerHTML = r && r.manual ? 'Theo ma trận: <strong>' + esc(T.GRAD[r.auto].label) + '</strong>' : '';
         var pick = gslot && gslot.querySelector('select');
         if (pick) pick.addEventListener('change', function () { cur.gradPick = pick.value === r.auto ? null : pick.value; drawResult(); });
         if (lastGrad !== undefined && lastGrad !== grad) {
@@ -296,12 +319,12 @@
       }
       lastGrad = grad;
       var just = document.getElementById('tx-pp-just');
-      if (just) { just.hidden = !T.needsReason(r); just.querySelector('textarea').placeholder = X.reasonHint(r); }
+      if (just) just.hidden = !T.needsReason(r);
     }
 
     U.dialog({
       // Ghi rõ đánh giá cho nhân viên nào, tránh đọc nhầm tên trainee là tên người chấm (chị góp ý 13/12/2026)
-      title: ROLE_FULL[role] + ' đánh giá cuối kỳ cho nhân viên ' + p.t.name + ' (' + p.t.login + ')',
+      title: (role === 'hod' ? 'Kết quả đánh giá cuối kỳ của HOD cho nhân viên ' : ROLE_FULL[role] + ' đánh giá cuối kỳ cho nhân viên ') + p.t.name + ' (' + p.t.login + ')',
       className: 'tx-pp-dlg',
       html: html,
       buttons: can ? [
@@ -315,8 +338,8 @@
           };
           var m = T.missing(role, p, entry);
           if (m.length) { openRate(p, cur, m); return; }
-          T.saveEntry(p.id, role, Object.assign({}, own || {}, entry, { at: ses.date }));
-          U.toast('Đã lưu đánh giá của ' + T.ROLE_SHORT[role] + ' cho ' + p.t.name + '.');
+          T.saveEntry(p.id, role, Object.assign({}, own || {}, entry, { at: ses.date, time: T.clock() }));
+          U.toast('Đã lưu đánh giá của ' + T.ROLE_SAY[role] + ' cho ' + p.t.name + '.');
           render();
         } }
       ] : [{ label: 'Đóng', variant: 'default' }]
@@ -355,9 +378,11 @@
     var rows = list();
     var cols = state.role === 'lm' ? 8 : state.role === 'lm2' ? 9 : 10;
     root.innerHTML = roleRow() +
-      '<div class="list-toolbar">' + filterMenu() +
-        window.PMSUi.procMenu(procItems(), { title: 'Tiến trình Đánh giá cuối kỳ MoMo Talent 2026' }) +
-        '<button class="btn btn-outline btn-sm split-view-btn" type="button" aria-pressed="' + state.split + '" data-split="1"><i class="bx bx-columns"></i>Split View</button>' +
+      // Hàng công cụ như M-05 YER (chị góp ý 18/12/2026): Tiến trình dạng chữ, Tìm kiếm, Bộ lọc
+      '<div class="list-toolbar tx-toolbar">' + window.PMSUi.procMenu(procItems(), { title: 'Tiến trình Đánh giá cuối kỳ MoMo Talent 2026', link: true }) +
+        (state.split ? '' : searchBox() + filterMenu()) +
+        // Nút riêng của tab ẩn đi, nút Đổi chế độ xem trên thanh Chu kỳ bấm thay (như M-05 YER, chị chốt 18/12/2026)
+        '<button class="btn btn-outline btn-sm split-view-btn" id="tx-mgr-split" type="button" aria-pressed="' + state.split + '" data-split="1"><i class="bx bx-columns"></i>Đổi chế độ xem</button>' +
       '</div>' +
       (state.split ? splitHtml(rows) :
         '<div class="myr-table-wrap tx-table-wrap"><table class="myr-table tx-table tx-role-' + state.role + '"><colgroup>' + colgroup() + '</colgroup>' +
@@ -421,7 +446,7 @@
     var lm = root.querySelector('[data-f="lm"]');
     if (lm) lm.addEventListener('change', function () { state.lm = lm.value; render(); });
     var clr = root.querySelector('[data-f-clear]');
-    if (clr) clr.addEventListener('click', function () { state.q = ''; state.lm = ''; render(); });
+    if (clr) clr.addEventListener('click', function () { state.lm = ''; render(); });
   }
   document.addEventListener('click', function (e) {
     if (state.filterOpen && !(e.target.closest && e.target.closest('#tx-mgr-root .filter-menu'))) { state.filterOpen = false; render(); }
@@ -469,7 +494,7 @@
       '.tx-pp-dlg select.op-select:not(:disabled),.tx-pp-dlg select.sc-select:not(:disabled),.tx-pp-dlg .tx-pp-text:not([readonly]){border-color:var(--brand)}' +
       // Khối Đánh giá Potential viền tím theo màu khu Potential của TX-06
       '.tx-pp-dlg #tx-pp-pot:not(:disabled),.tx-pp-dlg [data-pp-t="potComment"]:not([readonly]){border-color:#7759D2}' +
-      '.tx-pp-dlg{width:min(760px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 32px);display:flex;flex-direction:column}' +
+      '.tx-pp-dlg{width:min(960px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 32px);display:flex;flex-direction:column}' +
       '.tx-pp-dlg .pms-dlg-bd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0}' +
       '.tx-pp-dlg .pms-dlg-ti{flex:none;margin:0;padding:15px 52px 13px 18px;background:#fbe4f0;border-bottom:1px solid #f3cfe1;border-radius:var(--r) var(--r) 0 0}' +
       '.tx-pp-dlg .pms-dlg-x{top:11px;right:14px}' +
@@ -477,9 +502,24 @@
       // Tiêu đề mục đánh số, cùng kiểu số mục và tên mục viết hoa của TX-06 (nhỏ hơn một bậc trong popup)
       '.tx-pp-sec{display:flex;align-items:center;gap:8px;margin:18px 0 6px;padding-top:14px;border-top:1px solid var(--z200)}' +
       '.tx-pp-sec.is-first{margin-top:0;padding-top:0;border-top:0}' +
+      // Hai cột Performance | Potential, ngăn bằng đường kẻ mảnh; màn hẹp thì xếp dọc
+      '.tx-pp-cols{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;align-items:start}' +
+      '.tx-pp-cols::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px solid var(--z200)}.tx-pp-c{min-width:0}' +
+      '.tx-pp-c .tx-pp-sec{margin-bottom:0}.tx-pp-c .tx-pp-flbl{margin-top:12px}' +
+      '.tx-pp-dlg .tx-pp-def{display:flex;align-self:stretch}.tx-pp-dlg .tx-pp-def[hidden]{display:none}.tx-pp-dlg .tx-pp-def:empty{display:none}' +
+      '.tx-pp-dlg .tx-pp-def .rt-def{flex:1;margin-top:8px;padding:9px 12px;line-height:1.5}' +
+      '@media(max-width:760px){.tx-pp-cols{grid-template-columns:1fr}.tx-pp-cols::before{display:none}}' +
+      // Dải kết quả: nền hồng nhạt, viền hồng nhạt, chữ đậm
+      '.tx-pp-gradbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:9px 12px;border:1px solid var(--brand-ring);border-radius:var(--rsm);background:var(--brand-muted)}' +
+      '.tx-pp-gradlbl{font-size:13px;font-weight:600;color:var(--z900)}#tx-pp-auto{font-size:12px;color:var(--z600)}#tx-pp-auto strong{color:var(--z900);font-weight:600}' +
+      '.tx-pp-ro{font-size:13px;line-height:1.55;color:var(--z900);white-space:pre-line}' +
       '.tx-pp-no{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--brand);color:var(--brand-fg);font-size:11px;font-weight:700}' +
       '.tx-pp-sec-t{font-size:13px;font-weight:700;color:var(--z900);text-transform:uppercase;letter-spacing:.3px}' +
-      '#tx-pp-res{margin-top:8px}#tx-pp-mx{display:inline-flex}' +
+      '#tx-pp-res{margin-top:8px}#tx-pp-res .tx-op-note+.tx-op-note{margin-top:4px}' +
+      // Ô tìm kiếm như M-05 YER (DS COMPONENTS §18), hàng công cụ một hàng về bên phải
+      '.tx-toolbar .search-box{position:relative}.tx-toolbar .search-box>i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--z400);font-size:16px;pointer-events:none}' +
+      '.tx-toolbar .search-box input{width:160px;height:30px;padding:0 10px 0 32px;border:1px solid var(--z200);border-radius:var(--rsm);font-size:13px;font-family:inherit;color:var(--z900);background:var(--z0);outline:none}' +
+      '.tx-toolbar .search-box input:focus{border-color:var(--brand);outline:2px solid var(--brand-ring);outline-offset:1px}.tx-toolbar .search-box input::placeholder{color:var(--z400)}' +
       '.tx-pp-flbl{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--z500);margin:10px 0 6px}' +
       // Ô chọn điểm và tên mức: chép kiểu popup chấm điểm trên lưới của YER M-05 (yer-manager.js không nạp ở TX-05)
       '.tx-pp-dlg .op-select{padding:5px 26px 5px 10px;border:1px solid var(--z300);border-radius:var(--rsm);font-family:inherit;font-size:13px;' +
@@ -520,7 +560,7 @@
       // Họ tên một dòng (không vỡ thành hai dòng), dài quá thì `...`
       '#tx-mgr-root .myr-emp-name,#tx-mgr-root .myr-manager{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '#tx-mgr-root .myr-emp,#tx-mgr-root .myr-emp-info{min-width:0}' +
-      // Ô Vai trò đứng ngay cạnh nút Direct / Indirect reports như M-05 YER
+      // Ô Vai trò đứng ngay cạnh nút NV báo cáo trực tiếp / gián tiếp như M-05 YER
       '#tx-mgr-root .role-sw-row{gap:8px}#tx-mgr-root .role-sub-group{margin-left:0}' +
       '.tx-th-info{font-size:13px;color:var(--z500);vertical-align:-2px;cursor:help;margin-left:2px}' +
       '.tx-th-info:hover,.tx-th-info:focus-visible{color:var(--brand);outline:none}' +
