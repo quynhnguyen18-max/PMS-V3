@@ -58,7 +58,10 @@ button,input,select{font:inherit}button{cursor:pointer}a{text-decoration:none;co
 .tr-note{display:flex;gap:8px;align-items:flex-start;margin-bottom:14px;padding:11px 14px;border:1px solid var(--z200);border-radius:var(--r);background:var(--z0);font-size:12.5px;line-height:1.55;color:var(--z600)}
 .tr-note>i{flex:none;margin-top:2px;font-size:16px;color:var(--brand)}.tr-note strong{color:var(--z900);font-weight:600}
 .data-table.tr-table{min-width:1080px}.tr-table th,.tr-table td{width:auto}.tr-table th.col-score,.tr-table td.col-score{text-align:center}
-.tr-table .col-pick{text-align:center}.tr-table .person-name{white-space:nowrap}
+.tr-table .col-pick{text-align:center}.tr-table .person-name{white-space:nowrap}.tr-table .myr-status{white-space:nowrap}.tr-table .col-action{white-space:nowrap}
+.tr-approve{min-height:28px;padding:3px 10px;font-size:12px;margin-right:2px}
+/* Nút viền hồng cho thao tác chính trên dòng, như M-05 */
+.btn-cta-outline{background:var(--z0);border-color:var(--brand);color:var(--brand);font-weight:600}.btn-cta-outline:hover{background:var(--brand-muted)}
 .tr-meta{display:block;font-size:11.5px;color:var(--z600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
 .tx-res{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px}
 .tx-grad{font-size:12px;font-weight:700;white-space:nowrap}.tx-grad-g1{color:var(--ok)}.tx-grad-g2{color:#1C66BB}.tx-grad-fail{color:var(--z700)}
@@ -66,7 +69,20 @@ button,input,select{font:inherit}button{cursor:pointer}a{text-decoration:none;co
 .tx-mini b{font-weight:700;color:var(--z900)}
 .icon-btn.accent{color:var(--brand)}.icon-btn.accent:hover{background:var(--brand-muted);color:var(--brand)}
 .tr-diff{margin-top:3px;font-size:11px;color:var(--z600)}
-.tr-cmt{margin-top:14px}.tr-cmt p{margin-top:5px;font-size:13px;line-height:1.55;color:var(--z900)}
+/* Popup xem chi tiết, cùng khuôn mục Kết quả tốt nghiệp của TX-06 */
+.detail-dialog{width:min(1040px,100%)}
+.tr-dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--z200);border-radius:var(--r)}
+.tr-dp{display:grid;grid-template-rows:subgrid;grid-row:span 5;padding:14px 16px;min-width:0}.tr-dp+.tr-dp{border-left:1px solid var(--z200)}
+.tr-dp-hd{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:12px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--z800)}
+.tr-dp-hd i{font-size:13px;color:#7759D2}/* Domain luôn một dòng riêng dưới tên cấp để ba cột cùng một khuôn, không tùy độ dài domain */
+.tr-dp-dom{flex-basis:100%;padding-left:18px;text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--z600)}
+.tr-dp-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:13px}.tr-dp-lbl{font-weight:500;color:var(--z700);white-space:nowrap}
+.tr-dp-row .ql-val{font-size:13px;font-weight:700;color:var(--z900)}
+.tr-dp-grad{margin-bottom:10px;padding:7px 10px;border:1px solid var(--brand-ring);border-radius:var(--rsm);background:var(--brand-muted)}.tr-dp-grad .tr-dp-lbl{font-weight:600;color:var(--z900)}
+.tr-dp-grad .tx-grad{font-size:13px}
+.tr-dp-note{margin-top:4px}.tr-dp-nlbl{font-size:12px;font-weight:600;color:var(--z700)}.tr-dp-note p{margin-top:4px;font-size:13px;line-height:1.55;color:var(--z900)}
+.tr-dp-src{display:flex;align-items:flex-start;flex-direction:column;gap:6px;margin-top:12px;font-size:12px;line-height:1.5;color:var(--z500)}
+@media(max-width:780px){.tr-dgrid{grid-template-columns:1fr}.tr-dp{grid-row:auto;display:block}.tr-dp+.tr-dp{border-left:0;border-top:1px solid var(--z200)}}
 .tr-info{font-size:13px;line-height:1.6;color:var(--z700)}.tr-info strong{color:var(--z900)}
 .tr-list{list-style:disc;padding-left:18px;font-size:13px;line-height:1.6;color:var(--z700)}.tr-list strong{color:var(--z900)}
 .detail-score-card .tx-res{margin-top:4px}
@@ -99,21 +115,36 @@ button,input,select{font:inherit}button{cursor:pointer}a{text-decoration:none;co
       <div id="trNote"></div>
       <div class="scope-bar">
         <div class="scope-left">
-          <div class="scope-heading"><span class="scope-title">Phạm vi danh sách</span><span class="scope-copy">Trainee chương trình MoMo Talent 2026</span></div>
           <div class="scope-fields" aria-label="Phạm vi danh sách">
             <label class="scope-field"><span class="flbl">Chu kỳ</span><select class="fc"><option>MoMo Talent 2026</option></select></label>
             <label class="scope-field"><span class="flbl">Phạm vi</span><select class="fc"><option>Đánh giá cuối kỳ/ Final review</option></select></label>
           </div>
         </div>
         <div class="scope-actions"><div class="search-box list-search"><i class="bx bx-search"></i><input type="search" id="listSearch" placeholder="Tìm kiếm" aria-label="Tìm trainee theo tên hoặc domain" autocomplete="off"/></div>
-          <select class="fc" id="statusFilter" aria-label="Lọc theo trạng thái" style="padding:0 10px"><option value="">Mọi trạng thái</option><option value="none">Chưa upload</option><option value="pending">Chờ TR duyệt</option><option value="approved">Đã duyệt</option></select></div>
+          <button class="btn btn-outline filter-btn" id="filterButton" type="button" aria-expanded="false" aria-controls="filterSheet"><i class="bx bx-filter-alt"></i>Bộ lọc<span class="filter-count" id="filterCount" hidden>0</span></button></div>
       </div>
       <section class="panel">
-        <header class="list-head"><div><h2 class="list-title">Danh sách trainee</h2><p class="list-copy" id="listCopy"></p></div></header>
+        <header class="list-head"><div><h2 class="list-title" id="listTitle">Danh sách trainee</h2></div></header>
         <div class="table-wrap"><table class="data-table tr-table"><colgroup id="tableCols"></colgroup><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div>
       </section>
     </main>
   </div>
+</div>
+
+<!-- Bộ lọc dạng khung trượt bên phải, cùng khuôn H-08 (chị góp ý 18/12/2026) -->
+<div class="sheet-layer" id="filterSheet" aria-hidden="true">
+  <div class="sheet-scrim" data-close-sheet="1"></div>
+  <aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="filterTitle">
+    <header class="sheet-hd"><h2 class="sheet-title" id="filterTitle">Bộ lọc</h2><button class="dlg-x" type="button" data-close-sheet="1" aria-label="Đóng bộ lọc"><i class="bx bx-x"></i></button></header>
+    <div class="sheet-body"><div class="filter-fields">
+      <label class="filter-field"><span class="flbl">Trạng thái</span><select class="fc" id="filterStatus"><option value="">Chọn giá trị</option><option value="hod">HOD đang đánh giá</option><option value="none">Chưa upload</option><option value="pending">Chờ TR duyệt</option><option value="approved">Đã duyệt</option></select></label>
+      <label class="filter-field"><span class="flbl">Phòng ban</span><select class="fc" id="filterDept"></select></label>
+      <label class="filter-field"><span class="flbl">QLTT</span><select class="fc" id="filterLm"></select></label>
+      <label class="filter-field"><span class="flbl">QL2</span><select class="fc" id="filterLm2"></select></label>
+      <label class="filter-field"><span class="flbl">HOD</span><select class="fc" id="filterHod"></select></label>
+    </div></div>
+    <footer class="sheet-foot"><button class="btn btn-ghost" type="button" id="filterClear">Xóa bộ lọc</button><button class="btn btn-default" type="button" id="filterApply"><i class="bx bx-check"></i>Áp dụng</button></footer>
+  </aside>
 </div>
 
 <div class="overlay" id="uploadOverlay" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">

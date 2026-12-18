@@ -9,7 +9,9 @@
   'use strict';
   var T = window.PMSTalent, D = T.data;
   var KEY = 'pms.talent.tr';
-  var state = { role: 'member', q: '', status: '', picked: {} };
+  // f: điều kiện của Bộ lọc (trạng thái, phòng ban, QLTT, QL2, HOD), chị chốt 18/12/2026
+  var state = { role: 'member', q: '', f: {}, picked: {} };
+  var FILTERS = ['status', 'dept', 'lm', 'lm2', 'hod'];
   try { state.role = (JSON.parse(localStorage.getItem(KEY)) || {}).role || 'member'; } catch (e) { /* demo */ }
   var PREVIEW = [], FILE = null;
 
@@ -48,7 +50,10 @@
     var q = state.q.trim().toLowerCase();
     return D.trainees.map(function (t) { return T.profile(t.id, now()); }).filter(function (p) {
       if (q && (p.t.name + ' ' + p.t.login).toLowerCase().indexOf(q) < 0) return false;
-      return !state.status || rowStatus(p).key === state.status;
+      var f = state.f;
+      if (f.status && rowStatus(p).key !== f.status) return false;
+      if (f.dept && p.t.dept !== f.dept) return false;
+      return ['lm', 'lm2', 'hod'].every(function (k) { return !f[k] || p.t[k] === f[k]; });
     });
   }
 
@@ -76,14 +81,14 @@
     el('trNote').innerHTML = pageNote();
     var pendingRows = list.filter(function (p) { return rowStatus(p).key === 'pending'; });
     var all = mgr && open && pendingRows.length && pendingRows.every(function (p) { return state.picked[p.id]; });
-    // Bề rộng cột cố định: tên trainee và quản lý một dòng ở 1440, ba cột kết quả bằng nhau
-    var w = (mgr ? [3] : []).concat([4, 15.5, 11.5, 11.5, 11.5, 10, 10, 10, 9.5, 6]);
-    if (mgr) w[2] -= 3;
+    // Bề rộng cột cố định ở 1440; bỏ hai cột kết quả của QLTT, QL2 (chị góp ý 18/12/2026), màn của TR chỉ cần kết quả HOD
+    var w = (mgr ? [3] : []).concat([4, 19, 13.5, 13.5, 13.5, 13, 13, mgr ? 10.5 : 7.5]);
+    if (mgr) w[2] -= 6;
     el('tableCols').innerHTML = w.map(function (x) { return '<col style="width:' + x + '%">'; }).join('');
     el('tableHead').innerHTML = '<tr>' + (mgr ? '<th class="col-pick"><input type="checkbox" id="pickAll" aria-label="Chọn mọi dòng chờ duyệt"' +
         (all ? ' checked' : '') + (mgr && open && pendingRows.length ? '' : ' disabled') + '></th>' : '') +
       '<th class="col-no">STT</th><th>Trainee</th><th>QLTT</th><th>QL2</th><th>HOD</th>' +
-      '<th class="col-score">Kết quả<br>của QLTT</th><th class="col-score">Kết quả<br>của QL2</th><th class="col-score">Kết quả HOD<br>(TR upload)</th>' +
+      '<th class="col-score">Kết quả HOD<br>(TR upload)</th>' +
       '<th>Trạng thái</th><th class="col-action">Chức<br>năng</th></tr>';
     el('tableBody').innerHTML = list.length ? list.map(function (p, i) {
       var st = rowStatus(p), canPick = mgr && open && st.key === 'pending';
@@ -93,15 +98,19 @@
         '<td><div class="person-line"><span class="person-name">' + esc(p.t.name) + '</span><span class="er-login">(' + esc(p.t.login) + ')</span>' +
           '<span class="tr-meta">' + esc(p.t.dept + ' - ' + p.t.pos) + '</span></div></td>' +
         '<td>' + person(p.t.lm) + '</td><td>' + person(p.t.lm2) + '</td><td>' + person(p.t.hod) + '</td>' +
-        '<td class="col-score">' + resultHtml(p.lm) + '</td><td class="col-score">' + resultHtml(p.lm2) + '</td>' +
         '<td class="col-score">' + resultHtml(uploadEntry(p.hodUpload)) + '</td>' +
         '<td><span class="myr-status ' + st.tone + '">' + esc(st.label) + '</span></td>' +
-        '<td class="col-action"><button class="icon-btn" type="button" data-detail="' + p.id + '" aria-label="Xem chi tiết"><i class="bx bx-show"></i>' +
-          '<span class="pms-tooltip-content" role="tooltip">Xem chi tiết</span></button>' +
-          (canPick ? '<button class="icon-btn accent" type="button" data-approve="' + p.id + '" aria-label="Duyệt"><i class="bx bx-check-circle"></i>' +
-            '<span class="pms-tooltip-content" role="tooltip">Duyệt</span></button>' : '') + '</td></tr>';
-    }).join('') : '<tr><td colspan="' + (mgr ? 11 : 10) + '"><div class="empty"><i class="bx bx-search-alt"></i>Không có trainee phù hợp.</div></td></tr>';
-    el('listCopy').textContent = list.length + ' trainee chương trình MoMo Talent 2026.';
+        '<td class="col-action">' +
+          // Nút chữ `Duyệt` ở dòng chờ duyệt của TR manager, đứng bên trái icon xem vì là thao tác chính (chị góp ý 18/12/2026)
+          (canPick ? '<button class="btn btn-cta-outline btn-sm tr-approve" type="button" data-approve="' + p.id + '"><i class="bx bx-check"></i>Duyệt</button>' : '') +
+          '<button class="icon-btn" type="button" data-detail="' + p.id + '" aria-label="Xem chi tiết"><i class="bx bx-show"></i>' +
+          '<span class="pms-tooltip-content" role="tooltip">Xem chi tiết</span></button></td></tr>';
+    }).join('') : '<tr><td colspan="' + (mgr ? 9 : 8) + '"><div class="empty"><i class="bx bx-search-alt"></i>Không có trainee phù hợp.</div></td></tr>';
+    // Số trainee trong ngoặc ngay sau tiêu đề bảng (chị góp ý 18/12/2026)
+    el('listTitle').textContent = 'Danh sách trainee (' + list.length + ')';
+    var nf = FILTERS.filter(function (k) { return state.f[k]; }).length;
+    el('filterCount').textContent = nf;
+    el('filterCount').hidden = !nf;
     bind();
   }
 
@@ -206,20 +215,34 @@
   }
 
   /* ── Chi tiết một trainee ── */
-  function card(label, who, entry, extra) {
-    return '<div class="detail-score-card"><div class="detail-score-label">' + esc(label) + (who ? ' <span class="detail-score-domain">(' + esc(who) + ')</span>' : '') + '</div>' +
-      resultHtml(entry) + (extra || '') + '</div>';
+  /* Popup xem chi tiết: cùng khuôn mục Kết quả tốt nghiệp ở TX-06 (chị góp ý 18/12/2026): ba cột Quản lý trực tiếp, Quản lý cấp 2, HOD,
+     mỗi cột tên cấp kèm domain, Overall Performance, Overall Potential, dòng Kết quả tốt nghiệp nền nhấn; các hàng thẳng nhau giữa ba cột */
+  var LV = { lm: ['Quản lý trực tiếp đánh giá', 'bx-user-check'], lm2: ['Quản lý cấp 2 đánh giá', 'bx-sitemap'], hod: ['HOD đánh giá', 'bx-buildings'] };
+  function val(v) { return v != null && v !== '' ? '<span class="ql-val">' + esc(v) + '</span>' : '<span class="score-empty">—</span>'; }
+  function panel(p, lv, entry, extra) {
+    var r = T.resultOf(entry), m = T.manager(p.t[lv]) || {};
+    return '<div class="tr-dp">' +
+      '<div class="tr-dp-hd"><i class="bx ' + LV[lv][1] + '"></i>' + esc(LV[lv][0]) + '<span class="tr-dp-dom">(' + esc(m.login || '') + ')</span></div>' +
+      '<div class="tr-dp-row"><span class="tr-dp-lbl">Overall Performance:</span>' + val(r ? r.perf : null) + '</div>' +
+      '<div class="tr-dp-row"><span class="tr-dp-lbl">Overall Potential:</span>' + val(r && r.pot ? T.LEVEL_LABEL[r.pot] : null) + '</div>' +
+      '<div class="tr-dp-row tr-dp-grad"><span class="tr-dp-lbl">Kết quả tốt nghiệp:</span>' + gradText(r ? r.grad : null) + '</div>' +
+      '<div class="tr-dp-extra">' + (extra || '') + '</div></div>';
+  }
+  function note(label, text) {
+    return text ? '<div class="tr-dp-note"><div class="tr-dp-nlbl">' + esc(label) + '</div><p>' + esc(text) + '</p></div>' : '';
   }
   function openDetail(id) {
     var p = T.profile(id, now()), up = p.hodUpload;
-    var hodWho = (T.manager(p.t.hod) || {}).login;
-    var src = up ? '<div class="detail-score-source">Tải lên ' + T.fmt(up.at) + ' (' + esc(up.by) + ')' +
-      (up.approvedAt && up.approvedAt <= p.now ? '<br>Duyệt ' + T.fmt(up.approvedAt) + ' (' + esc(up.approvedBy) + ')' : '<br>Chờ TR duyệt') + '</div>' : '';
+    var done = up && up.approvedAt && up.approvedAt <= p.now;
+    function mgrNote(e) { var r = T.resultOf(e); return r && r.manual ? note('Lý do lựa chọn kết quả', e.justification) : ''; }
+    // Cột HOD: kết quả do TR upload, nhận xét chung của HOD (có thể không có), rồi thông tin tải lên và duyệt của TR
+    var trLine = up ? '<div class="tr-dp-src"><span class="myr-status ' + (done ? 'completed' : 'pending') + '">' + (done ? 'Đã duyệt' : 'Chờ TR duyệt') + '</span>' +
+        '<span>TR tải lên ngày ' + T.fmt(up.at) + ' (' + esc(up.by) + ')' + (done ? '<br>TR duyệt ngày ' + T.fmt(up.approvedAt) + ' (' + esc(up.approvedBy) + ')' : '') + '</span></div>'
+      : '<div class="tr-dp-src"><span class="myr-status pending">Chưa upload</span></div>';
     el('detailTitle').textContent = 'Kết quả đánh giá cuối kỳ của ' + p.t.name + ' (' + p.t.login + ')';
-    el('detailBody').innerHTML = '<div class="detail-score-grid">' +
-        card('Kết quả của QLTT', (T.manager(p.t.lm) || {}).login, p.lm) + card('Kết quả của QL2', (T.manager(p.t.lm2) || {}).login, p.lm2) +
-        card('Kết quả HOD (TR upload)', hodWho, uploadEntry(up), src) + '</div>' +
-      '<div class="tr-cmt"><div class="flbl">Nhận xét chung của HOD</div><p>' + (up && up.comment ? esc(up.comment) : '<span class="score-empty">—</span>') + '</p></div>';
+    el('detailBody').innerHTML = '<div class="tr-dgrid">' +
+      panel(p, 'lm', p.lm, mgrNote(p.lm || {})) + panel(p, 'lm2', p.lm2, mgrNote(p.lm2 || {})) +
+      panel(p, 'hod', uploadEntry(up), (up ? note('Nhận xét chung của HOD', up.comment) : '') + trLine) + '</div>';
     openOverlay('detailOverlay');
   }
 
@@ -266,7 +289,40 @@
 
   function boot() {
     el('listSearch').oninput = function () { state.q = this.value; render(); };
-    el('statusFilter').onchange = function () { state.status = this.value; render(); };
+    // Bộ lọc khung trượt như H-08: Trạng thái, Phòng ban, QLTT, QL2, HOD; giá trị lấy từ danh sách trainee
+    function opts(list) {
+      return '<option value="">Chọn giá trị</option>' + list.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('');
+    }
+    function uniq(key) {
+      var seen = {}, out = [];
+      D.trainees.forEach(function (t) {
+        var v = t[key];
+        if (!v || seen[v]) return;
+        seen[v] = 1;
+        var m = key === 'dept' ? null : T.manager(v) || {};
+        out.push([v, m ? (m.name || v) + ' (' + (m.login || v) + ')' : v]);
+      });
+      return out.sort(function (a, b) { return a[1].localeCompare(b[1], 'vi'); });
+    }
+    el('filterDept').innerHTML = opts(uniq('dept'));
+    el('filterLm').innerHTML = opts(uniq('lm'));
+    el('filterLm2').innerHTML = opts(uniq('lm2'));
+    el('filterHod').innerHTML = opts(uniq('hod'));
+    var FIELD = { status: 'filterStatus', dept: 'filterDept', lm: 'filterLm', lm2: 'filterLm2', hod: 'filterHod' };
+    function sheet(open) {
+      el('filterSheet').classList.toggle('open', open);
+      el('filterSheet').setAttribute('aria-hidden', String(!open));
+      el('filterButton').setAttribute('aria-expanded', String(open));
+      if (open) FILTERS.forEach(function (k) { el(FIELD[k]).value = state.f[k] || ''; });
+    }
+    el('filterButton').onclick = function () { sheet(true); };
+    document.querySelectorAll('[data-close-sheet]').forEach(function (b) { b.onclick = function () { sheet(false); }; });
+    el('filterClear').onclick = function () { FILTERS.forEach(function (k) { el(FIELD[k]).value = ''; }); };
+    el('filterApply').onclick = function () {
+      state.f = {};
+      FILTERS.forEach(function (k) { if (el(FIELD[k]).value) state.f[k] = el(FIELD[k]).value; });
+      sheet(false); render();
+    };
     el('scoreFile').onchange = function () { selectFile(this); };
     el('fileRemove').onclick = function () { FILE = null; el('scoreFile').value = ''; el('fileSelected').classList.remove('show'); };
     el('templateButton').onclick = downloadTemplate;
@@ -275,7 +331,7 @@
     el('backButton').onclick = function () { closeOverlay('confirmOverlay'); openOverlay('uploadOverlay'); };
     document.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { closeOverlay(b.dataset.close); }; });
     document.querySelectorAll('.overlay').forEach(function (o) { o.addEventListener('click', function (e) { if (e.target === o) closeOverlay(o.id); }); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.overlay.open').forEach(function (o) { closeOverlay(o.id); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { document.querySelectorAll('.overlay.open').forEach(function (o) { closeOverlay(o.id); }); sheet(false); } });
     initDemo();
     render();
   }

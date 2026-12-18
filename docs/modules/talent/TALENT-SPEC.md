@@ -314,9 +314,16 @@ tiết, thanh demo. Code `assets/talent-tr.js`, luật ở model (`canUpload`, `
 - Tải lên lại ghi đè bản chờ duyệt; bản đã duyệt giữ nguyên.
 - File mẫu: domain trainee, họ tên, HOD, Overall Performance (1-5), Overall Potential (High/Mid/Low), kết quả tốt nghiệp, nhận xét chung của HOD
   (không bắt buộc). Popup xác nhận liệt kê từng trainee: Perf., Pot., kết quả (khác ma trận thì ghi kết quả theo ma trận), nhận xét chung.
-- Bảng: STT, Trainee (họ tên, domain, Dept - vị trí), QLTT, QL2, HOD, `Kết quả của QLTT`, `Kết quả của QL2`, `Kết quả HOD (TR upload)`, Trạng thái
-  (`HOD đang đánh giá`, `Chưa upload`, `Chờ TR duyệt`, `Đã duyệt`; hồng khi đúng việc của vai đang xem), Chức năng (xem chi tiết, Duyệt).
-  TR manager có thêm cột ô chọn. Có ô tìm kiếm và lọc theo trạng thái.
+- Bảng `Danh sách trainee (n)` (số trainee trong ngoặc, không có dòng mô tả): STT, Trainee (họ tên, domain, Dept - vị trí), QLTT, QL2, HOD,
+  `Kết quả HOD (TR upload)`, Trạng thái (`HOD đang đánh giá`, `Chưa upload`, `Chờ TR duyệt`, `Đã duyệt`; hồng khi đúng việc của vai đang xem; một
+  dòng), Chức năng (xem chi tiết; TR manager có nút chữ `Duyệt` ở dòng chờ duyệt, đứng bên trái icon xem vì là thao tác chính). Không có cột kết quả của QLTT, QL2 (chị bỏ 18/12/2026).
+- Popup xem chi tiết (chị góp ý 18/12/2026, cùng khuôn mục Kết quả tốt nghiệp ở TX-06): ba cột `Quản lý trực tiếp đánh giá`, `Quản lý cấp 2
+  đánh giá`, `HOD đánh giá`, domain một dòng dưới tên cấp; mỗi cột Overall Performance, Overall Potential, dòng `Kết quả tốt nghiệp` nền nhấn,
+  các hàng thẳng nhau giữa ba cột. Cột QLTT, QL2 có `Lý do lựa chọn kết quả` khi chọn khác ma trận. Cột HOD là kết quả TR upload, `Nhận xét
+  chung của HOD` (nếu có), chip trạng thái (`Chưa upload`, `Chờ TR duyệt`, `Đã duyệt`) và ngày TR tải lên, ngày TR duyệt.
+  TR manager có thêm cột ô chọn.
+- Thanh trên bảng (chị góp ý 18/12/2026): ô Chu kỳ, Phạm vi, ô `Tìm kiếm` và nút `Bộ lọc` mở khung trượt bên phải như H-08 (ô Trạng thái, Phòng ban,
+  QLTT, QL2, HOD lấy giá trị từ danh sách trainee; `Xóa bộ lọc`, `Áp dụng`, số điều kiện trên nút; không có Khối, Đội nhóm vì dữ liệu trainee không có); không có khối chữ `Phạm vi danh sách`.
 - Dòng thông tin dưới tiêu đề nói việc của vai đang xem và thời gian upload.
 - Thanh demo: người đăng nhập (TR member, TR manager), ngày hệ thống (09/03, 13/03, 16/03; dùng chung ngày với TX-05, TX-06), `Đặt lại tất cả`.
 
