@@ -988,16 +988,11 @@
     return need.what || need.dev ? need : null;
   }
 
-  /* Mục tiêu tối thiểu còn thiếu, tách loại đã gửi và đang chờ QLTT duyệt với loại chưa gửi (chị chốt câu 21/12/2026):
-     box nói đúng việc cần làm, chưa gửi thì bổ sung và gửi duyệt, đã gửi thì đang chờ duyệt. */
-  function missingGoalStatus(p) {
-    if (!p || p.eligibility.reason !== 'missing-goal') return null;
-    var pend = pendingGoals(p), out = { pending: [], notSent: [] };
-    [['what', p.eligibility.missingWhat], ['dev', p.eligibility.missingDev]].forEach(function (t) {
-      if (!t[1]) return;
-      (pend.some(function (g) { return g.type === t[0]; }) ? out.pending : out.notSent).push(t[0]);
-    });
-    return out;
+  /* Loại mục tiêu tối thiểu còn thiếu (chị chốt 21/12/2026): mục tiêu đang chờ duyệt cũng tính là chưa hợp lệ, nên box không tách
+     `chưa gửi` với `đang chờ duyệt`, chỉ nói một câu `đang thiếu …` cho mọi trường hợp (thiếu, chờ duyệt, vừa thiếu vừa chờ duyệt). */
+  function missingGoalTypes(p) {
+    if (!p || p.eligibility.reason !== 'missing-goal') return [];
+    return [['what', p.eligibility.missingWhat], ['dev', p.eligibility.missingDev]].filter(function (t) { return t[1]; }).map(function (t) { return t[0]; });
   }
 
   /* ── Quyền xem điểm theo vai trò ────────────────────────── */
@@ -1259,7 +1254,7 @@
     goalRecallLocked: goalRecallLocked,
     goalTabFromData: goalTabFromData,
     pendingGoals: pendingGoals,
-    missingGoalStatus: missingGoalStatus,
+    missingGoalTypes: missingGoalTypes,
     canAddGoals: canAddGoals,
     overRatingCap: overRatingCap,
     lateMeasureText: lateMeasureText,

@@ -728,12 +728,11 @@
                    'the line manager still needs to approve the goals and review until ' + at18(Y.step('lm').to) + '.')
                : L('Quản lý trực tiếp vẫn cần đánh giá cho tới hạn chót ' + at18(Y.step('lm').to) + '.',
                    'the line manager still needs to review until ' + at18(Y.step('lm').to) + '.')));
-    // Mục tiêu còn thiếu: chưa gửi hay đang chờ duyệt (Y.missingGoalStatus), cùng cách nói với box của Nhân viên
-    var mg = Y.missingGoalStatus(p), goalLines = [];
-    if (mg && mg.notSent.length) goalLines.push(L('Nhân viên còn thiếu <strong>' + esc(goalNamesOf(mg.notSent)) + '</strong> được duyệt.',
-      'An approved <strong>' + esc(goalNamesOf(mg.notSent)) + '</strong> is missing.'));
-    if (mg && mg.pending.length) goalLines.push(L('<strong>' + esc(goalNamesOf(mg.pending)) + '</strong> của nhân viên đang chờ Quản lý trực tiếp duyệt.',
-      'The employee\'s <strong>' + esc(goalNamesOf(mg.pending)) + '</strong> is waiting for the line manager\'s approval.'));
+    /* Mục tiêu còn thiếu (chị chốt 21/12/2026): mục tiêu đang chờ duyệt cũng tính là thiếu (Y.missingGoalTypes), một câu cho mọi
+       trường hợp, cùng cách nói với box của Nhân viên */
+    var mg = Y.missingGoalTypes(p), goalLines = [];
+    if (mg.length) goalLines.push(L('Nhân viên đang thiếu <strong>' + esc(goalNamesOf(mg)) + '</strong>. Khi nhân viên gửi mục tiêu, Quản lý trực tiếp duyệt tại tab Danh sách mục tiêu.',
+      'The employee is missing an approved <strong>' + esc(goalNamesOf(mg)) + '</strong>. Once the employee sends the goal, the line manager approves it in the Goal list tab.'));
     return '<div class="yer-note yer-late-closed yer-late-wait"><i class="bx bx-time-five"></i><div>' +
       '<div class="yer-box-title">' + L('Đang chờ nhân viên nộp bổ sung Tự đánh giá - hạn chót ' + at18(r.deadline), 'Waiting for the late self assessment - due ' + at18(r.deadline)) + '</div>' +
       '<span class="yer-late-status">' + esc(Y.lateChip(Y.lateDays(p.now), r.round, lg())) + '</span>' +
@@ -1807,6 +1806,8 @@
       '#yer-mgr-detail-root .yer-late-closed>i{color:var(--warn)}' +
       '#yer-mgr-detail-root .yer-late-closed strong{color:var(--z900);font-weight:700}' +
       '#yer-mgr-detail-root .yer-late-wait p{margin:4px 0 0}#yer-mgr-detail-root .yer-late-closed :is(.yer-note-one,.yer-note-list){margin:4px 0 0}' +
+      // Khoảng cách giữa hình thức xử lý và các dòng việc cần làm, như box nộp trễ của Nhân viên (chị chốt 21/12/2026)
+      '#yer-mgr-detail-root .yer-late-ln+.yer-late-todo{margin-top:12px}' +
       // Khối đang chỉnh sửa, cùng kiểu .yer-note.action của E-05
       '#yer-mgr-detail-root .yer-note.action{background:var(--brand-muted);border-color:var(--brand-ring);color:var(--z800)}' +
       '#yer-mgr-detail-root .yer-note.action>i{color:var(--brand)}' +

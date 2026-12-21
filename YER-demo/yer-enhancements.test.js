@@ -172,11 +172,13 @@ test('the employee scenarios follow the requested order and states', () => {
   assert.match(empSrc, /var guideOn = selfOpen && editable && !p\.self && !lateOpen && !p\.maternity && !p\.published && st\.mode !== 'editing';/);
   assert.match(empSrc, /L\('Bạn cần hoàn thành Tự đánh giá cuối năm - hạn chót <strong>18:00 ngày '/);
   assert.match(empSrc, /'Rà soát và cập nhật mục tiêu \(nếu cần\) tại tab '/);
-  // Thiếu mục tiêu (chị chốt câu 21/12/2026): chưa gửi thì bổ sung, đã gửi thì đang chờ duyệt; lưu nháp trong lúc chờ; duyệt xong thì gửi
+  // Thiếu mục tiêu (chị chốt 21/12/2026): đang chờ duyệt cũng tính là thiếu, một câu cho mọi trường hợp; lưu nháp trong lúc chờ; duyệt xong thì gửi
   assert.match(empSrc, /'Bạn đang thiếu <strong class="yer-missing-goal">'/);
-  assert.match(empSrc, /'<\/strong> của bạn đang chờ Quản lý trực tiếp duyệt\.'/);
+  assert.doesNotMatch(empSrc, /của bạn đang chờ Quản lý trực tiếp duyệt\.'/);
   assert.match(empSrc, /'Trong lúc chờ duyệt, bạn có thể làm trước một phần Tự đánh giá và lưu nháp\.'/);
-  assert.match(empSrc, /'Sau khi mục tiêu được duyệt, bạn hoàn thành nốt và gửi Tự đánh giá\.'/);
+  assert.match(empSrc, /'Sau khi mục tiêu được duyệt, bạn hoàn thành và gửi\. Lưu ý rằng, bạn chỉ được gửi <strong>1 lần<\/strong>, không chỉnh sửa sau đó\.'/);
+  assert.match(empSrc, /'Sau khi mục tiêu được duyệt, bạn hoàn thành và gửi\.'/);
+  assert.match(empSrc, /\.yer-late-ln\+\.yer-late-todo\{margin-top:12px\}/);
   assert.doesNotMatch(empSrc, /Bạn vẫn lưu nháp được, chỉ gửi được khi đủ mục tiêu/);
   // C1b (chị chốt 16/12/2026, sửa 17/12/2026): đầu tab Danh sách mục tiêu không viền; dải vàng là việc cần làm, có liên kết sang tab Đánh giá cuối năm; `Quy trình duyệt mục tiêu` hai bước, bỏ bước 3; từ ngày mở Tự đánh giá bỏ câu Lưu ý chung, nộp trễ giữ Lưu ý riêng
   assert.match(empSrc, /guide\.insertAdjacentHTML\('afterbegin', '<div id="yer-goal-hint" class="yer-goal-hint">/);
@@ -1510,7 +1512,8 @@ test('overdue guidance: information first, then two steps as plain lines, no con
   assert.match(note, /L\('Bạn cần nộp bổ sung Tự đánh giá cuối năm - hạn chót <strong>18:00 ngày '/);
   // Chị chốt 21/12/2026: hình thức xử lý ngay dưới nhãn trễ; bên dưới là việc cần làm, hai dòng trở lên mới có gạch đầu dòng
   assert.match(note, /var late = \[Y\.lateIfNowHtml\(r, lg\(\)\), Y\.lateIfNotHtml\(r, lg\(\)\)\]\.filter\(Boolean\);/);
-  assert.match(note, /missing \? missingGoalItems\(p\) : \[\]/);
+  // Thiếu mục tiêu: lưu ý chỉ gửi 1 lần gộp vào dòng cuối của missingGoalItems (chị sửa mẫu 21/12/2026)
+  assert.match(note, /var todo = missing \? missingGoalItems\(p, true\)/);
   assert.match(note, /L\('Bạn chỉ được gửi <strong>1 lần<\/strong>, không chỉnh sửa sau đó\.'/);
   assert.match(note, /U\.noteList\(todo, 'yer-late-todo'\)/);
   assert.ok(note.indexOf("late.map") < note.indexOf('U.noteList(todo'));
@@ -2614,14 +2617,18 @@ test('thai sản không áp dụng rule nộp trễ: hết hạn Tự đánh gi�
   }
 });
 
-test('missing goals: pending vs not sent, one line has no bullet, no divider lines (chị chốt 21/12/2026)', () => {
+test('missing goals: pending counts as missing, one line has no bullet, no divider lines (chị chốt 21/12/2026)', () => {
   const w = loadYer();
   const Y = w.PMSYer;
   const sc = id => Array.from(w.PMS_YER_SCENARIOS).find(x => x.id === id);
-  const st = id => Y.missingGoalStatus(Y.profile(sc(id).emp, sc(id).date));
-  assert.deepEqual(JSON.parse(JSON.stringify(st('nv02'))), { pending: [], notSent: ['what'] });
-  assert.equal(st('nv13').pending.length > 0, true);
-  assert.equal(st('nv01'), null);
+  const st = id => Array.from(Y.missingGoalTypes(Y.profile(sc(id).emp, sc(id).date)));
+  assert.deepEqual(st('nv02'), ['what']);
+  // nv13: mục tiêu đã gửi, đang chờ duyệt vẫn tính là thiếu
+  assert.equal(st('nv13').length > 0, true);
+  assert.deepEqual(st('nv01'), []);
+  const mdSrc = fs.readFileSync(path.join(root, 'assets/yer-manager-detail.js'), 'utf8');
+  assert.match(mdSrc, /'Nhân viên đang thiếu <strong>' \+ esc\(goalNamesOf\(mg\)\) \+ '<\/strong>\. Khi nhân viên gửi mục tiêu, Quản lý trực tiếp duyệt tại tab Danh sách mục tiêu\.'/);
+  assert.doesNotMatch(mdSrc, /của nhân viên đang chờ Quản lý trực tiếp duyệt/);
   const ui = fs.readFileSync(path.join(root, 'assets/yer-ui.js'), 'utf8');
   assert.match(ui, /function noteList\(items, cls\)/);
   assert.match(ui, /if \(items\.length === 1\) return '<p class="yer-note-one/);

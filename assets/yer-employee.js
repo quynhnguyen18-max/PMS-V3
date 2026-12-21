@@ -631,25 +631,26 @@
       U.noteList(items) + '</div></div>';
   }
 
-  /* Thiếu mục tiêu tối thiểu (chị chốt câu 21/12/2026), dùng chung cho box còn hạn và box nộp trễ: dòng mục tiêu nói đúng việc
-     (chưa gửi: bổ sung và gửi duyệt; đã gửi: đang chờ duyệt, Y.missingGoalStatus), rồi lưu nháp trong lúc chờ, rồi gửi khi đã duyệt. */
+  /* Thiếu mục tiêu tối thiểu (chị chốt 21/12/2026), dùng chung cho box còn hạn và box nộp trễ: mục tiêu đang chờ duyệt cũng tính là
+     thiếu (Y.missingGoalTypes) nên chỉ một câu `Bạn đang thiếu …, hãy bổ sung …`; rồi lưu nháp trong lúc chờ; rồi gửi khi đã duyệt.
+     Box nộp trễ gộp lưu ý chỉ gửi 1 lần vào dòng cuối (opts.late). */
   function goalNamesOf(types){
     return types.map(function(t){ return t === 'what' ? L('Mục tiêu công việc','work goal') : L('Mục tiêu phát triển','development goal'); }).join(L(' và ',' and '));
   }
-  function missingGoalItems(p){
-    var st = Y.missingGoalStatus(p);
-    if(!st) return [];
+  function missingGoalItems(p, late){
+    var types = Y.missingGoalTypes(p);
+    if(!types.length) return [];
     var goalsLink = '<a href="#" class="yer-note-link" data-go-tab="0">' + L('Danh sách mục tiêu','Goal list') + '</a>';
-    var out = [];
-    if(st.notSent.length) out.push(L('Bạn đang thiếu <strong class="yer-missing-goal">' + esc(goalNamesOf(st.notSent)) + '</strong>, hãy bổ sung và gửi Quản lý trực tiếp duyệt tại tab ' + goalsLink + '.',
-      'You are missing an approved <strong class="yer-missing-goal">' + esc(goalNamesOf(st.notSent)) + '</strong>: add it and send it to your line manager for approval in the ' + goalsLink + ' tab.'));
-    if(st.pending.length) out.push(L('<strong class="yer-missing-goal">' + esc(goalNamesOf(st.pending)) + '</strong> của bạn đang chờ Quản lý trực tiếp duyệt.',
-      'Your <strong class="yer-missing-goal">' + esc(goalNamesOf(st.pending)) + '</strong> is waiting for your line manager\'s approval.'));
-    out.push(L('Trong lúc chờ duyệt, bạn có thể làm trước một phần Tự đánh giá và lưu nháp.',
-               'While waiting for approval, you can start part of your self assessment and save a draft.'));
-    out.push(L('Sau khi mục tiêu được duyệt, bạn hoàn thành nốt và gửi Tự đánh giá.',
-               'Once your goals are approved, finish and submit your self assessment.'));
-    return out;
+    return [
+      L('Bạn đang thiếu <strong class="yer-missing-goal">' + esc(goalNamesOf(types)) + '</strong>, hãy bổ sung và gửi Quản lý trực tiếp duyệt tại tab ' + goalsLink + '.',
+        'You are missing an approved <strong class="yer-missing-goal">' + esc(goalNamesOf(types)) + '</strong>: please add it and send it to your line manager for approval in the ' + goalsLink + ' tab.'),
+      L('Trong lúc chờ duyệt, bạn có thể làm trước một phần Tự đánh giá và lưu nháp.',
+        'While waiting for approval, you can start part of your self assessment and save a draft.'),
+      late ? L('Sau khi mục tiêu được duyệt, bạn hoàn thành và gửi. Lưu ý rằng, bạn chỉ được gửi <strong>1 lần</strong>, không chỉnh sửa sau đó.',
+               'Once your goals are approved, complete and submit it. Please note that you can submit <strong>only once</strong> and cannot edit afterwards.')
+           : L('Sau khi mục tiêu được duyệt, bạn hoàn thành và gửi.',
+               'Once your goals are approved, complete and submit it.')
+    ];
   }
 
   function noteBlock(p){
@@ -677,8 +678,9 @@
     /* Chị chốt 21/12/2026: hình thức xử lý (nếu nộp, nếu không nộp ở lần nhắc này) đứng ngay dưới nhãn trễ, cùng nói về việc trễ;
        bên dưới là việc cần làm: mục tiêu còn thiếu (nếu có), lưu nháp, gửi, chỉ gửi 1 lần. Áp dụng mọi box nộp trễ của nhân viên. */
     var late = [Y.lateIfNowHtml(r, lg()), Y.lateIfNotHtml(r, lg())].filter(Boolean);
-    var todo = (missing ? missingGoalItems(p) : []).concat([
-      L('Bạn chỉ được gửi <strong>1 lần</strong>, không chỉnh sửa sau đó.','You can submit <strong>only once</strong> and cannot edit afterwards.')]);
+    // Thiếu mục tiêu: lưu ý chỉ gửi 1 lần nằm ở dòng cuối của missingGoalItems (chị sửa mẫu 21/12/2026)
+    var todo = missing ? missingGoalItems(p, true)
+      : [L('Bạn chỉ được gửi <strong>1 lần</strong>, không chỉnh sửa sau đó.','You can submit <strong>only once</strong> and cannot edit afterwards.')];
     return '<div class="yer-note yer-late-note"><i class="bx ' + (missing ? 'bx-error-circle' : 'bx-time-five') + '"></i><div class="yer-late-note-body">' +
       '<div class="yer-box-title">' + L('Bạn cần nộp bổ sung Tự đánh giá cuối năm - hạn chót <strong>18:00 ngày ' + Y.fmt(r.deadline, lg()) + '</strong>',
                      'Submit your late year-end self assessment - due <strong>18:00 on ' + Y.fmt(r.deadline, lg()) + '</strong>') + '</div>' +
@@ -1517,6 +1519,8 @@
       // Câu đầu của khối Dừng quy trình: nói quy trình đã dừng trước khi tới lý do (08/10/2026)
       // Hai bước viết theo dòng, đánh số, không đóng khung (chốt 07/10/2026)
       '.yer-late-note .yer-note-list,.yer-late-closed .yer-note-list{margin-top:4px}.yer-late-note .yer-note-one,.yer-late-closed .yer-note-one{margin:4px 0 0}.yer-late-zone.yer-late-top{margin-top:4px}.yer-late-top+:is(.yer-note-list,.yer-note-one){margin-top:6px}.yer-guide-body .yer-note-one{margin:5px 0 0}' +
+      /* Khoảng cách giữa phần hình thức xử lý và danh sách việc cần làm trong box nộp trễ (chị chốt 21/12/2026) */
+      '.yer-late-ln+.yer-late-todo{margin-top:12px}' +
       '.yer-late-note .yer-late-note-body{flex:1;min-width:0}' +
       '.yer-late-zone p{margin:0}:is(.yer-late-note,.yer-late-closed) .yer-late-ln{margin:4px 0 0}.yer-guide-edit{margin:2px 0 0}' +
       '.yer-late-csq{line-height:1.55}' +
