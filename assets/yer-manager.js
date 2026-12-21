@@ -49,43 +49,11 @@
     var k = r || role();
     return k === 'lm' ? L('Quản lý trực tiếp', 'line manager') : k === 'lm2' ? L('QL cấp 2', 'second-level manager') : L('HOD', 'head of department');
   }
-  /* Bố cục chung của mọi popup xác nhận ghi điểm hàng loạt (chị chốt wording 08/10/2026), dùng cho Đồng thuận điểm cấp trước, Cập nhật
-     điểm từ file, Duyệt điểm HRBP upload:
-     - Câu dẫn nói hệ thống sẽ làm gì; có người bị ghi đè thì thêm dòng `(m nhân viên sẽ bị ghi đè điểm cũ).` ngay dưới. Ghi đè là hệ
-       quả bình thường của thao tác nên nằm trong câu dẫn, không phải lưu ý.
-     - MỘT khối `Lưu ý` (khung vàng, chị chốt 15/12/2026) dạng bảng Nhân viên | Lưu ý: điểm vượt điểm trần (§27.3) và, ở popup
-       Đồng thuận điểm cấp trước, người cấp trước không đánh giá nên không đồng thuận được; khi đó câu dẫn nói rõ số người được duyệt
-       (count). Không có lưu ý thì không có khối. Không còn ô tick xác nhận: bấm nút chính là xác nhận.
-     source: nguồn điểm trong câu (`của Quản lý trực tiếp`, `HRBP upload`, `trong file`); en: nguồn điểm tiếng Anh. */
-  function applyLead(source, en, replaced, count) {
-    var forN = count ? L(' cho ' + count + ' nhân viên', ' for ' + count + ' employee' + (count === 1 ? '' : 's')) : '';
-    return '<p class="yer-approve-lead">' +
-      L('Hệ thống sẽ áp dụng điểm ' + source + ' làm điểm của ' + roleFull() + forN + '.',
-        'The system will apply the ' + en + ' rating as the ' + roleFull() + ' rating' + forN + '.') +
-      (replaced ? '<span class="yer-approve-sub">' + L('(' + replaced + ' nhân viên sẽ bị ghi đè điểm cũ).',
-        '(' + replaced + ' employee' + (replaced === 1 ? '' : 's') + ' will have the previous rating overwritten).') + '</span>' : '') +
-      '</p>';
-  }
-  /* Khối `Lưu ý` của popup ghi điểm hàng loạt (chị chốt 15/12/2026): gom mọi lưu ý vào MỘT khối vàng, dạng bảng hai cột
-     Nhân viên | Lưu ý, mỗi người một dòng, câu ngắn; tên nhân viên in đậm. Không còn ô tick xác nhận giữ điểm vượt mức (bỏ 15/12/2026):
-     bấm nút chính là xác nhận. items: [{ p, html }] (html đã escape). */
-  // extra: nhóm lưu ý chung cho nhiều người (vd chưa có điểm cấp trước), đứng sau bảng (chị chốt 21/12/2026)
-  function noteBox(items, extra) {
-    if (!items.length && !extra) return '';
-    return '<div class="yer-cm-cap yer-note-box"><i class="bx bx-error"></i><div class="yer-note-body">' +
-      '<strong class="yer-note-hd">' + L('Lưu ý', 'Note') + '</strong>' +
-      (items.length ? '<table class="yer-note-tbl"><tbody>' + items.map(function (it) {
-        return '<tr><td class="yer-note-emp"><strong>' + esc(it.p.emp.name) + '</strong> <span class="er-login">(' + esc(it.p.emp.login) + ')</span></td>' +
-          '<td>' + it.html + '</td></tr>';
-      }).join('') + '</tbody></table>' : '') + (extra || '') + '</div></div>';
-  }
   // Điểm sắp ghi cao hơn điểm trần của hồ sơ nộp bổ sung (§27.3). over: [{ p, score }]
   function capText(x) {
     // Một câu chung cho mọi nơi báo điểm vượt mức (Y.ratingCapText), số in đậm
     return esc(Y.ratingCapText(x.p, numText(x.score), lg()).over).replace(/\d+(\.\d+)?/g, '<strong>$&</strong>');
   }
-  function capItems(over) { return over.map(function (x) { return { p: x.p, html: capText(x) }; }); }
-  function capBlock(over) { return noteBox(capItems(over)); }
   function at18(d) {
     var t = esc(Y.fmt(d, lg()));
     return L('<strong>18:00 ngày ' + t + '</strong>', '<strong>18:00 on ' + t + '</strong>');
@@ -727,15 +695,55 @@
     return approveCandidates().filter(function (p) { return state.selected[p.id]; });
   }
 
-  /* Nhân viên đã tick mà cấp trước không đánh giá (§6): không đồng thuận được. Chị chốt 21/12/2026: tách thành MỘT nhóm riêng, câu nói một lần
-     (vai đang xem phải tự cho điểm), bên dưới là tên những người đó; không lặp câu ở từng dòng. Hai người trở lên mới có gạch đầu dòng. */
-  function noPrevGroup(list, prevName) {
-    if (!list.length) return '';
-    var names = list.map(function (p) { return '<strong>' + esc(p.emp.name) + '</strong> <span class="er-login">(' + esc(p.emp.login) + ')</span>'; });
-    return '<div class="yer-note-grp"><p class="yer-note-grp-hd">' +
-      L('Chưa có điểm của ' + esc(prevName) + ' để đồng thuận, ' + roleName() + ' cần tự chọn điểm cho:',
-        'No ' + esc(prevName) + ' rating to agree with; ' + roleLow() + ' needs to choose a rating for:') + '</p>' +
-      U.noteList(names, 'yer-note-names') + '</div>';
+  /* Popup ghi điểm hàng loạt chia 3 vùng (chị duyệt 21/12/2026), dùng cho Đồng thuận điểm cấp trước và Duyệt điểm HRBP upload:
+     câu dẫn nói tổng số người được áp dụng; rồi theo thứ tự (1) Được áp dụng điểm: chỉ ghi số người, người đang có điểm sẽ bị thay thì gom
+     một dòng, bấm icon mới mở danh sách; (2) Được áp dụng điểm, cần lưu ý: điểm cao hơn mức tối đa do nộp trễ, nói lý do một lần, mỗi người
+     một dòng kèm điểm; (3) Chưa áp dụng được: cấp trước chưa có điểm, việc cần làm. Vùng trống thì ẩn. Danh sách dọc, không kẻ ngăn dòng,
+     không khung vàng. src: nguồn điểm trong câu (`của Quản lý trực tiếp`, `HRBP upload`); PMSUi.dialog tự viết tắt QLTT sau tiêu đề. */
+  function zonesHtml(o) {
+    function who(p) { return '<span class="yer-zn-nm">' + esc(p.emp.name) + ' <span class="er-login">(' + esc(p.emp.login) + ')</span></span>'; }
+    function staff(n) { return n + L(' nhân viên', n === 1 ? ' employee' : ' employees'); }
+    function zone(icon, cls, head, sub, rows, extra) {
+      return '<div class="yer-zn"><div class="yer-zn-hd"><i class="bx ' + icon + ' ' + cls + '"></i><span>' + head + '</span></div>' +
+        (sub ? '<div class="yer-zn-sub">' + sub + '</div>' : '') + (extra || '') +
+        (rows ? '<div class="yer-zn-rows">' + rows + '</div>' : '') + '</div>';
+    }
+    var total = o.normal.length + o.over.length, html = '';
+    if (total) html += '<p class="yer-approve-lead">' + L('Hệ thống sẽ áp dụng điểm ' + o.src + ' làm điểm của ' + roleFull() + ' cho <strong>' + staff(total) + '</strong>.',
+      'The system will apply the ' + o.srcEn + ' rating as the ' + roleFull() + ' rating for <strong>' + staff(total) + '</strong>.') + '</p>';
+    if (o.normal.length) {
+      var rep = o.normal.filter(o.replaced || function () { return false; });
+      html += zone('bx-check-circle', 'yer-zn-ok', L('Được áp dụng điểm: ', 'Rating applied: ') + staff(o.normal.length),
+        rep.length ? L('Có ' + rep.length + ' nhân viên đang có điểm ' + roleFull() + ' sẽ được thay bằng điểm mới.',
+          rep.length + ' employee' + (rep.length === 1 ? ' has' : 's have') + ' a ' + roleFull() + ' rating that will be replaced.') +
+          '<button type="button" class="yer-zn-tg" aria-expanded="false" aria-label="' + esc(L('Xem danh sách', 'Show list')) + '"><i class="bx bx-chevron-down"></i></button>' : '',
+        '', rep.length ? '<div class="yer-zn-rows yer-zn-more" hidden>' + rep.map(function (p) { return '<div class="yer-zn-row">' + who(p) + '</div>'; }).join('') + '</div>' : '');
+    }
+    if (o.over.length) {
+      html += zone('bx-error', 'yer-zn-warn', L('Được áp dụng điểm, cần lưu ý: ', 'Rating applied, please check: ') + staff(o.over.length),
+        L((o.over.length === 1 ? 'Nhân viên' : 'Các nhân viên này') + ' nộp trễ Tự đánh giá nên điểm toàn diện tối đa là 3. Điểm ' + o.src + ' đang cao hơn mức này và sẽ vẫn được áp dụng.',
+          (o.over.length === 1 ? 'The employee' : 'These employees') + ' submitted the self assessment late, so the maximum overall rating is 3. The ' + o.srcEn + ' rating is higher and will still be applied.'),
+        o.over.map(function (r) { return '<div class="yer-zn-row">' + who(r.p) + '<strong class="yer-zn-ov">' + esc(numText(r.score)) + '</strong></div>'; }).join(''));
+    }
+    if (o.noPrev && o.noPrev.length) {
+      html += zone('bx-minus-circle', 'yer-zn-off', L('Chưa áp dụng được: ', 'Not applied: ') + staff(o.noPrev.length),
+        L(o.prevName + ' chưa có điểm cho ' + (o.noPrev.length === 1 ? 'nhân viên này' : 'các nhân viên này') + '. Bạn cần tự chọn điểm trên danh sách.',
+          'The ' + o.prevName + ' has no rating for ' + (o.noPrev.length === 1 ? 'this employee' : 'these employees') + '. Choose a rating in the list.'),
+        o.noPrev.map(function (p) { return '<div class="yer-zn-row">' + who(p) + '</div>'; }).join(''));
+    }
+    return html;
+  }
+  // Mở, thu gọn danh sách người sẽ bị thay điểm (icon mũi tên)
+  function bindZones(dlg) {
+    var tg = dlg && dlg.node && dlg.node.querySelector('.yer-zn-tg');
+    if (!tg) return;
+    tg.addEventListener('click', function () {
+      var list = dlg.node.querySelector('.yer-zn-more'), open = list.hidden;
+      list.hidden = !open;
+      tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      tg.setAttribute('aria-label', open ? L('Thu gọn', 'Collapse') : L('Xem danh sách', 'Show list'));
+      tg.classList.toggle('open', open);
+    });
   }
 
   function openApprove() {
@@ -748,26 +756,28 @@
     var over = rows.filter(function (r) { return Y.overRatingCap(r.p, r.score); });
     // Người đã có điểm của vai đang xem: duyệt là ghi đè điểm đó, nói ở dòng dưới câu dẫn (chị chốt 08/10/2026)
     var replaced = ok.filter(hasMine).length;
+    var zones = { src: 'của ' + prevName, srcEn: prevName, prevName: prevName, noPrev: noPrev, over: over, replaced: hasMine,
+      normal: rows.filter(function (r) { return over.indexOf(r) < 0; }).map(function (r) { return r.p; }) };
     if (!rows.length) {
       // Mọi người đã tick đều thiếu điểm cấp trước: chỉ báo, không có nút Đồng thuận điểm
       dialog({
         title: L('Không thể đồng thuận điểm của ' + prevName, 'Cannot agree with the ' + prevName + ' ratings'),
         className: 'yer-pick-dlg',
-        html: noteBox([], noPrevGroup(noPrev, prevName)),
+        html: zonesHtml(zones),
         buttons: [{ label: L('Đóng', 'Close'), variant: 'default' }]
       });
       return;
     }
-    dialog({
+    bindZones(dialog({
       // `Xác nhận đồng thuận điểm của QLTT` / `... của QL cấp 2` (chị chốt 08/10/2026, đổi `duyệt` thành `đồng thuận` 15/12/2026)
       title: L('Xác nhận đồng thuận điểm của ' + prevName, 'Confirm agreeing with the ' + prevName + ' ratings'),
       className: 'yer-pick-dlg',
-      html: applyLead('của ' + prevName, prevName, replaced, noPrev.length ? rows.length : 0) + noteBox(capItems(over), noPrevGroup(noPrev, prevName)),
+      html: zonesHtml(zones),
       buttons: [
         { label: L('Hủy', 'Cancel'), variant: 'quiet' },
         { label: L('Đồng thuận điểm', 'Agree'), variant: 'default', icon: 'bx-check-double', act: function () { saveApproved(rows); } }
       ]
-    });
+    }));
   }
 
   function saveApproved(rows) {
@@ -1189,15 +1199,18 @@
     var replaced = picked.filter(function (p) { return Y.calibrationState(p).conflict; }).length;
     var over = picked.map(function (p) { return { p: p, score: Y.calibrationState(p).score }; })
       .filter(function (r) { return Y.overRatingCap(r.p, r.score); });
-    dialog({
+    // Cùng khung 3 vùng với popup Đồng thuận điểm (chị duyệt 21/12/2026); người HOD đã chấm tay khác điểm tải lên là người sẽ bị thay điểm
+    bindZones(dialog({
       title: L('Xác nhận duyệt điểm HRBP upload', 'Confirm approving the HRBP uploads'),
       className: 'yer-pick-dlg',
-      html: applyLead('HRBP upload', 'HRBP upload', replaced) + capBlock(over),
+      html: zonesHtml({ src: 'HRBP upload', srcEn: 'HRBP upload', over: over,
+        normal: picked.filter(function (p) { return !over.some(function (r) { return r.p === p; }); }),
+        replaced: function (p) { return Y.calibrationState(p).conflict; } }),
       buttons: [
         { label: L('Hủy', 'Cancel'), variant: 'quiet' },
         { label: L('Duyệt điểm', 'Approve'), variant: 'default', icon: 'bx-check-shield', act: function () { applyCalib(picked); } }
       ]
-    });
+    }));
   }
 
   function applyCalib(picked) {
@@ -1821,9 +1834,7 @@
       // Câu dẫn viết gọn để nằm một dòng ở khổ popup 640px (chị chốt 08/10/2026)
       '.yer-approve-lead{margin:0;font-size:13px;line-height:1.55;color:var(--z900)}' +
       '.yer-approve-lead strong{font-weight:600}' +
-      '.yer-approve-sub{display:block;color:var(--z700)}' +
       // Khối Lưu ý điểm trần: tiêu đề `Lưu ý` một dòng riêng, rồi câu quy định, danh sách, ô tick
-      '.yer-note-hd{display:block;margin-bottom:2px}' +
       '.yer-note-tx{margin:0}' +
       // Màn Duyệt điểm HRBP upload: nút Duyệt điểm cùng hàng Bộ lọc; nút Tải xuống chỉ icon
       '.yer-calib-row{justify-content:flex-end}' +
@@ -1859,14 +1870,6 @@
       '.yer-dlg-who{margin-top:3px;font-size:13.5px;font-weight:400;color:var(--z700)}' +
       '.yer-dlg-who strong{font-weight:700;color:var(--z900)}' +
       // Bảng trong khối Lưu ý của popup ghi điểm hàng loạt (chị chốt 15/12/2026)
-      '.yer-note-body{flex:1;min-width:0}' +
-      '.yer-note-tbl{width:100%;margin-top:5px;border-collapse:collapse;font-size:12.5px;line-height:1.5}' +
-      '.yer-note-tbl td{padding:5px 8px 5px 0;vertical-align:top;border-top:1px solid var(--warn-bd);color:var(--z800)}' +
-      '.yer-note-tbl tr:first-child td{border-top:0}' +
-      '.yer-note-grp{margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--z800)}.yer-note-tbl+.yer-note-grp{margin-top:10px}' +
-      '.yer-note-grp-hd{margin:0}.yer-note-grp .yer-note-names{margin:3px 0 0;padding-left:18px}.yer-note-grp p.yer-note-names{margin:3px 0 0}' +
-      '.yer-note-tbl .yer-note-emp{width:42%;white-space:nowrap}' +
-      '.yer-note-tbl .yer-note-emp strong{color:var(--z900)}' +
       '.yer-cm-flbl{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--z500);margin:0 0 6px}' +
       '.yer-cm-score{margin-bottom:16px}' +
       '.yer-cm-def[data-shown="0"]{display:none}' +
@@ -1952,6 +1955,15 @@
       '.yer-calib-info{color:var(--z900)}' +
       // Lưu ý trong popup xác nhận: dấu cảnh báo thay chấm đầu dòng
       '.yer-pick-dlg .yer-approve-lead + *{margin-top:12px}' +
+      // Popup ghi điểm hàng loạt 3 vùng (chị duyệt 21/12/2026): danh sách dọc, không kẻ ngăn dòng, không khung vàng
+      '.yer-zn{margin-top:14px;font-size:13px;line-height:1.55}.yer-zn:first-child{margin-top:0}' +
+      '.yer-zn-hd{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--z900)}.yer-zn-hd i{font-size:17px}' +
+      '.yer-zn-ok{color:var(--ok)}.yer-zn-warn{color:var(--warn)}.yer-zn-off{color:var(--z500)}' +
+      '.yer-zn-sub{margin:2px 0 0 23px;color:var(--z600)}' +
+      '.yer-zn-rows{margin:4px 0 0 23px}.yer-zn-row{display:flex;justify-content:space-between;gap:12px;padding:2px 0;color:var(--z900)}' +
+      '.yer-zn-ov{color:var(--warn);font-weight:600}' +
+      '.yer-zn-tg{border:0;background:transparent;color:var(--brand);cursor:pointer;padding:0 2px;margin-left:4px;vertical-align:middle;line-height:1}' +
+      '.yer-zn-tg i{font-size:18px;transition:transform .15s}.yer-zn-tg.open i{transform:rotate(180deg)}' +
       '.yer-calib-meta.ok{color:var(--ok);font-weight:600}' +
       '.yer-calib-conflict{display:block;margin-top:3px;font-size:10.5px;font-weight:600;color:var(--warn);white-space:nowrap}' +
       '.yer-calib-note-list{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:3px}' +

@@ -573,18 +573,18 @@
     var lwd = '';
     /* Thai sản (C7, chị chốt 16/12/2026): tiêu đề box đã nói `Bạn đang nghỉ thai sản - không bắt buộc Tự đánh giá` (noteBlock); ở đây một dòng: còn hạn thì vẫn
        làm được tới khi nào; qua hạn thì ai đánh giá, hạn chót. Còn thiếu mục tiêu thì QLTT bổ sung (§33). */
+    /* Qua bước Tự đánh giá mà không tự đánh giá (chị chốt 21/12/2026): tiêu đề box là tình trạng như nhân viên thường (maternityAfterTitle),
+       bên dưới giữ một dòng nghỉ thai sản, không bắt buộc Tự đánh giá (giải thích vì sao không có điểm NV, không phải nộp trễ);
+       còn thiếu mục tiêu thì thêm dòng Quản lý trực tiếp bổ sung (§33). */
     if(p.maternity && !p.self && Y.stepState('self', p.now) === 'closed'){
+      var items0 = [L('Bạn nghỉ thai sản, không bắt buộc Tự đánh giá.', 'You are on maternity leave, so the self assessment is not required.')];
       var nx = Y.nextStep(p, lg());
-      if(nx && nx.key === 'lm'){
-        return [L('Quản lý trực tiếp' + (nx.login ? ' (' + esc(nx.login) + ')' : '') + ' đánh giá cho bạn, hạn chót <strong>18:00 ngày ' + Y.fmt(p.lmDeadline, lg()) + '</strong>.',
-                  'Your line manager' + (nx.login ? ' (' + esc(nx.login) + ')' : '') + ' reviews you, due <strong>18:00 on ' + Y.fmt(p.lmDeadline, lg()) + '</strong>.') +
-          (p.eligibility.reason === 'missing-goal'
-            ? L(' Quản lý trực tiếp sẽ bổ sung <strong>' + esc(missingGoalNames(p)) + '</strong> trước khi đánh giá.',
-                ' Your line manager will add the missing <strong>' + esc(missingGoalNames(p)) + '</strong> before the review.')
-            : '')];
-      }
-      var status = Y.doneTitle('nv', p, lg()) ? Y.doneTitle('nv', p, lg()) + '. ' + Y.doneUntil(p, lg()) : Y.waitingTitle(p, lg());
-      return status ? [esc(status) + '.'] : [];
+      if(nx && nx.key === 'lm' && p.eligibility.reason === 'missing-goal')
+        items0.push(L('Quản lý trực tiếp sẽ bổ sung <strong>' + esc(missingGoalNames(p)) + '</strong> trước khi đánh giá.',
+                      'Your line manager will add the missing <strong>' + esc(missingGoalNames(p)) + '</strong> before the review.'));
+      var until = Y.doneTitle('nv', p, lg()) ? Y.doneUntil(p, lg()) : '';
+      if(until) items0.unshift(esc(until));
+      return items0;
     }
     if(p.maternity){
       return [L('Bạn vẫn có thể Tự đánh giá tới <strong>18:00 ngày ' + Y.fmt(Y.step('self').to, lg()) + '</strong>',
@@ -656,9 +656,14 @@
   function noteBlock(p){
     var list = noteList(p);
     if(!list) return '';
+    /* Thai sản: bước Tự đánh giá thì tiêu đề nói nghỉ thai sản, không bắt buộc Tự đánh giá; qua bước đó thì tiêu đề là tình trạng như nhân viên
+       thường (đang chờ ai đánh giá, hoặc vai đó đã hoàn thành), dòng thai sản xuống dưới (chị chốt 21/12/2026) */
+    var after = p.maternity && !p.self && Y.stepState('self', p.now) === 'closed';
+    var title = after ? esc(Y.doneTitle('nv', p, lg()) || Y.waitingTitle(p, lg()) || '')
+      : p.maternity ? L('Bạn đang nghỉ thai sản - không bắt buộc Tự đánh giá','You are on maternity leave - self assessment not required')
+      : L('Lưu ý:','Please note:');
     return '<div class="info-note yer-note-block"><i class="bx bx-info-circle"></i><div>' +
-      '<div class="yer-box-title">' + (p.maternity ? L('Bạn đang nghỉ thai sản - không bắt buộc Tự đánh giá','You are on maternity leave - self assessment not required')
-        : L('Lưu ý:','Please note:')) + '</div>' + list + '</div></div>';
+      '<div class="yer-box-title">' + title + '</div>' + U.abbrLm(title, list) + '</div></div>';
   }
 
   /* ── ENH-E02: nhân viên nộp bổ sung Tự đánh giá sau hạn (§27.1, chốt lại 07/10/2026) ──
@@ -836,6 +841,8 @@
     html += overallCard(p, editable) + upperCommentsCard(p);
 
     root.innerHTML = html;
+    // Cụm ngày giờ không bị ngắt dòng (U.keepDates, chị chốt 21/12/2026)
+    U.keepDates(root);
     afterRender(p);
   }
 
@@ -1076,6 +1083,7 @@
     var deadline = Y.fmt(st.deadline, lg());
     /* Mỗi ý một gạch đầu dòng, hạn chỉnh sửa in đậm (chốt 28/09/2026) */
     U.dialog({
+      className: 'yer-confirm-dlg',
       title: again ? L('Xác nhận gửi lại Tự đánh giá cuối năm','Confirm resubmitting your year-end self assessment')
                    : L('Xác nhận gửi Tự đánh giá cuối năm','Confirm submitting your year-end self assessment'),
       html: '<ul class="yer-dlg-list">' + (again
@@ -1125,6 +1133,7 @@
                '<strong>' + pend + ' goal' + (pend === 1 ? ' is' : 's are') + ' awaiting approval</strong> and will not be rated in this submission.') : ''
     ].filter(Boolean);
     U.dialog({
+      className: 'yer-confirm-dlg',
       title:L('Xác nhận nộp bổ sung Tự đánh giá cuối năm','Confirm your late year-end self assessment'),
       html:'<ul class="yer-dlg-list"><li>' + items.join('</li><li>') + '</li></ul>',
       buttons:[
@@ -1155,6 +1164,7 @@
     if(!st.canReopen) return;
     var deadline = Y.fmt(st.deadline, lg());
     U.dialog({
+      className: 'yer-confirm-dlg',
       /* C5 (chị chốt 15/12/2026): tiêu đề là thông tin, không phải câu hỏi; ba ý: hạn sửa, QLTT thấy bản nào, có noti không.
          Trong timeline Tự đánh giá QLTT không nhận noti mỗi lần gửi, chỉ noti tiến độ tính theo lần gửi đầu (memory rule nghiệp vụ). */
       title: L('Chỉnh sửa Tự đánh giá đã gửi','Edit your submitted self assessment'),

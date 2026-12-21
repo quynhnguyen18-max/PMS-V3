@@ -146,6 +146,9 @@
     '.pms-ov.open{display:flex}',
     '.pms-dlg{background:var(--z0);border:1px solid var(--z200);border-radius:var(--r);max-width:440px;width:100%;',
     'box-shadow:0 8px 30px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.04);overflow:hidden}',
+    // Popup xác nhận có danh sách hoặc đoạn riêng (gửi, gửi lại, nộp bổ sung, chỉnh sửa) rộng 520px cho dễ đọc (chị chốt 21/12/2026)
+    '.pms-dlg.yer-confirm-dlg{width:min(520px,calc(100vw - 32px));max-width:none}',
+    '.yer-nw{white-space:nowrap}',
     // Đã hết phiên thì nội dung phía sau mờ hẳn, không đọc được
     '.pms-ov.pms-ses-out{backdrop-filter:blur(9px)}',
     '.pms-ses .pms-dlg-tx strong{color:var(--z900);font-weight:700}',
@@ -487,9 +490,32 @@
   function abbrLm(title, html) {
     return /Quản lý trực tiếp/.test(String(title)) ? String(html).replace(/Quản lý trực tiếp/g, 'QLTT') : html;
   }
+  /* Cụm giờ và ngày (`18:00 ngày dd/mm/yyyy`, `lúc 14:40 ngày …`, `18:00 on …`) không bao giờ bị ngắt giữa chừng (chị chốt 21/12/2026): bọc từng cụm trong span nowrap,
+     đi theo nút chữ nên không đụng thuộc tính (tooltip). Gọi sau khi dựng màn E-05, M-06 và trong popup của YER. */
+  function keepDates(el) {
+    if (!el || !document.createTreeWalker) return;
+    var re = /(?:lúc |at )?\d{1,2}:\d{2} (?:ngày|on) \d{1,2}\/\d{1,2}\/\d{4}/g, tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), list = [], n;
+    while ((n = tw.nextNode())) if (re.test(n.nodeValue) && !(n.parentNode && n.parentNode.classList && n.parentNode.classList.contains('yer-nw'))) list.push(n);
+    list.forEach(function (t) {
+      var frag = document.createDocumentFragment(), s = t.nodeValue, last = 0; re.lastIndex = 0; var m;
+      while ((m = re.exec(s))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+        var sp = document.createElement('span'); sp.className = 'yer-nw'; sp.textContent = m[0]; frag.appendChild(sp); last = m.index + m[0].length;
+      }
+      if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+  /* Cùng quy tắc cho khối không có tên vai ở tiêu đề (vd popup): lần nhắc đầu giữ `Quản lý trực tiếp`, các lần sau viết `QLTT` (chị chốt 21/12/2026) */
+  function abbrLmAfterFirst(html) {
+    var seen = false;
+    return String(html).replace(/Quản lý trực tiếp/g, function (m) { if (seen) return 'QLTT'; seen = true; return m; });
+  }
   function banner(o) {
     var tone = o.tone ? ' sb-tone sb-' + o.tone : '';
-    o = Object.assign({}, o, { sub: o.sub ? abbrLm(o.title, o.sub) : o.sub, more: (o.more || []).map(function (x) { return abbrLm(o.title, x); }) });
+    // Chỉ áp trên màn YER (E-05, M-06): Talent dùng chung khung nhưng góp ý YER không lan sang Talent
+    if (document.querySelector('#yer-root, #yer-mgr-detail-root'))
+      o = Object.assign({}, o, { sub: o.sub ? abbrLm(o.title, o.sub) : o.sub, more: (o.more || []).map(function (x) { return abbrLm(o.title, x); }) });
     return '<div class="submit-banner yer-sb2' + (o.cls ? ' ' + o.cls : '') + tone + '">' +
       '<div class="sb-icon"><i class="bx ' + (o.icon || 'bx-check-circle') + '"></i></div>' +
       // Dấu ` - ` đi liền với chữ phía trước: tiêu đề phải xuống dòng thì dòng sau không mở đầu bằng dấu gạch
@@ -1018,6 +1044,12 @@
   /* ═══ 6. Dialog + toast ═════════════════════════════════ */
   function dialog(opts) {
     injectCss();
+    /* Popup của màn YER (chị chốt 21/12/2026): `Quản lý trực tiếp` ghi đủ ở lần nhắc đầu (tiêu đề hoặc dòng đầu), các lần sau `QLTT`;
+       không áp cho màn khác dùng chung khung popup */
+    var isYer = !!document.querySelector('#yer-root, #yer-mgr-detail-root, #yer-mgr-root');
+    if (isYer && opts.html != null) {
+      opts = Object.assign({}, opts, { html: /Quản lý trực tiếp/.test(String(opts.title || '')) ? abbrLm(opts.title, opts.html) : abbrLmAfterFirst(opts.html) });
+    }
     var ov = document.createElement('div');
     ov.className = 'pms-ov open';
     ov.innerHTML =
@@ -1054,6 +1086,8 @@
     ov.addEventListener('click', function (e) {
       if (e.target === ov && !opts.locked) { close(); if (opts.onDismiss) opts.onDismiss(); }
     });
+    // Popup của màn YER: cụm ngày giờ không bị ngắt dòng (chị chốt 21/12/2026); không áp cho màn khác dùng chung khung popup
+    if (isYer) keepDates(box);
     document.body.appendChild(ov);
     var primary = foot.querySelector('.pms-btn-default') || foot.querySelector('button');
     // Popup khóa màn: đặt con trỏ vào khung popup, không chọn sẵn nút
@@ -1244,6 +1278,8 @@
     missingHtml: missingHtml,
     noteList: noteList,
     abbrLm: abbrLm,
+    abbrLmAfterFirst: abbrLmAfterFirst,
+    keepDates: keepDates,
     scrollToField: scrollToField,
     banner: banner,
     lateGoalChip: lateGoalChip,

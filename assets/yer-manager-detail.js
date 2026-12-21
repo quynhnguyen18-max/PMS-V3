@@ -420,6 +420,7 @@
   function confirmReopen(p) {
     var to = esc(Y.fmt(Y.managerEditWindow(role(), p).to, lg()));
     U.dialog({
+      className: 'yer-confirm-dlg',
       // C5 (chị chốt 15/12/2026): tiêu đề là thông tin, không phải câu hỏi; hạn sửa và các cấp khác thấy bản nào; nút `Hủy`
       title: L('Chỉnh sửa đánh giá cuối năm đã gửi', 'Edit your submitted year-end review'),
       html: '<ul class="yer-note-list"><li>' + L(roleName() + ' có thể chỉnh sửa tới <strong>18:00 ngày ' + to + '</strong>.',
@@ -711,10 +712,11 @@
       step(2, L('<strong>Đánh giá</strong> và gửi.', '<strong>Rate</strong> and submit.')) +
       '</ol></div>';
     return bannerBox({ cls: 'yer-md-mat-banner', icon: boxIcon(p), title: waitTitle(p, ''), right: bannerRight(p),
-      // Bỏ dòng `Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá.`: box ở bước Tự đánh giá đã nói, bước QLTT không nhắc lại (chị chốt 21/12/2026)
+      /* Giữ thông tin thai sản (chị chốt lại 21/12/2026): quản lý thường mở hồ sơ lần đầu ở bước của mình, ô `NV: —` dễ bị hiểu là không nộp.
+         Câu đứng đầu đoạn cảnh báo dừng quy trình (nguyên nhân rồi hệ quả), phần đầu box giữ như hồ sơ thường. Đã tự nguyện gửi thì không có. */
       sub: subLines(p),
       // Thai sản không Tự đánh giá mà QLTT cũng không đánh giá thì dừng (§33); đã tự nguyện gửi thì không dừng nên không cảnh báo (chị chốt 16/12/2026)
-      more: (p.self ? [] : [zone([stopWarn()])]).concat([guide]) });
+      more: (p.self ? [] : [zone([L('Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá. ', 'The employee is on maternity leave; the self assessment is not required. ') + stopWarn()])]).concat([guide]) });
   }
 
   /* Đang chờ nhân viên nộp bổ sung (chốt 02/10/2026): một khối vàng như khối quá hạn của E-05 (DS §19 rule 24), nói rõ
@@ -1102,6 +1104,8 @@
     html += overallCard(p, canEdit);
 
     root.innerHTML = html;
+    // Cụm ngày giờ không bị ngắt dòng (U.keepDates, chị chốt 21/12/2026)
+    U.keepDates(root);
     afterRender(p, canEdit);
   }
 
@@ -1403,14 +1407,18 @@
               'The employee can see the goal scores and comments of the line manager, but not the overall rating.')
           : L('Nhân viên không xem được điểm toàn diện của ' + roleName() + '.',
               'The employee cannot see manager-level overall ratings.')) + '</li>' +
-        /* QLTT cũng là QL cấp 2 (chị chốt 15/12/2026, §6): chỉ báo ở popup này, không ghi ở khối Lưu ý.
-           Câu viết lại theo góp ý 21/12/2026: nói với chính người bấm, không ghi ngày giờ (popup đã có hạn sửa của QLTT,
-           hạn bước QL cấp 2 hiện ở box và Tiến trình khi tới bước đó). */
+        '</ul>' +
+        /* QLTT cũng là QL cấp 2 (chị chốt 15/12/2026, §6; câu chị duyệt 21/12/2026): một đoạn riêng dưới hai gạch đầu dòng, có tiêu đề nói với chính
+           người bấm. Điểm chỉ được dùng làm điểm QL cấp 2 sau hạn chót của QLTT; không ghi ngày giờ. */
         (isLm() && p.sameLm2
-          ? '<li>' + L('Bạn vừa là Quản lý trực tiếp vừa là QL cấp 2: điểm toàn diện này sẽ tự điền vào cột QL cấp 2, bạn sửa tiếp được ở bước QL cấp 2.',
-              'You are both the line manager and the second-level manager: this overall rating will be filled in the second-level column automatically, and you can keep editing it in the second-level step.') + '</li>'
-          : '') + '</ul>';
+          ? '<div class="yer-dlg-sec"><div class="yer-dlg-sec-hd"><i class="bx bx-info-circle"></i><strong>' +
+              L('Bạn cũng là QL cấp 2 của nhân viên này', 'You are also this employee\'s second-level manager') + '</strong></div><p>' +
+              L('Sau hạn chót của Quản lý trực tiếp, điểm toàn diện bạn gửi ở bước này cũng được dùng làm điểm của bạn ở vai trò QL cấp 2. Đến bước QL cấp 2, bạn có thể giữ nguyên hoặc sửa điểm này.',
+                'After the line manager deadline, the overall rating you submit here is also used as your rating in the second-level manager role. In the second-level step, you can keep it or change it.') + '</p></div>'
+          : '');
+    // Lần nhắc đầu giữ `Quản lý trực tiếp`, các lần sau viết `QLTT`: U.dialog tự làm cho mọi popup YER (chị chốt 21/12/2026)
     U.dialog({
+      className: 'yer-confirm-dlg',
       title: updating
         ? L('Xác nhận gửi lại đánh giá cho nhân viên', 'Confirm resubmitting the review')
         : isLm() ? L('Xác nhận gửi đánh giá cho nhân viên', 'Confirm submitting the review')
@@ -1805,6 +1813,7 @@
       '#yer-mgr-detail-root>.info-note>i{flex-shrink:0;margin-top:1px;font-size:15px;color:var(--brand)}' +
       '#yer-mgr-detail-root>.info-note strong{color:var(--z700);font-weight:600}' +
       '#yer-mgr-detail-root .op-hd-dom{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--z600)}' +
+      '.yer-dlg-sec{margin-top:12px}.yer-dlg-sec-hd{display:flex;align-items:center;gap:6px}.yer-dlg-sec-hd i{color:var(--z500);font-size:16px}.yer-dlg-sec p{margin:2px 0 0 22px}' +
       '.yer-note-list{margin:5px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:3px}' +
       // Khối Lưu ý và khối vàng dùng cùng kiểu với màn Nhân viên (§40.5a)
       '#yer-mgr-detail-root .yer-note-list .yer-hl{color:var(--brand);font-weight:700}' +

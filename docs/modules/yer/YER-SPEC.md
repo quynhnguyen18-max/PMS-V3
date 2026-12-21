@@ -129,15 +129,16 @@ Chốt lại 15/12/2026 (sau UT), thay toàn bộ quy định đồng bộ đi�
 - M-05, M-06: ô điểm của cấp không chấm **chỉ để `—`, không kèm tag hay nhãn nào** (chị chốt 15/12/2026: tag làm rối UI). Bỏ cả
   tag `Không có điểm HOD` (08/10/2026).
 - Cấp trước trống thì QL cấp 2, HOD **vẫn tự chấm được** (`managerReviewState`: hồ sơ có điểm NV hoặc QLTT).
-- **Đồng thuận điểm cấp trước** (§47): tick được cả dòng cấp trước trống. Người đó thành một dòng trong khối `Lưu ý` dạng bảng của
-  popup (§9, sắp lại 21/12/2026): một nhóm riêng sau bảng lưu ý, câu nói một lần `Chưa có điểm của [cấp trước] để đồng thuận, [vai đang xem] cần tự chọn điểm cho:` rồi tên các nhân viên (hai người trở lên mới có gạch đầu dòng); câu dẫn thêm `cho N nhân viên`. Mọi người đã
+- **Đồng thuận điểm cấp trước** (§47): tick được cả dòng cấp trước trống. Người đó nằm ở vùng `Chưa áp dụng được` của
+  popup (§9, 3 vùng chị duyệt 21/12/2026): `[cấp trước] chưa có điểm cho nhân viên này. Bạn cần tự chọn điểm trên danh sách.` rồi tên, mỗi người một dòng. Mọi người đã
   tick đều trống thì popup tiêu đề `Không thể đồng thuận điểm của [cấp trước]`, chỉ có nút `Đóng`.
 - **Ngoại lệ: QLTT và QL cấp 2 là một người** (`profile.sameLm2`, so domain `emp.mgr` và `emp.mgr2`). **Khi bắt đầu timeline
   QL cấp 2**, điểm toàn diện QLTT đã gửi được **điền sẵn vào cột QL cấp 2** (chỉ điểm, không nhận xét, **không nhãn**, không vào
   lịch sử; `lm2.copied`); trạng thái thành `QL cấp 2 đã đánh giá`. Người đó sửa được ở vai QL cấp 2 trong timeline QL cấp 2. Báo
-  trước **chỉ ở popup xác nhận gửi và gửi lại** của QLTT (không ghi ở khối Lưu ý), một gạch đầu dòng nói với chính người bấm
-  (chị chốt câu 21/12/2026): `Bạn vừa là QLTT vừa là QL cấp 2: điểm toàn diện này sẽ tự điền vào cột QL cấp 2, bạn sửa tiếp được
-  ở bước QL cấp 2.` **Không ghi ngày giờ** trong câu này: popup đã có hạn sửa của QLTT, thêm mốc thứ hai dễ rối; hạn bước QL cấp 2
+  trước **chỉ ở popup xác nhận gửi và gửi lại** của QLTT (không ghi ở khối Lưu ý), **một đoạn riêng** dưới hai gạch đầu dòng, có icon ⓘ
+  và tiêu đề in đậm nói với chính người bấm (chị duyệt 21/12/2026): tiêu đề `Bạn cũng là QL cấp 2 của nhân viên này`, nội dung `Sau hạn chót
+  của QLTT, điểm toàn diện bạn gửi ở bước này cũng được dùng làm điểm của bạn ở vai trò QL cấp 2. Đến bước QL cấp 2, bạn có thể giữ nguyên
+  hoặc sửa điểm này.` Trong popup, lần nhắc đầu ghi đủ `Quản lý trực tiếp`, các lần sau `QLTT` (`PMSUi.abbrLmAfterFirst`). **Không ghi ngày giờ** trong đoạn này: popup đã có hạn sửa của QLTT, thêm mốc thứ hai dễ rối; hạn bước QL cấp 2
   hiện ở box trạng thái và Tiến trình khi tới bước đó. QL cấp 2 trùng HOD thì **không** điền. Tình huống
   demo: `lm29`, `lm2-08` (`y17`).
 - E-05: QLTT quá hạn không đánh giá thì ô nhận xét của Quản lý ghi `Quản lý không gửi nhận xét trong kỳ này`, ô toàn diện ghi
@@ -359,21 +360,22 @@ Dựng ngày 30/09/2026 (phía HOD). Bổ sung và hoàn thiện màn HRBP ngày
 - **Đồng bộ với danh sách chính** (chị chốt 05/10/2026): dưới tên nhân viên có cùng các tag `LWD`, `Đang nghỉ thai sản`,
   `Nộp trễ n ngày`, `Không tự đánh giá`; dòng bộ phận, vị trí một dòng có `...`; điểm của cấp quản lý hoặc Điểm HRBP upload cao hơn mức
   tối đa có cùng dấu cảnh báo ⚠ đặt **cạnh tag `Nộp trễ n ngày` ở cột Nhân viên** (chị chốt 15/12/2026, không đặt ở ô điểm).
-- **Mỗi thao tác ghi điểm hàng loạt có đúng một popup xác nhận** (chị chốt 08/10/2026, thay popup `Có điểm cao hơn mức tối đa theo
-  quy định` và `Thay điểm bạn đã chấm?` đi riêng). Ba popup cùng câu chữ, cùng khung (`.yer-pick-dlg`, khung chung của `PMSUi.dialog`). Bố cục
-  (chị chốt wording 08/10/2026, khối Lưu ý chốt lại 15/12/2026): ghi đè là hệ quả bình thường của thao tác nên nằm trong câu dẫn;
-  mọi lưu ý gom vào **một** khối vàng dạng **bảng hai cột** Nhân viên | Lưu ý, mỗi người một dòng, câu ngắn, tên in đậm. **Không có ô
-  tick**: bấm nút chính là xác nhận (bỏ ô tick `Xác nhận giữ x điểm` 15/12/2026).
+- **Mỗi thao tác ghi điểm hàng loạt có đúng một popup xác nhận** (chị chốt 08/10/2026; bố cục **3 vùng** chị duyệt 21/12/2026, thay khối
+  `Lưu ý` vàng dạng bảng). Popup Đồng thuận điểm cấp trước và Duyệt điểm HRBP upload cùng khung (`.yer-pick-dlg` 640px, `zonesHtml`):
   ```
-  Hệ thống sẽ áp dụng điểm [nguồn] làm điểm của [vai].
-  (m nhân viên sẽ bị ghi đè điểm cũ).                       <- chỉ khi có người đã có điểm của vai
-
-  ⚠ Lưu ý                                                     <- chỉ khi có lưu ý
-  **Tên** (domain) | Điểm **x** cao hơn mức tối đa là **3** do NV nộp trễ
-  **Tên** (domain) | (bảng chỉ còn lưu ý riêng từng người, vd vượt mức tối đa; người chưa có điểm cấp trước gom thành một nhóm riêng bên dưới, xem §6)
+  Hệ thống sẽ áp dụng điểm [nguồn] làm điểm của [vai] cho **N nhân viên**.
+  ✓ Được áp dụng điểm: X nhân viên                              <- chỉ ghi số người, không liệt kê tên
+    Có K nhân viên đang có điểm [vai] sẽ được thay bằng điểm mới. ⌄   <- chỉ khi có; bấm icon mới mở danh sách tên, không ghi điểm cũ
+  ⚠ Được áp dụng điểm, cần lưu ý: Y nhân viên                    <- điểm cao hơn mức tối đa do nộp trễ (PMSYer.overRatingCap)
+    (Các nhân viên này | Nhân viên) nộp trễ Tự đánh giá nên điểm toàn diện tối đa là 3. Điểm [nguồn] đang cao hơn mức này và sẽ vẫn được áp dụng.
+    Tên (domain)                                     3.5        <- mỗi người một dòng, điểm màu cảnh báo
+  ⊖ Chưa áp dụng được: Z nhân viên                               <- chỉ ở popup Đồng thuận điểm, cấp trước chưa có điểm
+    [cấp trước] chưa có điểm cho (nhân viên này | các nhân viên này). Bạn cần tự chọn điểm trên danh sách.
+    Tên (domain)
   ```
-  Câu dẫn `applyLead(source, en, replaced, count)`, khối Lưu ý `noteBox(items)` (khung vàng `.yer-cm-cap`, bảng `.yer-note-tbl`),
-  dòng vượt mức `capItems(over)`, dòng thiếu điểm cấp trước `noPrevItems`.
+  Vùng trống thì ẩn. Danh sách xếp dọc, không kẻ đường ngăn dòng, không khung vàng; lý do lưu ý nói một lần ở đầu vùng. Tiêu đề ghi đủ
+  `Quản lý trực tiếp` nên thân popup viết `QLTT` (`PMSUi.dialog`). Mọi người đã tick đều chưa có điểm cấp trước: tiêu đề
+  `Không thể đồng thuận điểm của [cấp trước]`, chỉ vùng 3 và nút `Đóng`. **Không có ô tick**: bấm nút chính là xác nhận.
   | Thao tác | Tên popup | Nguồn | Nút chính |
   |---|---|---|---|
   | `Đồng thuận điểm QLTT/QL cấp 2` (§47) | `Xác nhận đồng thuận điểm của QLTT` / `... của QL cấp 2` | `của QLTT` / `của QL cấp 2` | `Đồng thuận điểm` |
@@ -1504,10 +1506,9 @@ Khối Lưu ý **thay hẳn nội dung**, không phải thêm vào:
 - Dùng đúng kết cấu `ul.yer-note-list > li` như các dòng Lưu ý khác. **Không bọc thêm
   một ô nền hồng bên trong ô Lưu ý** và **không đặt icon riêng cho dòng này**: box lồng box
   nhìn rất vô duyên, và ô Lưu ý đã có icon ⓘ của riêng nó.
-- **Câu chữ** (C7, chị chốt 16/12/2026): tiêu đề box `Bạn đang nghỉ thai sản - không bắt buộc Tự đánh giá` (thay `Lưu ý:`), dưới là một dòng:
-  - còn hạn: `Bạn vẫn có thể Tự đánh giá tới **18:00 ngày dd/mm/yyyy**.`; còn thiếu mục tiêu thì nối `, sau khi có **[loại]** được duyệt tại tab Danh sách mục tiêu.`;
-  - qua hạn, chưa tự đánh giá: `QLTT (domain) đánh giá cho bạn, hạn chót **18:00 ngày [hạn QLTT]**.`; còn thiếu thì nối `QLTT sẽ bổ sung **[loại]** trước khi đánh giá.`
-    Qua bước QLTT thì dòng này theo trạng thái chung (`doneTitle`, `waitingTitle`, §42). Các ô khóa, không dùng chữ `Dừng quy trình`.
+- **Câu chữ** (C7, chị chốt 16/12/2026; sửa 21/12/2026):
+  - còn hạn Tự đánh giá: tiêu đề `Bạn đang nghỉ thai sản - không bắt buộc Tự đánh giá` (thay `Lưu ý:`), dưới là `Bạn vẫn có thể Tự đánh giá tới **18:00 ngày dd/mm/yyyy**.`; còn thiếu mục tiêu thì nối `, sau khi có **[loại]** được duyệt tại tab Danh sách mục tiêu.`;
+  - qua hạn, chưa tự đánh giá (chị chốt 21/12/2026): tiêu đề là **tình trạng như nhân viên thường** (`doneTitle`, `waitingTitle`, §42, vd `Đang chờ Quản lý trực tiếp (domain) đánh giá - hạn chót …`), bên dưới **giữ** dòng `Bạn nghỉ thai sản, không bắt buộc Tự đánh giá.` (giải thích vì sao không có điểm NV, không phải nộp trễ); bước QLTT còn thiếu mục tiêu thì thêm `QLTT sẽ bổ sung **[loại]** trước khi đánh giá.` (tiêu đề đã ghi đủ tên vai nên viết `QLTT`, `PMSUi.abbrLm`). Các ô khóa, không dùng chữ `Dừng quy trình`.
   Tình huống demo: `nv26` (Nhân viên) - `lm28` (QLTT), hồ sơ `y2` ngày 22/01/2027.
 - **Thai sản không tự đánh giá mà QLTT cũng không đánh giá tới hết hạn** (chị chốt 18/10/2026, như mốc F3 của hồ sơ thường): hồ sơ
   không có điểm nào để hệ thống tự lấy nên **dừng quy trình** (`p.stopped`, trạng thái `Dừng quy trình`). Nhân viên thấy khối vàng
@@ -1613,7 +1614,8 @@ Chốt ngày 17/09/2026.
   | Đã công bố | xanh | `Đã công bố kết quả đánh giá cuối năm 2026` | `Ngày công bố: dd/mm/yyyy` |
 
   - **Thông tin nộp trễ luôn phải giữ** ở mọi dòng của bảng trên: nhãn đỏ một dòng, hình thức xử lý một dòng (§27.1), **hai dòng chung một vùng ở tầng dưới** (chị chốt 16/12/2026; `lateMore`, `.yer-sb-grp`, box vàng của E-05 `.yer-late-zone`). Chủ đề khác thì ở vùng khác; **không có đường kẻ ngăn vùng** trong box (chị bỏ 21/12/2026), chỉ cách nhau một khoảng nhỏ; câu được chỉnh sửa nằm dưới tiêu đề.
-  - **Tên vai QLTT trong câu** (chị chốt 21/12/2026): câu hướng dẫn, cung cấp thông tin trong box, popup, tooltip, tour viết đủ `Quản lý trực tiếp` (vd `Quản lý trực tiếp cần hoàn thành đánh giá`, `Đang chờ Quản lý trực tiếp (domain) đánh giá`, `Quản lý trực tiếp cũ`); nhãn ngắn vẫn viết tắt `QLTT`: tiêu đề cột, ô điểm (`Điểm QLTT`, cụm điểm `QLTT:`), chip trạng thái (`Chờ QLTT đánh giá`), dòng đếm (`cần QLTT đánh giá`), các bước của Tiến trình, nhãn ô nhận xét. QL cấp 2, HOD giữ như cũ. **Ngoại lệ** (chị chốt 21/12/2026, `PMSUi.abbrLm`, dùng trong khung chung `PMSUi.banner` và box đang chỉnh sửa của M-06): trong một box, tiêu đề đã ghi đủ `Quản lý trực tiếp` thì các dòng bên dưới của box đó viết tắt `QLTT` cho gọn (vd box `Quản lý trực tiếp cần hoàn thành đánh giá` có dòng `Sau khi gửi đánh giá, QLTT có thể chỉnh sửa cho tới hạn chót.`).
+  - **Popup xác nhận và cụm ngày giờ** (chị chốt 21/12/2026): popup xác nhận có danh sách hoặc đoạn riêng (gửi, gửi lại đánh giá của QLTT; gửi, nộp bổ sung, chỉnh sửa Tự đánh giá; chỉnh sửa đánh giá đã gửi) rộng **520px** (`yer-confirm-dlg`); popup một câu giữ 440px, popup ghi điểm hàng loạt 640px. Cụm giờ và ngày (`18:00 ngày dd/mm/yyyy`, `lúc 14:40 ngày …`) **không bao giờ bị ngắt dòng** ở box và popup của E-05, M-06, M-05 (`PMSUi.keepDates`).
+- **Tên vai QLTT trong câu** (chị chốt 21/12/2026): câu hướng dẫn, cung cấp thông tin trong box, popup, tooltip, tour viết đủ `Quản lý trực tiếp` (vd `Quản lý trực tiếp cần hoàn thành đánh giá`, `Đang chờ Quản lý trực tiếp (domain) đánh giá`, `Quản lý trực tiếp cũ`); nhãn ngắn vẫn viết tắt `QLTT`: tiêu đề cột, ô điểm (`Điểm QLTT`, cụm điểm `QLTT:`), chip trạng thái (`Chờ QLTT đánh giá`), dòng đếm (`cần QLTT đánh giá`), các bước của Tiến trình, nhãn ô nhận xét. QL cấp 2, HOD giữ như cũ. **Ngoại lệ** (chị chốt 21/12/2026, `PMSUi.abbrLm`, dùng trong khung chung `PMSUi.banner`, box đang chỉnh sửa của M-06 và mọi popup YER qua `PMSUi.dialog`: tiêu đề có tên vai thì cả thân viết `QLTT`, không thì lần nhắc đầu giữ đủ, các lần sau `QLTT`): trong một box, tiêu đề đã ghi đủ `Quản lý trực tiếp` thì các dòng bên dưới của box đó viết tắt `QLTT` cho gọn (vd box `Quản lý trực tiếp cần hoàn thành đánh giá` có dòng `Sau khi gửi đánh giá, QLTT có thể chỉnh sửa cho tới hạn chót.`).
   - **Box đang chỉnh sửa** (E-05, M-06; chị góp ý 21/12/2026): dòng bản đang được thấy ghi thêm `Nếu [bạn | Quản lý trực tiếp] không gửi lại trước hạn chót, hệ thống ghi nhận bản này.` trong cùng một dòng.
   - **Box dừng quy trình**: dòng hình thức xử lý ghi rõ là của nhân viên vì không hoàn thành Tự đánh giá (21/12/2026): E-05 `Hình thức xử lý do bạn không hoàn thành Tự đánh giá:`, M-06 `Hình thức xử lý cho nhân viên do không hoàn thành Tự đánh giá:`.
   - **Box chờ nộp bổ sung (M-06)** tương ứng box nộp trễ của Nhân viên (21/12/2026): dưới nhãn trễ là `Nếu nộp ở lần nhắc này: …`, lần 1-3 thêm `Nếu không nộp, chuyển sang lần nhắc thứ k+1: …`; chỉ lần 4 mới có `Nếu hết 4 lần nhắc mà nhân viên không nộp: Quản lý trực tiếp vẫn cần [duyệt mục tiêu và] đánh giá cho tới hạn chót 18:00 ngày …` (không ghi từ ngày nào). Cách một khoảng (12px) rồi dòng mục tiêu, mục tiêu đang chờ duyệt cũng tính là thiếu (chị chốt 21/12/2026, `Y.missingGoalTypes`): `Nhân viên đang thiếu **[loại]**. Khi nhân viên gửi mục tiêu, Quản lý trực tiếp duyệt tại tab Danh sách mục tiêu.`
@@ -2265,7 +2267,7 @@ Chốt ngày 22/09/2026.
      bổ sung hoặc Dừng quy trình đã nói loại mục tiêu còn thiếu nên không lặp lại; thai sản đã có câu này trong khối hướng dẫn.
   2. **Thai sản** (C7, chị chốt 16/12/2026):
      - **QLTT, trong timeline QLTT** (`maternityBanner`): box trạng thái như hồ sơ thường (một box, có điểm và nút tải), tiêu đề `QLTT cần hoàn thành đánh giá - hạn chót …`,
-       **không** có dòng `Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá.` (chị bỏ 21/12/2026: box ở bước Tự đánh giá đã nói, bước QLTT không nhắc lại). Tầng dưới là **hai bước** nằm ngang trên nền trắng
+       dưới tiêu đề chỉ có dòng hạn chỉnh sửa như hồ sơ thường. Câu `Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá.` **đứng đầu đoạn cảnh báo dừng quy trình**, cùng một đoạn: nguyên nhân rồi hệ quả (chị chốt 21/12/2026; nhân viên đã tự nguyện gửi thì không có cả đoạn). Thông tin thai sản **giữ** ở box của mọi quản lý tới lượt (QLTT, QL cấp 2, HOD) vì quản lý thường mở hồ sơ lần đầu ở bước của mình, ô `NV: —` và phần Tự đánh giá trống dễ bị hiểu là nhân viên không nộp. Tầng dưới là **hai bước** nằm ngang trên nền trắng
        (`.yer-mat-panel`, `.yer-mat-steps`; dưới 820px xếp dọc). Hai bước đứng sát nhau, rộng theo chữ, không kéo giãn ra hai đầu (chị chốt 16/12/2026):
        - bước `1`, thiếu mục tiêu (`lm07`): `Nhân viên đang thiếu **[loại]**: nhập từng mục tiêu hoặc import theo template.` (viết gọn 21/12/2026, không nhắc lại tên vai);
          đủ mục tiêu (`lm28`): `Nhân viên đã đủ mục tiêu tối thiểu: **rà soát**, nếu cần thì nhập từng mục tiêu hoặc import theo template.`;
