@@ -236,7 +236,10 @@
   }
   function lateMore(p) {
     var chip = lateChipHtml(p), csq = p.lateSubmission ? lateConsequence(p.lateRound) : Y.neverSubmitted(p) ? esc(Y.lateText('discipline', lg())) : '';
-    return chip ? [zone([chip, csq ? measureRow(csq) : ''].filter(Boolean))] : [];
+    // Không nộp sau 4 lần nhắc: nhãn nói rõ hình thức xử lý là của nhân viên vì không hoàn thành Tự đánh giá, cùng câu với box dừng quy trình (chị duyệt 21/12/2026)
+    var row = !csq ? '' : p.lateSubmission ? measureRow(csq)
+      : '<strong>' + L('Hình thức xử lý cho nhân viên do không hoàn thành Tự đánh giá:', 'Consequence for the employee for not completing the self assessment:') + '</strong> ' + csq;
+    return chip ? [zone([chip, row].filter(Boolean))] : [];
   }
 
   /* Khung banner xanh của màn chi tiết (sắp lại 04/10/2026, chị góp ý chữ tràn sang phần điểm):
@@ -338,9 +341,12 @@
         var miss = '<strong>' + esc(missingGoalNames(p)) + '</strong>';
         // Mỗi dòng một ý, không lặp ý của tiêu đề (chị góp ý 16/12/2026): việc QLTT cần làm; quá hạn thì sao
         var tab = '<a href="#" class="yer-note-link" data-go-tab="0">' + L('Danh sách mục tiêu', 'Goal list') + '</a>';
-        goals = [isLm()
-            ? L('Nhân viên còn thiếu ' + miss + ': Quản lý trực tiếp nhắc bổ sung, duyệt tại tab ' + tab + ' rồi đánh giá.', 'The employee is missing a ' + miss + ': remind them to add it, approve it in the ' + tab + ' tab, then review.')
-            : L('Nhân viên còn thiếu ' + miss + '.', 'The employee is missing a ' + miss + '.')];
+        /* Chị duyệt 21/12/2026: mỗi dòng một việc theo thứ tự thời gian (nhắc bổ sung và duyệt; duyệt xong thì đánh giá), rồi cảnh báo dừng.
+           Tiêu đề đã ghi đủ `Quản lý trực tiếp` nên các dòng này hiện là `QLTT` (PMSUi.banner). */
+        goals = isLm()
+          ? [L('Nhân viên đang thiếu ' + miss + ': Quản lý trực tiếp nhắc nhân viên bổ sung và duyệt tại tab ' + tab + '.', 'The employee is missing a ' + miss + ': remind them to add it and approve it in the ' + tab + ' tab.'),
+             L('Sau khi duyệt mục tiêu, Quản lý trực tiếp đánh giá và gửi trước hạn chót trên.', 'Once the goal is approved, review and submit before the deadline above.')]
+          : [L('Nhân viên đang thiếu ' + miss + '.', 'The employee is missing a ' + miss + '.')];
       }
       // Không ai đánh giá tới hết hạn QLTT thì dừng, đủ hay thiếu mục tiêu đều báo trước (theo noti, chị chốt 16/12/2026)
       goals.push(stopWarn());
@@ -383,13 +389,15 @@
     // Bỏ `Phạm vi chỉnh sửa`; nút Hủy chỉnh sửa ra hàng nút (toolbar).
     // Đang sửa bản của người cũ: nói rõ để người mới không nhầm là nội dung của mình (chị chốt 16/12/2026, cùng câu với popup M-05)
     var prev = Y.prevPicNote(p, role(), lg(), true);
+    var title = L(R + ' đang chỉnh sửa đánh giá - gửi lại trước <strong>18:00 ngày ' + to + '</strong>',
+        R + ' is editing the review - resubmit before <strong>18:00 on ' + to + '</strong>');
+    // Tiêu đề đã ghi đủ `Quản lý trực tiếp` thì các dòng dưới viết tắt `QLTT` (U.abbrLm, chị chốt 21/12/2026)
     return '<div class="yer-note action yer-edit-note"><i class="bx bx-edit-alt"></i><div>' +
-      '<div class="yer-box-title">' + L(R + ' đang chỉnh sửa đánh giá - gửi lại trước <strong>18:00 ngày ' + to + '</strong>',
-        R + ' is editing the review - resubmit before <strong>18:00 on ' + to + '</strong>') + '</div>' +
-      U.noteList([prev ? esc(prev) : '',
+      '<div class="yer-box-title">' + title + '</div>' +
+      U.abbrLm(title, U.noteList([prev ? esc(prev) : '',
         // Cùng ý với box đang chỉnh sửa của Nhân viên (chị góp ý 21/12/2026): không gửi lại trước hạn thì hệ thống ghi nhận bản đã gửi
         L('Các cấp quản lý khác đang thấy bản đã gửi <strong>' + esc(ownAtText(p)) + '</strong>. Nếu ' + R + ' không gửi lại trước hạn chót, hệ thống ghi nhận bản này.',
-          'Other managers see the version submitted <strong>' + esc(ownAtText(p)) + '</strong>. If ' + roleLow() + ' does not resubmit before the deadline, this version is kept.')]) +
+          'Other managers see the version submitted <strong>' + esc(ownAtText(p)) + '</strong>. If ' + roleLow() + ' does not resubmit before the deadline, this version is kept.')])) +
       '</div></div>';
   }
 
@@ -703,7 +711,8 @@
       step(2, L('<strong>Đánh giá</strong> và gửi.', '<strong>Rate</strong> and submit.')) +
       '</ol></div>';
     return bannerBox({ cls: 'yer-md-mat-banner', icon: boxIcon(p), title: waitTitle(p, ''), right: bannerRight(p),
-      sub: subLines(p) + (p.self ? '' : '<div>' + L('Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá.', 'The employee is on maternity leave; the self assessment is not required.') + '</div>'),
+      // Bỏ dòng `Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá.`: box ở bước Tự đánh giá đã nói, bước QLTT không nhắc lại (chị chốt 21/12/2026)
+      sub: subLines(p),
       // Thai sản không Tự đánh giá mà QLTT cũng không đánh giá thì dừng (§33); đã tự nguyện gửi thì không dừng nên không cảnh báo (chị chốt 16/12/2026)
       more: (p.self ? [] : [zone([stopWarn()])]).concat([guide]) });
   }

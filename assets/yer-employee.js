@@ -787,7 +787,8 @@
     // Chỉ một box thông tin (§40.5a): các khối phía trên đã hiện thì không dựng thêm
     if(lateClosed && !hasWarnNote){
       // Câu chữ C6 (chị chốt 16/12/2026): không nhắc hạn nộp đã qua; hình thức xử lý của lần nhắc 4 ghi đủ nguyên văn
-      var measure = '<strong>' + L('Hình thức xử lý:', 'Consequence:') + '</strong> ' + esc(Y.lateText('discipline', lg()));
+      // Nhãn nói rõ hình thức xử lý là vì bạn không hoàn thành Tự đánh giá, cùng câu với box dừng quy trình (chị duyệt 21/12/2026)
+      var measure = '<strong>' + L('Hình thức xử lý do bạn không hoàn thành Tự đánh giá:', 'Consequence for not completing your self assessment:') + '</strong> ' + esc(Y.lateText('discipline', lg()));
       var lmDue = '<strong>' + Y.dueText(p.lmDeadline, lg()) + '</strong>';
       var title, closedItems, chip = '';
       if(p.stopped){
@@ -807,14 +808,16 @@
         chip = '<span class="yer-late-status">' + L('Bạn không nộp bổ sung Tự đánh giá sau 4 lần nhắc','You did not submit the late self assessment after 4 reminders') + '</span>';
         if(Y.needGoalsForLm(p)){
           var missX = esc(missingGoalNames(p));
-          /* Chị góp ý 21/12/2026: tiêu đề không ghi hạn chót (dễ hiểu nhầm là hạn bổ sung mục tiêu); nói rõ phải bổ sung thì Quản lý trực tiếp
-             mới duyệt và đánh giá được, và Quản lý trực tiếp phải làm xong trước hạn chót của mình. */
-          title = L('Bạn cần bổ sung ' + missX + ' để được đánh giá cuối năm', 'Add ' + missX + ' to be reviewed this year');
+          /* Chị duyệt 21/12/2026: tiêu đề là tình trạng (không ghi hạn chót); bên dưới mỗi dòng một chủ thể, theo thứ tự thời gian:
+             bạn bổ sung và gửi duyệt; Quản lý trực tiếp duyệt xong thì đánh giá trước hạn chót của mình; quá hạn chưa đánh giá thì dừng. */
+          title = L('Bạn chưa đủ mục tiêu để được đánh giá cuối năm', 'Your goals are not complete for the year-end review');
           closedItems = [
-            L('Bổ sung tại tab <a href="#" class="yer-note-link" data-go-tab="0">Danh sách mục tiêu</a>. Quản lý trực tiếp chỉ duyệt và đánh giá cuối năm cho bạn khi có đủ mục tiêu.',
-              'Add it in the <a href="#" class="yer-note-link" data-go-tab="0">Goal list</a> tab. Your line manager can only approve and review you once your goals are complete.'),
-            L('Quản lý trực tiếp cần hoàn thành việc này trước ' + lmDue + '. Quá hạn mà chưa đánh giá, quy trình Đánh giá cuối năm của bạn sẽ dừng trên hệ thống.',
-              'Your line manager must finish this before ' + lmDue + '. If not reviewed by then, your Year-end Review process will stop in the system.'),
+            L('Bạn bổ sung <strong>' + missX + '</strong> và gửi Quản lý trực tiếp duyệt tại tab <a href="#" class="yer-note-link" data-go-tab="0">Danh sách mục tiêu</a>.',
+              'Add the <strong>' + missX + '</strong> and send it to your line manager for approval in the <a href="#" class="yer-note-link" data-go-tab="0">Goal list</a> tab.'),
+            L('Sau khi mục tiêu được duyệt, Quản lý trực tiếp sẽ đánh giá cuối năm cho bạn trước ' + lmDue + '.',
+              'Once your goals are approved, your line manager will complete your year-end review before ' + lmDue + '.'),
+            L('Nếu quá hạn chót trên mà Quản lý trực tiếp chưa đánh giá, quy trình Đánh giá cuối năm của bạn sẽ dừng trên hệ thống.',
+              'If your line manager has not reviewed you by this deadline, your Year-end Review process will stop in the system.'),
             measure];
         } else {
           title = esc(Y.doneTitle('nv', p, lg()) || Y.waitingTitle(p, lg()) || '');

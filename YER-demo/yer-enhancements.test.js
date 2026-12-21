@@ -209,9 +209,11 @@ test('the employee scenarios follow the requested order and states', () => {
   assert.doesNotMatch(empSrc, /vẫn thiếu <strong>|4 lần nhắc và còn thiếu/);
   // nv20: QLTT vẫn tiếp tục đánh giá
   // Tiêu đề không ghi hạn chót (chị góp ý 21/12/2026)
-  assert.match(empSrc, /title = L\('Bạn cần bổ sung ' \+ missX \+ ' để được đánh giá cuối năm'/);
+  // Chị duyệt 21/12/2026: tiêu đề là tình trạng, mỗi dòng một chủ thể theo thứ tự thời gian
+  assert.match(empSrc, /title = L\('Bạn chưa đủ mục tiêu để được đánh giá cuối năm'/);
+  assert.match(empSrc, /L\('Sau khi mục tiêu được duyệt, Quản lý trực tiếp sẽ đánh giá cuối năm cho bạn trước ' \+ lmDue \+ '\.'/);
   // Một câu hình thức xử lý cho mọi hồ sơ hết 4 lần nhắc, cùng câu của lần nhắc 4 (chị chốt 18/10/2026)
-  assert.match(empSrc, /var measure = '<strong>' \+ L\('Hình thức xử lý:', 'Consequence:'\) \+ '<\/strong> ' \+ esc\(Y\.lateText\('discipline', lg\(\)\)\);/);
+  assert.match(empSrc, /var measure = '<strong>' \+ L\('Hình thức xử lý do bạn không hoàn thành Tự đánh giá:', 'Consequence for not completing your self assessment:'\) \+ '<\/strong> ' \+ esc\(Y\.lateText\('discipline', lg\(\)\)\);/);
 
   // Khong con nhom Ho so khac tren man Nhan vien
   assert.equal(w.PMS_YER_PROFILE_NOTES, undefined);
@@ -894,7 +896,13 @@ test('manager detail keeps one Lưu ý box like the employee screen (§40.5a)', 
   // C7 (chị chốt 16/12/2026): QLTT đánh giá nhân viên thai sản trong box trạng thái thường, tầng dưới là hai bước
   const guide = detail.slice(detail.indexOf('function maternityBanner(p)'), detail.indexOf('function waitingBlock(p, canEdit)'));
   assert.match(guide, /title: waitTitle\(p, ''\), right: bannerRight\(p\)/);
-  assert.match(guide, /L\('Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá\.'/);
+  // Chị chốt 21/12/2026: box bước QLTT không nhắc lại dòng thai sản (box bước Tự đánh giá đã nói)
+  assert.doesNotMatch(guide, /L\('Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá\.'/);
+  // Tiêu đề đã ghi đủ `Quản lý trực tiếp` thì nội dung trong box viết tắt QLTT (PMSUi.banner)
+  const uiSrc = fs.readFileSync(path.join(root, 'assets/yer-ui.js'), 'utf8');
+  assert.match(uiSrc, /function abbrLm\(title, html\)/);
+  assert.match(uiSrc, /sub: o\.sub \? abbrLm\(o\.title, o\.sub\)/);
+  assert.match(detail, /U\.abbrLm\(title, U\.noteList\(/);
   // Bước 1 nói rõ nhân viên thiếu hay đủ, QLTT hãy làm gì; bước 2 đánh giá và gửi. Mục tiêu QLTT nhập tự động duyệt
   assert.match(guide, /L\('Nhân viên đang thiếu <strong>' \+ esc\(missingGoalNames\(p\)\)/);
   // Viết gọn 21/12/2026: bước không nhắc lại tên vai; dòng tự động duyệt cùng màu chữ, không in đậm; câu dừng quy trình trên khối hai bước
@@ -1661,7 +1669,8 @@ test('demo controls stay hidden but the Demo pill is always reachable', () => {
 test('manager detail reads imported late goals and keeps review editable', () => {
   const source = fs.readFileSync(path.join(root, 'assets/yer-manager-detail.js'), 'utf8');
   // Nhãn trễ và hình thức xử lý cùng một vùng ở tầng dưới, đường kẻ nằm trên nhãn (chị chốt 16/12/2026)
-  assert.match(source, /return chip \? \[zone\(\[chip, csq \? measureRow\(csq\) : ''\]\.filter\(Boolean\)\)\] : \[\];/);
+  assert.match(source, /return chip \? \[zone\(\[chip, row\]\.filter\(Boolean\)\)\] : \[\];/);
+  assert.match(source, /L\('Hình thức xử lý cho nhân viên do không hoàn thành Tự đánh giá:'/);
   assert.match(source, /goals\.push\(stopWarn\(\)\);/);
   assert.match(source, /more: \(p\.self \? \[\] : \[zone\(\[stopWarn\(\)\]\)\]\)\.concat\(\[guide\]\)/);
   // Không nộp sau 4 lần nhắc, đủ hay thiếu mục tiêu, và thai sản không Tự đánh giá: báo trước là quá hạn mà QLTT không đánh giá thì dừng (theo noti)
@@ -1952,7 +1961,7 @@ test('an employee with enough goals but no self assessment is still rated by the
   assert.doesNotMatch(employee, /Bạn không có kết quả Đánh giá giữa năm/);
   assert.match(employee, /L\('Bạn không nộp bổ sung Tự đánh giá sau 4 lần nhắc'/);
   assert.match(employee, /title = esc\(Y\.doneTitle\('nv', p, lg\(\)\) \|\| Y\.waitingTitle\(p, lg\(\)\) \|\| ''\);/);
-  assert.match(employee, /Quá hạn mà chưa đánh giá, quy trình Đánh giá cuối năm của bạn sẽ dừng trên hệ thống\./);
+  assert.match(employee, /Nếu quá hạn chót trên mà Quản lý trực tiếp chưa đánh giá, quy trình Đánh giá cuối năm của bạn sẽ dừng trên hệ thống\./);
   assert.match(employee, /if\(lateClosed && !hasWarnNote\)\{/);
 });
 

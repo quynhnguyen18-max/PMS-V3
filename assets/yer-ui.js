@@ -482,8 +482,14 @@
     if (typeof window.renderSummary === 'function') window.renderSummary();
   }
 
+  /* Tiêu đề box đã ghi đủ `Quản lý trực tiếp` thì nội dung bên dưới trong cùng box viết tắt `QLTT` cho gọn (chị chốt 21/12/2026).
+     Dùng cho mọi box có tiêu đề: khung chung (banner) và các khối riêng như box đang chỉnh sửa. */
+  function abbrLm(title, html) {
+    return /Quản lý trực tiếp/.test(String(title)) ? String(html).replace(/Quản lý trực tiếp/g, 'QLTT') : html;
+  }
   function banner(o) {
     var tone = o.tone ? ' sb-tone sb-' + o.tone : '';
+    o = Object.assign({}, o, { sub: o.sub ? abbrLm(o.title, o.sub) : o.sub, more: (o.more || []).map(function (x) { return abbrLm(o.title, x); }) });
     return '<div class="submit-banner yer-sb2' + (o.cls ? ' ' + o.cls : '') + tone + '">' +
       '<div class="sb-icon"><i class="bx ' + (o.icon || 'bx-check-circle') + '"></i></div>' +
       // Dấu ` - ` đi liền với chữ phía trước: tiêu đề phải xuống dòng thì dòng sau không mở đầu bằng dấu gạch
@@ -1237,6 +1243,7 @@
     unfold: unfold,
     missingHtml: missingHtml,
     noteList: noteList,
+    abbrLm: abbrLm,
     scrollToField: scrollToField,
     banner: banner,
     lateGoalChip: lateGoalChip,
