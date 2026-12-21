@@ -35,8 +35,9 @@
   }
   /* Câu hướng dẫn gọi tên vai, không dùng `Bạn` (DS §19, cùng ROLE_NAME với M-06); mốc giờ ghi đủ
      `18:00 ngày dd/mm/yyyy` và in đậm khi nằm trong HTML (chốt 04/10/2026) */
+  // Câu trong popup, tooltip viết đủ `Quản lý trực tiếp` (chị chốt 21/12/2026); nhãn, cột điểm vẫn viết tắt QLTT
   var ROLE_NAME = {
-    lm: ['QLTT', 'The line manager'],
+    lm: ['Quản lý trực tiếp', 'The line manager'],
     lm2: ['QL cấp 2', 'The second-level manager'],
     hod: ['HOD', 'The head of department']
   };
@@ -46,7 +47,7 @@
   // Tên vai viết đủ trong popup xác nhận (Quản lý trực tiếp, Quản lý cấp 2, Trưởng đơn vị)
   function roleFull(r) {
     var k = r || role();
-    return k === 'lm' ? L('QLTT', 'line manager') : k === 'lm2' ? L('QL cấp 2', 'second-level manager') : L('HOD', 'head of department');
+    return k === 'lm' ? L('Quản lý trực tiếp', 'line manager') : k === 'lm2' ? L('QL cấp 2', 'second-level manager') : L('HOD', 'head of department');
   }
   /* Bố cục chung của mọi popup xác nhận ghi điểm hàng loạt (chị chốt wording 08/10/2026), dùng cho Đồng thuận điểm cấp trước, Cập nhật
      điểm từ file, Duyệt điểm HRBP upload:
@@ -68,14 +69,15 @@
   /* Khối `Lưu ý` của popup ghi điểm hàng loạt (chị chốt 15/12/2026): gom mọi lưu ý vào MỘT khối vàng, dạng bảng hai cột
      Nhân viên | Lưu ý, mỗi người một dòng, câu ngắn; tên nhân viên in đậm. Không còn ô tick xác nhận giữ điểm vượt mức (bỏ 15/12/2026):
      bấm nút chính là xác nhận. items: [{ p, html }] (html đã escape). */
-  function noteBox(items) {
-    if (!items.length) return '';
+  // extra: nhóm lưu ý chung cho nhiều người (vd chưa có điểm cấp trước), đứng sau bảng (chị chốt 21/12/2026)
+  function noteBox(items, extra) {
+    if (!items.length && !extra) return '';
     return '<div class="yer-cm-cap yer-note-box"><i class="bx bx-error"></i><div class="yer-note-body">' +
       '<strong class="yer-note-hd">' + L('Lưu ý', 'Note') + '</strong>' +
-      '<table class="yer-note-tbl"><tbody>' + items.map(function (it) {
+      (items.length ? '<table class="yer-note-tbl"><tbody>' + items.map(function (it) {
         return '<tr><td class="yer-note-emp"><strong>' + esc(it.p.emp.name) + '</strong> <span class="er-login">(' + esc(it.p.emp.login) + ')</span></td>' +
           '<td>' + it.html + '</td></tr>';
-      }).join('') + '</tbody></table></div></div>';
+      }).join('') + '</tbody></table>' : '') + (extra || '') + '</div></div>';
   }
   // Điểm sắp ghi cao hơn điểm trần của hồ sơ nộp bổ sung (§27.3). over: [{ p, score }]
   function capText(x) {
@@ -725,12 +727,15 @@
     return approveCandidates().filter(function (p) { return state.selected[p.id]; });
   }
 
-  /* Nhân viên đã tick mà cấp trước không đánh giá (chị chốt 15/12/2026, §6): không duyệt được, ghi một dòng trong khối Lưu ý. */
-  function noPrevItems(list, prevName) {
-    return list.map(function (p) {
-      return { p: p, html: L('Chưa có điểm của ' + esc(prevName) + ' để đồng thuận, ' + roleName() + ' cần chọn điểm',
-        'No ' + esc(prevName) + ' rating to agree with; the ' + roleName() + ' needs to choose a rating') };
-    });
+  /* Nhân viên đã tick mà cấp trước không đánh giá (§6): không đồng thuận được. Chị chốt 21/12/2026: tách thành MỘT nhóm riêng, câu nói một lần
+     (vai đang xem phải tự cho điểm), bên dưới là tên những người đó; không lặp câu ở từng dòng. Hai người trở lên mới có gạch đầu dòng. */
+  function noPrevGroup(list, prevName) {
+    if (!list.length) return '';
+    var names = list.map(function (p) { return '<strong>' + esc(p.emp.name) + '</strong> <span class="er-login">(' + esc(p.emp.login) + ')</span>'; });
+    return '<div class="yer-note-grp"><p class="yer-note-grp-hd">' +
+      L('Chưa có điểm của ' + esc(prevName) + ' để đồng thuận, ' + roleName() + ' cần tự chọn điểm cho:',
+        'No ' + esc(prevName) + ' rating to agree with; ' + roleLow() + ' needs to choose a rating for:') + '</p>' +
+      U.noteList(names, 'yer-note-names') + '</div>';
   }
 
   function openApprove() {
@@ -748,7 +753,7 @@
       dialog({
         title: L('Không thể đồng thuận điểm của ' + prevName, 'Cannot agree with the ' + prevName + ' ratings'),
         className: 'yer-pick-dlg',
-        html: noteBox(noPrevItems(noPrev, prevName)),
+        html: noteBox([], noPrevGroup(noPrev, prevName)),
         buttons: [{ label: L('Đóng', 'Close'), variant: 'default' }]
       });
       return;
@@ -757,7 +762,7 @@
       // `Xác nhận đồng thuận điểm của QLTT` / `... của QL cấp 2` (chị chốt 08/10/2026, đổi `duyệt` thành `đồng thuận` 15/12/2026)
       title: L('Xác nhận đồng thuận điểm của ' + prevName, 'Confirm agreeing with the ' + prevName + ' ratings'),
       className: 'yer-pick-dlg',
-      html: applyLead('của ' + prevName, prevName, replaced, noPrev.length ? rows.length : 0) + noteBox(capItems(over).concat(noPrevItems(noPrev, prevName))),
+      html: applyLead('của ' + prevName, prevName, replaced, noPrev.length ? rows.length : 0) + noteBox(capItems(over), noPrevGroup(noPrev, prevName)),
       buttons: [
         { label: L('Hủy', 'Cancel'), variant: 'quiet' },
         { label: L('Đồng thuận điểm', 'Agree'), variant: 'default', icon: 'bx-check-double', act: function () { saveApproved(rows); } }
@@ -1399,8 +1404,8 @@
           '<button type="button" class="role-main-btn' + (r !== 'lm' ? ' on' : '') + '" data-scope="indirect">' +
             '<i class="bx bx-sitemap"></i><span>' + L('NV báo cáo gián tiếp', 'Indirect reports') + '</span></button>' +
         '</div>' +
-        '<div class="role-sub-group"' + (r === 'lm' ? ' style="display:none"' : '') + ' role="group" aria-label="' + L('Vai trò', 'Role') + '">' +
-          '<span class="role-sub-lbl">' + L('Vai trò:', 'Role:') + '</span>' +
+        '<div class="role-sub-group"' + (r === 'lm' ? ' style="display:none"' : '') + ' role="group" aria-label="' + L('Chọn vai trò', 'Choose role') + '">' +
+          '<span class="role-sub-lbl">' + L('Chọn vai trò:', 'Choose role:') + '</span>' +
           '<button type="button" class="role-sub-btn' + (r === 'lm2' ? ' on' : '') + '" aria-pressed="' + (r === 'lm2') + '" data-role="lm2">' + L('QL cấp 2', 'LM2') + '</button>' +
           '<button type="button" class="role-sub-btn' + (r === 'hod' ? ' on' : '') + '" aria-pressed="' + (r === 'hod') + '" data-role="hod">HOD</button>' +
         '</div>' +
@@ -1440,7 +1445,9 @@
   function renderCounts() {
     var box = el('yer-mgr-counts');
     if (box) box.innerHTML = Y.managerCounts(role(), baseRoster(), lg()).map(function (c) {
-      return '<span class="' + (c.key === 'todo' ? 'todo' : '') + '"><strong>' + c.n + '</strong> ' + esc(c.label) + '</span>';
+      // Nhóm có giải thích (vd `NV dừng quy trình`): rê chuột vào cả cụm hoặc icon ⓘ để xem vì sao (chị chốt 21/12/2026)
+      var tipAttr = c.tip ? ' class="has-tip" data-tip="' + esc(c.tip) + '" onmouseenter="tip(this,this.dataset.tip)" onmouseleave="hideTip()"' : ' class="' + (c.key === 'todo' ? 'todo' : '') + '"';
+      return '<span' + tipAttr + '><strong>' + c.n + '</strong> ' + esc(c.label) + (c.tip ? ' <i class="bx bx-info-circle yer-cnt-i"></i>' : '') + '</span>';
     }).join('');
   }
 
@@ -1653,7 +1660,17 @@
   function bindRows() {
     var tbody = el('yer-mgr-tbody');
     if (!tbody) return;
-    // Bấm cả dòng không mở hồ sơ, chỉ bấm đúng nút ở cột Chức năng (góp ý UT E3, 16/12/2026)
+    /* Bấm dòng nhân viên (chị chốt lại 21/12/2026): QLTT bấm dòng là mở màn chi tiết đánh giá của nhân viên đó; QL cấp 2, HOD cho điểm ngay trên
+       bảng nên bấm dòng KHÔNG mở chi tiết (dễ bấm nhầm), chỉ bấm đúng nút ở cột Chức năng. */
+    if (role() === 'lm') {
+      tbody.classList.add('yer-row-open');
+      tbody.querySelectorAll('tr[data-emp]').forEach(function (tr) {
+        tr.addEventListener('click', function (e) {
+          if (e.target.closest('a,button,input,select,label,[data-ai-emp],[data-open-emp]')) return;
+          openEmp(tr.dataset.emp);
+        });
+      });
+    } else tbody.classList.remove('yer-row-open');
     tbody.querySelectorAll('[data-open-emp]').forEach(function (b) {
       b.addEventListener('click', function (e) { e.stopPropagation(); openEmp(b.dataset.openEmp); });
     });
@@ -1736,6 +1753,8 @@
       '.role-sub-group:not([style*="none"])+.yer-mgr-counts:not(:empty){margin-left:10px;padding-left:20px;border-left:1px solid var(--z300)}' +
       '.yer-mgr-counts>span{white-space:nowrap;line-height:16px}.yer-mgr-counts>span+span{margin-left:11px;padding-left:11px;border-left:1px solid var(--z300)}' +
       '.yer-mgr-counts strong{font-size:15px;font-weight:700;color:var(--z900);font-variant-numeric:tabular-nums}.yer-mgr-counts .todo strong{color:var(--brand)}' +
+      '.yer-row-open tr[data-emp]{cursor:pointer}.yer-row-open tr[data-emp]:hover td{background:var(--z50)}' +
+      '.yer-mgr-counts .has-tip{cursor:help}.yer-mgr-counts .yer-cnt-i{font-size:14px;color:var(--z400);vertical-align:-2px}' +
       '#yer-mgr-filter-row{display:flex;align-items:center}' +
       '.yer-mgr-actions{min-height:30px}' +
       '#yer-mgr-bulk-row{display:flex;align-items:center}' +
@@ -1844,6 +1863,8 @@
       '.yer-note-tbl{width:100%;margin-top:5px;border-collapse:collapse;font-size:12.5px;line-height:1.5}' +
       '.yer-note-tbl td{padding:5px 8px 5px 0;vertical-align:top;border-top:1px solid var(--warn-bd);color:var(--z800)}' +
       '.yer-note-tbl tr:first-child td{border-top:0}' +
+      '.yer-note-grp{margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--z800)}.yer-note-tbl+.yer-note-grp{margin-top:10px}' +
+      '.yer-note-grp-hd{margin:0}.yer-note-grp .yer-note-names{margin:3px 0 0;padding-left:18px}.yer-note-grp p.yer-note-names{margin:3px 0 0}' +
       '.yer-note-tbl .yer-note-emp{width:42%;white-space:nowrap}' +
       '.yer-note-tbl .yer-note-emp strong{color:var(--z900)}' +
       '.yer-cm-flbl{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--z500);margin:0 0 6px}' +

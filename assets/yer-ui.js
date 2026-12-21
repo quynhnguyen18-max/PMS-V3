@@ -188,15 +188,13 @@
     '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .sb-title{color:color-mix(in srgb,var(--warn) 80%,var(--z950))}',
     '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .sb-icon{border-color:var(--warn-bd)}',
     '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .sb-icon i{color:var(--warn)}',
-    '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .yer-sb-more{border-top-color:var(--warn-bd)}',
     '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .sb-score-group{border-left-color:var(--warn-bd)}',
     '.submit-banner.yer-sb2.sb-done{background:var(--ok-bg);border-color:var(--ok-bd)}',
     '.submit-banner.yer-sb2.sb-done .sb-title{color:color-mix(in srgb,var(--ok) 80%,var(--z950))}',
-    '.submit-banner.yer-sb2 .yer-sb-more .yer-note-list{margin:0}',
-    // Tầng dưới chia theo vùng (.yer-sb-grp): nhãn trễ đi cùng hình thức xử lý; chủ đề khác thì là vùng khác, ngăn bằng đường kẻ (chị chốt 16/12/2026)
-    '.yer-sb-grp{display:grid;gap:4px}.yer-mat-panel+.yer-sb-grp{margin-top:8px}','.yer-sb-grp+.yer-sb-grp{margin-top:9px;padding-top:9px;border-top:1px dashed var(--ok-bd)}',
-    '.submit-banner.yer-sb2:is(.sb-act,.sb-wait) .yer-sb-grp+.yer-sb-grp,.yer-note .yer-late-zone{border-top-color:var(--warn-bd)}',
-    '.yer-late-zone{display:grid;justify-items:start;gap:4px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--ok-bd)}',
+    '.submit-banner.yer-sb2 .yer-sb-more .yer-note-list{margin:0}','.yer-note-one{margin:0}',
+    // Tầng dưới chia theo vùng (.yer-sb-grp): nhãn trễ đi cùng hình thức xử lý; chủ đề khác thì là vùng khác. Không còn đường kẻ ngăn vùng (chị bỏ 21/12/2026)
+    '.yer-sb-grp{display:grid;gap:4px}.yer-mat-panel+.yer-sb-grp{margin-top:8px}','.yer-sb-grp+.yer-sb-grp{margin-top:6px}',
+    '.yer-late-zone{display:grid;justify-items:start;gap:4px;margin-top:6px}',
     /* Mọi box đầu tab của E-05, M-06 cùng một khung với box trạng thái (H9, màu chị chốt 16/12/2026): nền vàng nhạt, viền đậm hơn, bo bốn góc, icon
        tròn nền trắng. Gồm hướng dẫn C1, đang chỉnh sửa, hướng dẫn thai sản, quá hạn, chờ nộp bổ sung, dừng quy trình, Lưu ý. */
     /* Cùng thông số với box trạng thái (chị góp ý 16/12/2026: cỡ chữ, màu tiêu đề, icon chưa đồng bộ): tiêu đề `.yer-box-title` 13px đậm theo
@@ -213,9 +211,11 @@
     '.submit-banner.yer-sb2{margin-bottom:16px}',
     '.submit-banner.yer-sb2 :is(.sb-sub,.yer-sb-more) strong{color:var(--z900);font-weight:600}',
     '.yer-sb2 .sb-info{flex:1 1 240px;min-width:0}',
-    '.yer-sb2 .yer-sb-more{flex:0 0 calc(100% - 50px);min-width:0;margin:2px 0 0 50px;padding-top:9px;border-top:1px dashed var(--ok-bd);',
+    '.yer-sb2 .yer-sb-more{flex:0 0 calc(100% - 50px);min-width:0;margin:2px 0 0 50px;padding-top:4px;',
     'display:flex;flex-direction:column;gap:4px}',
     '.yer-sb2 .yer-sb-more .sb-sub,.yer-sb2 .yer-sb-more .yer-next-step{margin:0}',
+    // Danh sách trong vùng tầng dưới cùng cỡ chữ, màu với dòng phụ (chị chốt quy tắc gạch đầu dòng 21/12/2026)
+    '.yer-sb2 .yer-sb-more .yer-note-list{margin:0;font-size:12.5px;line-height:1.4;color:var(--z600)}',
 
     /* ── Các bước tải file (popup nộp bổ sung E-05, popup Upload điểm M-05; chị chốt 05/10/2026):
        một khung viền, mỗi bước một hàng: nhãn BƯỚC n kèm icon, câu việc cần làm và nút ngay trên cùng hàng,
@@ -368,7 +368,7 @@
     var Y = window.PMSYer, lg = lang(), from = Y.fmt(Y.addDays(Y.step('self').to, 1), lg);
     return lg === 'en'
       ? 'Goals sent for approval from ' + from + ' carry the <strong>Late goal</strong> label and cannot be withdrawn. To change an approved goal, ask your line manager to choose <strong>Request update</strong>.'
-      : 'Mục tiêu gửi duyệt từ ngày ' + from + ' có nhãn <strong>Mục tiêu nộp trễ</strong> và không thu hồi được. Cần sửa mục tiêu đã duyệt, bạn nhờ QLTT bấm <strong>Yêu cầu cập nhật</strong>.';
+      : 'Mục tiêu gửi duyệt từ ngày ' + from + ' có nhãn <strong>Mục tiêu nộp trễ</strong> và không thu hồi được. Cần sửa mục tiêu đã duyệt, bạn nhờ Quản lý trực tiếp bấm <strong>Yêu cầu cập nhật</strong>.';
   }
   /* ── Tab Danh sách mục tiêu của hồ sơ trễ hạn Tự đánh giá (YER-SPEC §27.1, chốt 07/10/2026) ──
      Tab Mục tiêu của E-05 và M-06 là bản tĩnh của module Goal setting (cùng khung: #list-what, #list-dev, #view-table).
@@ -464,7 +464,7 @@
         rows: rows.join(''),
         guide: !late ? goalTabOrig.guide : '<span class="proc-lbl">' + L('Lưu ý', 'Note') + '</span><p>' + (opts.role !== 'nv'
           ? L('Nhân viên đã quá hạn Tự đánh giá cuối năm (hạn ' + deadline + '). Mục tiêu nhân viên gửi duyệt từ sau hạn này, kể cả mục tiêu sửa và gửi lại, có nhãn <strong>Mục tiêu nộp trễ</strong>. ' +
-                'QLTT duyệt tới hết 18:00 ngày ' + lmEnd + '. Nhân viên không thu hồi được mục tiêu: để nhân viên sửa mục tiêu đã duyệt, QLTT bấm <strong>Yêu cầu cập nhật</strong>.',
+                'Quản lý trực tiếp duyệt tới hết 18:00 ngày ' + lmEnd + '. Nhân viên không thu hồi được mục tiêu: để nhân viên sửa mục tiêu đã duyệt, Quản lý trực tiếp bấm <strong>Yêu cầu cập nhật</strong>.',
               'The employee missed the Year-End self-assessment deadline (' + deadline + '). Goals sent for approval after it, including edited goals sent again, carry the <strong>Late goal</strong> label. ' +
                 'The line manager approves them until 18:00 on ' + lmEnd + '. The employee cannot withdraw goals: to let them change an approved goal, choose <strong>Request update</strong>.')
           // Nhân viên (gọn lại 07/10/2026): hai ý, mục tiêu nộp trễ tính từ ngày nào, và cách sửa mục tiêu đã duyệt
@@ -542,6 +542,13 @@
   }
   /* Nội dung popup thiếu thông tin khi bấm Gửi (E-05, M-06, chị chốt 17/12/2026): mỗi khối một dòng, chỉ nói thiếu
      điểm hay nhận xét, không liệt kê tên mục tiêu hay giá trị cốt lõi vì tên dài làm rối. Ô cụ thể đã có viền đỏ. */
+  /* Danh sách thông tin trong box (chị chốt 21/12/2026): từ hai dòng trở lên mới dùng gạch đầu dòng; chỉ một dòng thì để chữ thường. */
+  function noteList(items, cls) {
+    items = (items || []).filter(Boolean);
+    if (!items.length) return '';
+    if (items.length === 1) return '<p class="yer-note-one' + (cls ? ' ' + cls : '') + '">' + items[0] + '</p>';
+    return '<ul class="yer-note-list' + (cls ? ' ' + cls : '') + '"><li>' + items.join('</li><li>') + '</li></ul>';
+  }
   function missingHtml(groups, lead, lg) {
     function L(vi, en) { return lg === 'en' ? en : vi; }
     return '<p>' + lead + '</p><ul class="yer-dlg-list">' + groups.map(function (g) {
@@ -1229,6 +1236,7 @@
     collapsible: collapsible,
     unfold: unfold,
     missingHtml: missingHtml,
+    noteList: noteList,
     scrollToField: scrollToField,
     banner: banner,
     lateGoalChip: lateGoalChip,

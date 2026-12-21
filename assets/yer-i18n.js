@@ -51,7 +51,7 @@
     'status.waitFinal': ['Chờ tải điểm cuối cùng', 'Awaiting final upload'],
     'status.published': ['Đã công bố kết quả', 'Results published'],
     'status.notOpen': ['Chưa mở', 'Not open yet'],
-    'status.notEvaluated': ['Không đánh giá', 'Not evaluated'],
+    'status.notEvaluated': ['Dừng quy trình', 'Stopped'],
     'status.outOfCycle': ['Ngoài kỳ đánh giá', 'Out of cycle'],
     'status.resigned': ['Đã nghỉ việc', 'Resigned'],
     'status.maternity': ['Nghỉ thai sản', 'Maternity leave'],

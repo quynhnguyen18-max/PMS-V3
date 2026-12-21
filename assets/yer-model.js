@@ -99,8 +99,8 @@
     /* cap3, bonus, discipline: câu chuẩn của file noti Nộp trễ Tự đánh giá (YER), chị chốt 15/12/2026. Sửa thì sửa cả file noti. */
     cap3:   { vi: 'Giới hạn điểm đánh giá toàn diện tối đa là 3.',
               en: 'Maximum overall performance rating is 3.' },
-    bonus:  { vi: 'Có thể áp dụng hình thức cắt giảm một phần tiền thưởng và tạm hoãn thăng chức, tăng lương trong 6 tháng tiếp theo, tính từ thời điểm nhắc nhở thứ tư. Việc áp dụng cụ thể do HOD phối hợp với HOHR đề xuất, Giám đốc điều hành (CEO) hoặc người được ủy quyền phê duyệt.',
-              en: 'Partial reduction of bonus and deferment of promotion and salary increase for the next 6 months. The deferment period is calculated from the fourth reminder. The specific application is proposed by the HOD in coordination with HOHR and must be approved by the CEO or authorized person.' },
+    bonus:  { vi: 'Có thể áp dụng hình thức cắt giảm một phần tiền thưởng và tạm hoãn thăng chức, tăng lương trong 6 tháng tiếp theo, tính từ thời điểm nhắc nhở thứ tư. Việc áp dụng cụ thể do HOD phối hợp với Head of HR đề xuất, CEO hoặc người được ủy quyền phê duyệt.',
+              en: 'Partial reduction of bonus and deferment of promotion and salary increase for the next 6 months. The deferment period is calculated from the fourth reminder. The specific application is proposed by the HOD in coordination with the Head of HR and must be approved by the CEO or authorized person.' },
     discipline: { vi: 'Công ty có thể đánh giá và áp dụng hình thức kỷ luật phù hợp theo Nội quy lao động.',
                   en: 'The Company may evaluate and apply appropriate disciplinary measures according to the labor regulations.' }
   };
@@ -442,8 +442,8 @@
     if (!p) return out('none', '', '');
     if (p.eligibility.reason === 'late-onboard') return out('out', '', '');
     if (p.resigned) return out('resigned', '', '');
-    // Nhãn `Không đánh giá` (chị chốt 08/10/2026, thay `Dừng đánh giá`); khối vàng trên màn vẫn là `Dừng quy trình đánh giá cuối năm`
-    if (p.stopped) return out('stopped', 'Không đánh giá', 'Not evaluated');
+    // Nhãn `Dừng quy trình` (chị chốt 21/12/2026, khớp dòng đếm `NV dừng quy trình` và khối `Dừng quy trình đánh giá cuối năm`)
+    if (p.stopped) return out('stopped', 'Dừng quy trình', 'Stopped');
     if (p.published) return out('published', 'Đã công bố kết quả', 'Results published', 'done');
     var phase = cyclePhase(p.now);
     if (phase === 'not-open') return out('not-open', 'Chưa mở', 'Not open yet');
@@ -454,7 +454,8 @@
       return out('need-self', 'Chưa tự đánh giá', 'Self assessment missing', 'action');
     }
     if (phase === 'lm') {
-      if (lateWaiting(p)) return out('late-self', 'Chờ NV nộp bổ sung', 'Awaiting late self assessment', 'action', { round: p.lateRound.round });
+      // Nhân viên chưa làm: nhãn `Chưa tự đánh giá`, màu xám (chị chốt 21/12/2026)
+      if (lateWaiting(p)) return out('late-self', 'Chưa tự đánh giá', 'Self assessment missing', 'action', { round: p.lateRound.round });
       if (p.lm) return out('lm-done', 'QLTT đã đánh giá', 'Line manager reviewed', 'muted', { editUntil: step('lm').to });
       // Gồm cả hồ sơ thai sản, nộp bổ sung, và hết các lần nhắc mà đủ mục tiêu (tag Không tự đánh giá)
       return out('wait-lm', 'Chờ QLTT đánh giá', 'Awaiting line manager', 'action', { noSelf: !p.self && !p.maternity });
@@ -498,7 +499,8 @@
   /* Tiêu đề box xanh của màn chi tiết E-05, M-06 (chị chốt 15/12/2026, góp ý UT C3): trạng thái ưu tiên là đang chờ ai đánh giá
      và hạn chót, `Đang chờ QLTT (domain) đánh giá - hạn chót 18:00 ngày dd/mm/yyyy`; các cấp xong hết thì `Đang chờ công bố kết quả -
      ngày dd/mm/yyyy` (công bố không thuộc vai nào nên không có giờ). Đã công bố hoặc dừng thì null. Trả chữ thô, màn tự escape. */
-  var WAIT_ROLE = { lm: ['QLTT', 'line manager'], lm2: ['QL cấp 2', 'second-level manager'], hod: ['HOD', 'Head of Division'] };
+  // Tên vai trong câu của box, popup viết đủ `Quản lý trực tiếp` (chị chốt 21/12/2026); nhãn, cột điểm vẫn viết tắt QLTT
+  var WAIT_ROLE = { lm: ['Quản lý trực tiếp', 'line manager'], lm2: ['QL cấp 2', 'second-level manager'], hod: ['HOD', 'Head of Division'] };
   /* viewer (tùy chọn): vai đang xem. Tới lượt chính vai đó thì câu là việc phải làm, `QLTT cần hoàn thành đánh giá - hạn chót …`, không phải
      `Đang chờ …` (chị chốt 16/12/2026), cùng kiểu `Bạn cần hoàn thành Tự đánh giá cuối năm` của E-05. */
   function waitingTitle(p, lang, viewer) {
@@ -833,16 +835,21 @@
      chưa tới lượt thì không có dòng nào. Người đã đánh giá xong không hiện. Nhóm bằng 0 thì bỏ. */
   function managerCounts(role, list, lang) {
     var en = lang === 'en', out = [];
-    function add(key, vi, enText, test) {
+    function add(key, vi, enText, test, tip) {
       var n = list.filter(test).length;
-      if (n) out.push({ key: key, n: n, label: en ? enText : vi });
+      if (n) out.push({ key: key, n: n, label: en ? enText : vi, tip: tip ? (en ? tip[1] : tip[0]) : '' });
     }
     function is(key) { return function (p) { return status(p, 'vi').key === key; }; }
-    add('todo', 'cần đánh giá', 'to review', function (p) { return managerActionable(role, p); });
+    // Ghi rõ vai cần đánh giá (chị chốt 21/12/2026): `cần QLTT đánh giá`, `cần QL cấp 2 đánh giá`, `cần HOD đánh giá`
+    var who = { lm: ['QLTT', 'line manager'], lm2: ['QL cấp 2', 'second-level manager'], hod: ['HOD', 'HOD'] }[role] || ['', ''];
+    add('todo', 'cần ' + who[0] + ' đánh giá', 'for the ' + who[1] + ' to review', function (p) { return managerActionable(role, p); });
     if (role === 'lm') {
-      add('need-self', 'chờ NV tự đánh giá', 'awaiting self assessment', is('need-self'));
-      add('late-self', 'chờ NV nộp bổ sung', 'awaiting late self assessment', is('late-self'));
-      add('stopped', 'không đánh giá', 'not evaluated', is('stopped'));
+      add('need-self', 'NV chưa tự đánh giá', 'not self-assessed yet', is('need-self'));
+      add('late-self', 'NV chưa tự đánh giá', 'not self-assessed yet', is('late-self'));
+      // `NV dừng quy trình`, rê chuột xem vì sao dừng và dừng trên hệ thống (chị chốt 21/12/2026)
+      add('stopped', 'NV dừng quy trình', 'stopped', is('stopped'),
+        ['Nhân viên không có Tự đánh giá và Quản lý trực tiếp không đánh giá trước hạn chót, nên quy trình Đánh giá cuối năm của các nhân viên này đã dừng trên hệ thống.',
+         'No self assessment and no line manager review by the deadline, so the year-end review of these employees has stopped in the system.']);
     }
     return out;
   }
@@ -852,7 +859,8 @@
        completed (xanh):  NV hoặc cấp quản lý `đã` đánh giá, đã công bố kết quả
        waiting (vàng):    `Chưa tự đánh giá`, `Chờ` người khác, chờ công bố
        pending (xám):     không ai phải làm gì: Chưa mở, Không bắt buộc Tự đánh giá, Không đánh giá */
-  var TONE_IDLE = ['none', 'out', 'resigned', 'stopped', 'not-open', 'self-optional'];
+  // Nhân viên chưa tự đánh giá (trong hạn hoặc đang được nhắc nộp bổ sung) cũng xám (chị chốt 21/12/2026)
+  var TONE_IDLE = ['none', 'out', 'resigned', 'stopped', 'not-open', 'self-optional', 'need-self', 'late-self'];
   function managerStatusTone(role, p) {
     var key = status(p, 'vi').key;
     if (TONE_IDLE.indexOf(key) >= 0) return 'pending';
@@ -978,6 +986,18 @@
     // Mục tiêu đang chờ duyệt tính như chưa có (chị chốt 16/12/2026), cùng cách hiểu với dải nhắc đầu tab Mục tiêu
     var need = { what: !!p.eligibility.missingWhat, dev: !!p.eligibility.missingDev };
     return need.what || need.dev ? need : null;
+  }
+
+  /* Mục tiêu tối thiểu còn thiếu, tách loại đã gửi và đang chờ QLTT duyệt với loại chưa gửi (chị chốt câu 21/12/2026):
+     box nói đúng việc cần làm, chưa gửi thì bổ sung và gửi duyệt, đã gửi thì đang chờ duyệt. */
+  function missingGoalStatus(p) {
+    if (!p || p.eligibility.reason !== 'missing-goal') return null;
+    var pend = pendingGoals(p), out = { pending: [], notSent: [] };
+    [['what', p.eligibility.missingWhat], ['dev', p.eligibility.missingDev]].forEach(function (t) {
+      if (!t[1]) return;
+      (pend.some(function (g) { return g.type === t[0]; }) ? out.pending : out.notSent).push(t[0]);
+    });
+    return out;
   }
 
   /* ── Quyền xem điểm theo vai trò ────────────────────────── */
@@ -1122,7 +1142,7 @@
     return role === 'lm' || v.comment ? prevPicScorer(p, role) : null;
   }
   // Tên gọi người đánh giá cũ, một cách gọi cho mọi màn (chị chốt 16/12/2026: `QLTT cũ`, thay `Quản lý trước`)
-  var PREV_PIC = { lm: ['QLTT cũ', 'the previous line manager'], lm2: ['QL cấp 2 cũ', 'the previous second-level manager'], hod: ['HOD cũ', 'the previous HOD'] };
+  var PREV_PIC = { lm: ['Quản lý trực tiếp cũ', 'the previous line manager'], lm2: ['QL cấp 2 cũ', 'the previous second-level manager'], hod: ['HOD cũ', 'the previous HOD'] };
   function prevPicName(role, lang) { return PREV_PIC[role][lang === 'en' ? 1 : 0]; }
   // Rê chuột vào domain người cũ trên bảng: domain đã hiện ngay đó nên không nhắc lại tên (chị chốt 16/12/2026). Chữ thô, màn tự escape
   function prevPicTip(p, role, lang) {
@@ -1239,6 +1259,7 @@
     goalRecallLocked: goalRecallLocked,
     goalTabFromData: goalTabFromData,
     pendingGoals: pendingGoals,
+    missingGoalStatus: missingGoalStatus,
     canAddGoals: canAddGoals,
     overRatingCap: overRatingCap,
     lateMeasureText: lateMeasureText,
