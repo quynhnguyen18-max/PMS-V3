@@ -1,7 +1,7 @@
 # TALENT-SPEC - Đánh giá cuối kỳ trainee MoMo Talent 2026 (vai Quản lý)
 
 Nguồn: slide `Final review for MoMo Talent 2026` (HR-L&OD, 07/2026, Drive) và yêu cầu của chị ngày 13/12/2026.
-Định nghĩa Potential và hai ma trận: tài liệu `[Eng-Viet] MMTL - Graduation Decision Matrix` trên Drive, bản tiếng Việt (chị chốt 17/12/2026).
+Định nghĩa Potential và hai ma trận: tài liệu `[Finalized] [Eng-Viet] MMTL - Graduation Decision Matrix` trên Drive, bản tiếng Việt (chị cập nhật 23/12/2026).
 Luật tính nằm ở `assets/talent-model.js`, dữ liệu ở `assets/talent-data.js`. Màn chỉ render (DS §20.1).
 
 ## 1. Phạm vi
@@ -72,6 +72,8 @@ Luật tính nằm ở `assets/talent-model.js`, dữ liệu ở `assets/talent-
 - Tên tiêu chí tiếng Việt, mở ngoặc tiếng Anh (chị chốt 17/12/2026): `Khả năng học hỏi và thích ứng (Learning Agility)`, `Khát vọng phát triển
   (Aspiration)`, tên tổng `Tiềm năng phát triển tổng thể (Overall Potential)`. Mô tả, biểu hiện và định nghĩa từng mức đều tiếng Việt, nguyên văn
   tài liệu, nằm một chỗ ở `PMSTalent.CRITERIA` (`la`, `asp`, `pot`). Ba mức vẫn ghi High, Mid, Low.
+  Tài liệu bản 23/12/2026 ghi `Overall Growth Potential` và có đoạn định nghĩa chung của Tiềm năng phát triển tổng thể: chị chốt giữ tên
+  `Overall Potential`, chưa hiện đoạn định nghĩa chung trên màn.
 - Nhãn ngắn trong ô và cột: **Overall Potential** (Potential tổng) và **Overall Performance** (chị chốt 13/12/2026).
 - Overall Potential của QLTT tự tính theo ma trận (hàng Learning Agility, cột Aspiration). Xem nhanh ma trận ở liên kết `ma trận` trong câu hướng dẫn dưới tiêu đề thẻ Overall Potential (§9.2):
 
@@ -95,6 +97,8 @@ Luật tính nằm ở `assets/talent-model.js`, dữ liệu ở `assets/talent-
 
 - Tên kết quả: `Not pass`, `Pass - Grade 1`, `Pass - Grade 2` (chị chốt 17/12/2026, thay `Fail`, `Graduate - Grade 1`, `Graduate - Grade 2`),
   dùng ở mọi nơi có kết quả. Grade 2 vẫn là đề xuất, quyết định cuối qua quy trình duyệt.
+- Tài liệu bản 23/12/2026 ghi `Không đạt`, `Tốt nghiệp - Grade 1`, `Đề xuất Quản lý trực tiếp xem xét Grade 2`: chị chốt giữ ba tên trên;
+  ô ma trận chỉ ghi tên kết quả, không ghi câu giải thích của tài liệu.
 - Performance là Điểm toàn diện (bước 0.5) của từng cấp. Xem nhanh ma trận ở liên kết `ma trận kết quả tốt nghiệp` trong câu hướng dẫn của mục 3 (§9.2).
 - Kết quả cuối là kết quả của cấp cao nhất đã đánh giá (HOD, rồi Quản lý cấp 2, rồi QLTT), chỉ hiện khi công bố. Kết quả của HOD do TR upload
   thay HOD và đã duyệt nên thường là kết quả cuối cùng.
@@ -299,14 +303,14 @@ triển (Aspiration)` (chị góp ý 18/12/2026); ô tiêu đề hàng để `(L
 
 ## 10. Chưa làm trong đợt này
 
-AI Summary, Lịch sử chỉnh sửa, mascot tour, Phản hồi đã nhận, Upload điểm và Duyệt điểm cấp trước hàng loạt của tab Final review.
+AI Summary, mascot tour, Phản hồi đã nhận, Upload điểm và Duyệt điểm cấp trước hàng loạt của tab Final review.
 Nhận xét nhập trên popup lưới là chữ thường (không định dạng đậm, nghiêng như ô nhận xét ở màn chi tiết).
 Lịch Mid point review của trainee chưa có, tab Giữa kỳ đang giữ lịch MYR 2026.
 Màn của trainee (chỉ thấy Performance khi công bố, §3). Từ chối kết quả TR upload (TR manager chỉ có Duyệt, chị chốt 18/12/2026).
 
 ## 11. TX-08 TR upload kết quả của HOD (vai HR)
 
-Chị chốt 18/12/2026. Khung chép từ H-08 (YER): sidebar HR, thanh `Phạm vi danh sách`, bảng, popup tải file ba bước, popup xác nhận, popup chi
+Chị chốt 18/12/2026. Khung chép từ H-08 (YER): sidebar HR, bảng, popup tải file ba bước, popup xác nhận, popup chi
 tiết, thanh demo. Code `assets/talent-tr.js`, luật ở model (`canUpload`, `trState`, `trUpload`, `trApprove`).
 - **Hai bước:** TR member tải file lên, kết quả ở trạng thái `Chờ TR duyệt`; TR manager **chỉ có thao tác Duyệt** (từng dòng ở cột Chức năng, hoặc
   chọn nhiều dòng rồi bấm `Duyệt kết quả (n)`, popup xác nhận). Duyệt xong kết quả mới hiện ở cột Kết quả của HOD trên TX-05, TX-06.
@@ -316,12 +320,11 @@ tiết, thanh demo. Code `assets/talent-tr.js`, luật ở model (`canUpload`, `
   (không bắt buộc). Popup xác nhận liệt kê từng trainee: Perf., Pot., kết quả (khác ma trận thì ghi kết quả theo ma trận), nhận xét chung.
 - Bảng `Danh sách trainee (n)` (số trainee trong ngoặc, không có dòng mô tả): STT, Trainee (họ tên, domain, Dept - vị trí), QLTT, QL2, HOD,
   `Kết quả HOD (TR upload)`, Trạng thái (`HOD đang đánh giá`, `Chưa upload`, `Chờ TR duyệt`, `Đã duyệt`; hồng khi đúng việc của vai đang xem; một
-  dòng), Chức năng (xem chi tiết; TR manager có nút chữ `Duyệt` ở dòng chờ duyệt, đứng bên trái icon xem vì là thao tác chính). Không có cột kết quả của QLTT, QL2 (chị bỏ 18/12/2026).
+  dòng), Chức năng (xem chi tiết; TR manager có nút chữ `Duyệt` ở dòng chờ duyệt, đứng bên trái icon xem vì là thao tác chính). TR manager có thêm cột ô chọn. Không có cột kết quả của QLTT, QL2 (chị bỏ 18/12/2026).
 - Popup xem chi tiết (chị góp ý 18/12/2026, cùng khuôn mục Kết quả tốt nghiệp ở TX-06): ba cột `Quản lý trực tiếp đánh giá`, `Quản lý cấp 2
   đánh giá`, `HOD đánh giá`, domain một dòng dưới tên cấp; mỗi cột Overall Performance, Overall Potential, dòng `Kết quả tốt nghiệp` nền nhấn,
   các hàng thẳng nhau giữa ba cột. Cột QLTT, QL2 có `Lý do lựa chọn kết quả` khi chọn khác ma trận. Cột HOD là kết quả TR upload, `Nhận xét
   chung của HOD` (nếu có), chip trạng thái (`Chưa upload`, `Chờ TR duyệt`, `Đã duyệt`) và ngày TR tải lên, ngày TR duyệt.
-  TR manager có thêm cột ô chọn.
 - Thanh trên bảng (chị góp ý 18/12/2026): ô Chu kỳ, Phạm vi, ô `Tìm kiếm` và nút `Bộ lọc` mở khung trượt bên phải như H-08 (ô Trạng thái, Phòng ban,
   QLTT, QL2, HOD lấy giá trị từ danh sách trainee; `Xóa bộ lọc`, `Áp dụng`, số điều kiện trên nút; không có Khối, Đội nhóm vì dữ liệu trainee không có); không có khối chữ `Phạm vi danh sách`.
 - Dòng thông tin dưới tiêu đề nói việc của vai đang xem và thời gian upload.

@@ -26,8 +26,8 @@
     return POT_MATRIX[la][asp];
   }
 
-  /* Định nghĩa Potential: nguyên văn bản tiếng Việt của tài liệu `MMTL - Graduation Decision Matrix` (chị chốt 17/12/2026, thay bản
-     tiếng Anh của slide). `pot` là Overall Potential: QL2, HOD chọn thẳng mức tổng nên cần định nghĩa riêng. */
+  /* Định nghĩa Potential: nguyên văn bản tiếng Việt của tài liệu `[Finalized] MMTL - Graduation Decision Matrix` (chị cập nhật 23/12/2026).
+     `pot` là Overall Potential: QL2, HOD chọn thẳng mức tổng nên cần định nghĩa riêng. */
   var CRITERIA = {
     la: {
       name: 'Khả năng học hỏi và thích ứng', en: 'Learning Agility',
@@ -36,8 +36,8 @@
         'Tiếp nhận và vận dụng phản hồi hiệu quả để cải thiện kết quả công việc.',
         'Thích ứng khi công việc có sự thay đổi hoặc khi thông tin, yêu cầu chưa rõ ràng.'],
       levels: {
-        high: 'Nhanh chóng rút ra bài học từ những trải nghiệm mới và vận dụng hiệu quả vào công việc mới hoặc phức tạp hơn. Biết cách áp dụng phản hồi để cải thiện kết quả công việc. Thích ứng tốt với những thay đổi và tình huống chưa rõ ràng.',
-        mid: 'Rút ra được bài học từ những trải nghiệm mới và có thể áp dụng vào công việc tương tự hoặc công việc mới với một số hướng dẫn. Biết vận dụng phản hồi và đôi khi cần thêm sự hỗ trợ từ quản lý. Có thể thích ứng với thay đổi sau một khoảng thời gian điều chỉnh.',
+        high: 'Nhanh chóng rút ra bài học từ những trải nghiệm mới và vận dụng hiệu quả vào công việc mới hoặc phức tạp hơn. Tiếp thu và áp dụng phản hồi hiệu quả để cải thiện kết quả công việc. Thích ứng tốt với những thay đổi và tình huống chưa rõ ràng.',
+        mid: 'Rút ra được bài học từ những trải nghiệm mới và có thể áp dụng vào công việc tương tự hoặc công việc mới với một số hướng dẫn khi cần. Tiếp thu và điều chỉnh theo phản hồi, đôi khi cần thêm sự hỗ trợ từ quản lý. Có thể thích ứng với thay đổi sau một khoảng thời gian điều chỉnh.',
         low: 'Còn gặp khó khăn trong việc rút ra bài học hoặc vận dụng kinh nghiệm vào công việc mới, phức tạp hơn. Mức độ cải thiện sau khi nhận phản hồi còn hạn chế. Gặp khó khăn khi thích ứng với thay đổi hoặc tình huống chưa rõ ràng.'
       }
     },
@@ -46,19 +46,19 @@
       measures: 'Động lực phát triển bản thân, đảm nhận trách nhiệm lớn hơn và tạo ra những đóng góp có phạm vi ảnh hưởng rộng hơn.',
       behaviours: ['Chủ động tìm kiếm phản hồi, cơ hội phát triển và những nhiệm vụ mang tính thử thách.',
         'Thể hiện tinh thần trách nhiệm ngoài phạm vi công việc được giao.',
-        'Kiên trì và giữ vững nỗ lực khi đối mặt với khó khăn.'],
+        'Giữ vững tinh thần và duy trì nỗ lực tìm cách vượt qua khó khăn, thử thách.'],
       levels: {
-        high: 'Thường xuyên chủ động tìm kiếm những nhiệm vụ mang tính thử thách. Sẵn sàng đảm nhận trách nhiệm ngoài phạm vi công việc được giao. Kiên trì, chủ động tìm cách vượt qua khó khăn và theo đuổi mục tiêu đến cùng.',
-        mid: 'Sẵn sàng đảm nhận những nhiệm vụ mang tính thử thách khi được khuyến khích. Thể hiện tinh thần trách nhiệm đối với công việc được giao. Duy trì nỗ lực trước phần lớn khó khăn và đôi khi cần thêm sự hỗ trợ.',
-        low: 'Ít chủ động tìm kiếm những nhiệm vụ mang tính thử thách. Chủ yếu tập trung vào phạm vi trách nhiệm được giao. Còn gặp khó khăn trong việc duy trì nỗ lực và sự kiên trì khi đối mặt với trở ngại.'
+        high: 'Thường xuyên chủ động tìm kiếm những nhiệm vụ mang tính thử thách. Sẵn sàng đảm nhận trách nhiệm ngoài phạm vi công việc được giao. Kiên trì, quyết tâm tìm cách vượt qua khó khăn và theo đuổi mục tiêu đến cùng.',
+        mid: 'Sẵn sàng đảm nhận những nhiệm vụ mang tính thử thách khi được khuyến khích. Thể hiện tinh thần trách nhiệm đối với công việc được giao. Duy trì nỗ lực trước phần lớn khó khăn với sự hỗ trợ khi cần.',
+        low: 'Ít chủ động tìm kiếm những nhiệm vụ mang tính thử thách. Chủ yếu tập trung vào phạm vi trách nhiệm được giao. Còn gặp khó khăn trong việc duy trì nỗ lực và sự kiên trì theo đuổi mục tiêu khi đối mặt với trở ngại.'
       }
     },
     pot: {
       name: 'Tiềm năng phát triển tổng thể', en: 'Overall Potential',
       levels: {
-        high: 'Thể hiện nhất quán cả khả năng học hỏi, thích ứng nhanh và động lực phát triển mạnh mẽ. Nhanh chóng vận dụng kiến thức, kinh nghiệm và phản hồi vào những tình huống mới hoặc phức tạp hơn. Chủ động tìm kiếm và đảm nhận trách nhiệm lớn hơn, cho thấy tiềm năng phát triển nhanh và vượt ra ngoài phạm vi công việc hiện tại.',
-        mid: 'Thể hiện khả năng và động lực phát triển, dù mức độ thể hiện có thể khác nhau tùy tình huống. Có khả năng vận dụng những điều đã học và phản hồi vào công việc, tiếp nhận trách nhiệm mới khi có sự hướng dẫn phù hợp. Có tiềm năng từng bước đảm nhận công việc phức tạp hơn khi tiếp tục được đào tạo và hỗ trợ.',
-        low: 'Khả năng học hỏi, thích ứng và/hoặc động lực đảm nhận trách nhiệm lớn hơn còn hạn chế, dù đã có cơ hội, phản hồi và sự hỗ trợ phù hợp. Cần nhiều sự hướng dẫn để vận dụng những điều đã học, thích ứng với tình huống mới hoặc chủ động đảm nhận thử thách. Cần tiếp tục củng cố năng lực hoặc động lực phát triển trước khi mở rộng phạm vi trách nhiệm.'
+        high: 'Thể hiện rõ và nhất quán khả năng và mong muốn phát triển mạnh mẽ để đảm nhận những trách nhiệm rộng hơn hoặc phức tạp hơn. Học hỏi và thích ứng nhanh, chủ động tìm kiếm thử thách và kiên trì vượt qua khó khăn.',
+        mid: 'Thể hiện tiềm năng tiếp tục phát triển, nhưng có thể cần được hướng dẫn khi tiếp cận những vấn đề chưa quen thuộc, cần được khuyến khích đảm nhận trách nhiệm lớn hơn, hoặc cần thêm thời gian để thích ứng với những thử thách mới.',
+        low: 'Hiện chưa thể hiện rõ khả năng và/hoặc động lực để phát triển vượt ra ngoài phạm vi trách nhiệm hiện tại, dù đã có cơ hội, phản hồi và sự hỗ trợ phù hợp. Cần nhiều sự hướng dẫn để vận dụng những điều đã học, thích ứng với tình huống mới hoặc chủ động đảm nhận thử thách. Cần tiếp tục củng cố năng lực hoặc động lực phát triển trước khi mở rộng phạm vi trách nhiệm.'
       }
     }
   };

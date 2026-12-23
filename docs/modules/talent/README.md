@@ -29,7 +29,7 @@ tab Mục tiêu hoặc Giữa năm ở M-05, M-06 thì cân nhắc sửa theo �
 |---|---|
 | `TALENT-SPEC.md` | Rule Final review của trainee: lịch, Potential, kết quả tốt nghiệp, chọn lại kết quả và lý do, trạng thái, bố cục TX-05, TX-06 |
 
-Nguồn: slide `Final review for MoMo Talent 2026` trên Drive.
+Nguồn: slide `Final review for MoMo Talent 2026` và tài liệu `[Finalized] [Eng-Viet] MMTL - Graduation Decision Matrix` trên Drive.
 
 ## Test
 
@@ -51,8 +51,11 @@ theo vai và ngày, tình huống thanh demo. `assets/tokens.test.js` quét TX-0
   Lưu ý, có hướng dẫn kèm liên kết; nút Lên đầu trang;
   QLTT không đánh giá thì QL2, HOD vẫn đánh giá; tên kết quả Pass - Grade 1, Pass - Grade 2, Not pass (TALENT-SPEC §3, §4, §5, §6, §8.1, §9).
 - [x] **Góp ý 18/12/2026 (TX-05, TX-06, TX-08 mới):** HOD đánh giá ngoài hệ thống, TR member upload và TR manager duyệt ở TX-08; popup QL2 vừa
-  một màn, HOD xem kết quả TR upload trên popup; lý do chỉ khi chọn khác ma trận; cột `Kết quả trao đổi với NV`; nút `Xem ma trận`;
+  một màn, HOD xem kết quả TR upload trên popup; lý do chỉ khi chọn khác ma trận; cột `Kết quả trao đổi với NV`; xem nhanh ma trận;
   hướng dẫn dùng thống nhất Đánh giá Performance, Đánh giá Potential (TALENT-SPEC §3, §5, §6, §7, §8, §9, §11).
 - [x] **Góp ý theo hình 18/12/2026:** bỏ nút Quay lại, Tiến trình dạng chữ và hàng Tìm kiếm, Bộ lọc, Đổi chế độ xem như YER; nút Chỉnh sửa và Lịch sử
   chỉnh sửa như M-06; ma trận thành liên kết trong câu hướng dẫn; dòng Kết quả tốt nghiệp nổi bật; popup QL2 hai cột thẳng hàng (TALENT-SPEC §8, §9).
 - [x] **Góp ý 18/12/2026 (tiếp):** thanh Chu kỳ và nút Đổi chế độ xem như M-05; câu chữ viết đủ Quản lý cấp 2; câu quản lý được chọn lại kết quả in đậm.
+- [x] **Góp ý TX-08 18/12/2026:** bộ lọc năm ô, bỏ hai cột kết quả QLTT, QL2, nút Duyệt có chữ, popup xem chi tiết ba cột (TALENT-SPEC §11).
+- [x] **Định nghĩa mới 23/12/2026:** cập nhật định nghĩa Potential theo tài liệu bản Finalized; giữ tên kết quả, tên Overall Potential và
+  bảng ma trận kết quả tốt nghiệp như cũ (TALENT-SPEC §4, §5).
