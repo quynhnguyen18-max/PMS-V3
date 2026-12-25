@@ -2185,9 +2185,7 @@ function renderColEmpty() {
     if (items.length === 0) {
       empty.style.display = 'flex';
       empty.innerHTML = '<i class="bx bx-folder-open"></i>'
-        + '<p class="col-empty-title">Bạn chưa có mục tiêu ' + cfg[2] + ' nào</p>'
-        + '<p class="col-empty-sub">Tạo mục tiêu đầu tiên để bắt đầu chu kỳ.</p>'
-        + '<button class="btn btn-default btn-sm" onclick="openCreate(\'' + cfg[1] + '\')"><i class="bx bx-plus"></i> Tạo mục tiêu đầu tiên</button>';
+        + '<p class="col-empty-title">Nhân viên chưa có mục tiêu ' + cfg[2] + ' nào</p>';
     } else if (visible.length === 0) {
       empty.style.display = 'flex';
       empty.innerHTML = '<i class="bx bx-filter-alt"></i>'

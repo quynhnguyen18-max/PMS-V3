@@ -2223,6 +2223,7 @@ function doApprove(eid,gid){
   const g=emp&&emp.goals.find(x=>x.id===gid);
   if(!g) return;
   g.status='approved';
+  PMSTalent.approveGoal(eid,gid,PMSTalent.session().date); // giữ khi sang TX-06
   renderGoals(emp);
   renderEmpList();
   renderCycleBadge();

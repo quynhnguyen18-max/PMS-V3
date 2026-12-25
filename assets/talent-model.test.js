@@ -165,6 +165,42 @@ test('Tình huống thanh demo TX-06: người đăng nhập đúng vai với tr
   T.resetAll();
 });
 
+test('Không Tự đánh giá và thiếu mục tiêu: QLTT duyệt đủ mục tiêu mới đánh giá được (chị chốt 25/12/2026)', () => {
+  T.resetAll();
+  const box = (t, d) => T.statusBox('lm', T.profile(t, d));
+  // t8: Mục tiêu phát triển đang chờ duyệt cũng tính là thiếu
+  let p = T.profile('t8', '2027-02-10');
+  assert.deepEqual([T.missingGoals(p), T.needGoals(p), T.canEdit('lm', p), T.statusTone('lm', p)], [['dev'], true, false, 'incomplete']);
+  let b = box('t8', '2027-02-10');
+  assert.deepEqual([b.title, b.sub, b.guide, b.needGoals, b.scores], ['QLTT cần hoàn thành đánh giá - hạn chót 18:00 ngày 26/02/2027',
+    ['Nhân viên không Tự đánh giá và đang thiếu Mục tiêu phát triển.'], false, true, false]);
+  assert.equal(b.warn, 'Nếu QLTT không đánh giá trước hạn chót, quy trình Đánh giá cuối kỳ của nhân viên sẽ dừng trên hệ thống.');
+  // t6: không có mục tiêu nào
+  assert.equal(box('t6', '2027-02-10').sub[0], 'Nhân viên không Tự đánh giá và đang thiếu Mục tiêu công việc và Mục tiêu phát triển.');
+  // Duyệt đủ: mở phần đánh giá, box có hướng dẫn; dữ liệu gốc không đổi
+  T.approveGoal('t8', 't8g3', '2027-02-10');
+  p = T.profile('t8', '2027-02-10');
+  assert.deepEqual([T.needGoals(p), T.canEdit('lm', p), box('t8', '2027-02-10').guide], [false, true, true]);
+  T.resetAll();
+  assert.equal(T.needGoals(T.profile('t8', '2027-02-10')), true);
+});
+
+test('Dừng quy trình: chỉ khi trainee không Tự đánh giá và QLTT không đánh giá (chị chốt 25/12/2026)', () => {
+  T.resetAll();
+  const p = T.profile('t8', '2027-03-03');
+  assert.deepEqual([p.stopped, T.status(p).label, T.canEdit('lm2', p), T.nextStep(p)], [true, 'Dừng quy trình', false, null]);
+  for (const r of T.ROLES) for (const d of ['2027-02-27', '2027-03-03', '2027-03-09', '2027-03-16'])
+    assert.equal(T.statusBox(r, T.profile('t8', d)).title, 'Dừng quy trình Đánh giá cuối kỳ - không có kết quả trên hệ thống');
+  assert.equal(T.profile('t8', '2027-02-26').stopped, false); // còn hạn QLTT
+  // Đủ mục tiêu mà QLTT không đánh giá thì cũng dừng
+  T.approveGoal('t8', 't8g3', '2027-02-10');
+  assert.equal(T.profile('t8', '2027-03-03').stopped, true);
+  // Đã Tự đánh giá (t1), hoặc QLTT đã đánh giá (t11): đi tiếp
+  assert.deepEqual([T.profile('t1', '2027-03-03').stopped, T.canEdit('lm2', T.profile('t1', '2027-03-03'))], [false, true]);
+  assert.deepEqual([T.profile('t11', '2027-03-03').stopped, T.canEdit('lm2', T.profile('t11', '2027-03-03'))], [false, true]);
+  T.resetAll();
+});
+
 test('Bước tiếp theo ở banner TX-06: cấp đầu tiên chưa gửi mà bước chưa kết thúc, hết thì chờ công bố', () => {
   assert.equal(T.nextStep(T.profile('t3', '2027-02-10')).label, 'Chờ QLTT đánh giá');
   assert.equal(T.nextStep(T.profile('t3', '2027-02-10')).login, 'trung.hoang3');
@@ -184,7 +220,12 @@ test('Box trạng thái TX-06: chỉ nói bước đang diễn ra, đúng việc
   assert.deepEqual([b.tone, b.title, b.sub[0]], ['done', 'QLTT đã hoàn thành đánh giá', 'QLTT có thể chỉnh sửa tới 18:00 ngày 26/02/2027']);
   b = box('lm', 't3', '2027-03-03'); // đã xong việc của mình: xanh, dù còn chờ QL2
   assert.deepEqual([b.tone, b.title], ['done', 'Đang chờ Quản lý cấp 2 (hang.duong) đánh giá - hạn chót 18:00 ngày 05/03/2027']);
-  assert.ok(box('lm', 't11', '2027-02-10').sub.includes('Nhân viên không Tự đánh giá trong thời hạn.'));
+  // Không Tự đánh giá, đủ mục tiêu: có hướng dẫn, câu này nằm ở dòng cuối cùng với cảnh báo dừng (chị chốt 25/12/2026)
+  b = box('lm', 't11', '2027-02-10');
+  assert.deepEqual([b.guide, b.needGoals], [true, false]);
+  assert.ok(!b.sub.some(x => x.includes('không Tự đánh giá')));
+  assert.ok(b.warn.startsWith('Nhân viên không Tự đánh giá trong thời hạn. Nếu QLTT không đánh giá trước hạn chót'));
+  assert.equal(box('lm', 't3', '2027-02-10').warn, ''); // đã Tự đánh giá: không cảnh báo dừng
   assert.deepEqual([box('lm2', 't1', '2027-03-03').guide, box('lm2', 't1', '2027-03-03').title], [true, 'Quản lý cấp 2 cần hoàn thành đánh giá - hạn chót 18:00 ngày 05/03/2027']);
   assert.equal(box('hod', 't3', '2027-03-16').title, 'Đã công bố kết quả Đánh giá cuối kỳ MoMo Talent 2026');
   // Có hướng dẫn đánh giá thì vai đó phải đánh giá được, mọi trainee, mọi ngày

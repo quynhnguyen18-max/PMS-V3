@@ -79,7 +79,7 @@
   }
   // Dòng ghi chú dưới kết quả: chỉ khi kết quả chọn khác ma trận
   function gradNote(r) {
-    return r && r.manual ? '<div class="tx-op-note">Kết quả theo ma trận: <strong>' + esc(T.GRAD[r.auto].label) + '</strong>.</div>' : '';
+    return r && r.manual ? '<div class="tx-op-note">Kết quả theo ma trận: <strong>' + esc(T.GRAD[r.auto].label) + '</strong></div>' : '';
   }
   // ⓘ cạnh kết quả quản lý tự chọn, ở danh sách và box trạng thái; không dùng icon bút vì dễ nhầm là nút sửa
   function gradMark(r) {

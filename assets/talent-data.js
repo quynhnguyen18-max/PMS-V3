@@ -87,6 +87,11 @@
     ];
   }
   trainees.forEach(function (t) { t.goals = goals[t.id] || defaultGoals(t); });
+  // Không Tự đánh giá và thiếu mục tiêu (chị chốt 25/12/2026): t8 có Mục tiêu phát triển đang chờ QLTT duyệt, t6 chưa có mục tiêu nào
+  trainees.forEach(function (t) {
+    if (t.id === 't6') t.goals = [];
+    if (t.id === 't8') t.goals[2].status = 'pending';
+  });
 
   /* Lịch Final review theo slide Final review for MoMo Talent 2026. Mỗi bước hết hạn lúc 18:00 ngày `to`. */
   var steps = [
@@ -156,7 +161,9 @@
         la: 'mid', asp: 'high', potComment: 'Học nghiệp vụ mới khi có hướng dẫn. Chủ động nhận phần việc khó của team.' }
     },
     t1: { self: self('2027-01-26', { goals: { t1g1: 4, t1g2: 4, t1g3: 4 }, how: [4, 4, 4, 4, 4], overall: 4, overallCmt: '' }, {}) },
-    t5: { self: self('2027-01-24', { goals: { t5g1: 4, t5g2: 3, t5g3: 4 }, how: [4, 4, 4, 4, 4], overall: 3.5, overallCmt: '' }, {}) }
+    t5: { self: self('2027-01-24', { goals: { t5g1: 4, t5g2: 3, t5g3: 4 }, how: [4, 4, 4, 4, 4], overall: 3.5, overallCmt: '' }, {}) },
+    t9: { self: self('2027-01-27', { goals: { t9g1: 4, t9g2: 4, t9g3: 3 }, how: [4, 4, 4, 3, 4], overall: 4, overallCmt: '' }, {}) },
+    t10: { self: self('2027-01-28', { goals: { t10g1: 3, t10g2: 4, t10g3: 3 }, how: [4, 3, 4, 3, 4], overall: 3.5, overallCmt: '' }, {}) }
   };
 
   /* Kết quả của HOD do TR upload thay HOD (chị chốt 18/12/2026): `at` ngày TR member tải lên, `approvedAt` ngày TR manager duyệt (chưa có là
@@ -174,14 +181,13 @@
     t4: { perf: 3, pot: 'low', grad: 'fail', comment: 'Thống nhất với QL2.', at: '2027-03-13', by: 'thu.tran' }
   };
   /* File mẫu TR member tải lên trong demo TX-08: kết quả HOD gửi TR sau buổi đánh giá offline */
+  // t6, t8 đã dừng quy trình nên không có trong file mẫu
   var trFile = {
     t1: { perf: 4, pot: 'mid', grad: 'g1', comment: '' },
     t3: { perf: 3.5, pot: 'mid', grad: 'g1', comment: 'Sơn tiến bộ rõ ở nửa sau chương trình.' },
     t4: { perf: 3, pot: 'low', grad: 'fail', comment: 'Thống nhất với QL2.' },
     t5: { perf: 3.5, pot: 'high', grad: 'g1', comment: '' },
-    t6: { perf: 3, pot: 'mid', grad: 'g1', comment: '' },
     t7: { perf: 4, pot: 'high', grad: 'g2', comment: 'Đồng ý với đề xuất Grade 2 của QLTT.' },
-    t8: { perf: 2.5, pot: 'mid', grad: 'fail', comment: '' },
     t9: { perf: 4, pot: 'mid', grad: 'g1', comment: '' },
     t10: { perf: 3.5, pot: 'mid', grad: 'g1', comment: '' }
   };
@@ -198,7 +204,7 @@
     t3: { submitted: true, nv: 3.5, lm1: 3.5, lm2: null, hod: null, final: 3.5 },
     t4: { submitted: true, nv: 3.5, lm1: 3, lm2: 3, hod: null, final: 3 },
     t5: { submitted: true, nv: 4, lm1: 4, lm2: null, hod: null, final: 4 },
-    t6: { submitted: true, nv: 3.5, lm1: 3.5, lm2: null, hod: null, final: 3.5 },
+    t6: { submitted: false, nv: null, lm1: null, lm2: null, hod: null, final: null },
     t7: { submitted: true, nv: 4, lm1: 4, lm2: null, hod: null, final: 4 },
     t8: { submitted: true, nv: 4, lm1: 4, lm2: null, hod: null, final: 4 },
     t9: { submitted: true, nv: 3.5, lm1: 3.5, lm2: null, hod: null, final: 3.5 },
@@ -207,8 +213,9 @@
   };
 
   /* Người đăng nhập được ở thanh demo: đủ các cấp quản lý của 4 trainee có HOD là Nguyễn Linh Trang.
-     Đường Bội Hằng là Upper LM của 3 trainee (Đoàn Phương Linh có HOD khác), đúng theo bảng nguồn. */
-  var personas = ['phuong.nguyen56', 'trung.hoang3', 'toan.nguyen25', 'tuan.truong',
+     Đường Bội Hằng là Upper LM của 3 trainee (Đoàn Phương Linh có HOD khác), đúng theo bảng nguồn.
+     phu.tran3 (t8), phuong.tran23 (t6): QLTT của hai trainee không Tự đánh giá và thiếu mục tiêu. */
+  var personas = ['phuong.nguyen56', 'trung.hoang3', 'toan.nguyen25', 'tuan.truong', 'phu.tran3', 'phuong.tran23',
     'duong-boi-hang', 'nguyen-thi-tra', 'truong-viet-tuan', 'nguyen-khanh-toan', 'nguyen-linh-trang'];
 
   /* Thanh demo (chép cách của yer-demo.js, chị duyệt 13/12/2026).
@@ -238,13 +245,22 @@
       check: 'Box vàng có hướng dẫn (1) Performance, (2) Potential; chọn High, Mid, Low thì hiện định nghĩa; Kết quả tốt nghiệp tự tính, chọn kết quả khác thì phải ghi lý do.' },
     { id: 'lm03', sub: 'lm-in', persona: 'tuan.truong', date: '2027-02-10', emp: 't11',
       vi: 'Trainee không tự đánh giá, QLTT vẫn đánh giá',
-      check: 'Box vàng QLTT cần hoàn thành đánh giá, có dòng Nhân viên không Tự đánh giá trong thời hạn; QLTT đánh giá bình thường.' },
+      check: 'Box vàng có hướng dẫn đánh giá; dòng cuối ghi nhân viên không Tự đánh giá và quy trình sẽ dừng nếu QLTT không đánh giá trước hạn chót.' },
+    { id: 'lm06', sub: 'lm-in', persona: 'phu.tran3', date: '2027-02-10', emp: 't8',
+      vi: 'Trainee không tự đánh giá, thiếu Mục tiêu phát triển',
+      check: 'Box vàng ghi mục tiêu còn thiếu, chưa có ô chấm điểm và nút gửi. Bấm Danh sách mục tiêu, duyệt mục tiêu đang chờ rồi quay lại: box đổi sang hướng dẫn đánh giá.' },
+    { id: 'lm07', sub: 'lm-in', persona: 'phuong.tran23', date: '2027-02-10', emp: 't6',
+      vi: 'Trainee không tự đánh giá, chưa có mục tiêu nào',
+      check: 'Box vàng ghi thiếu cả Mục tiêu công việc và Mục tiêu phát triển; chưa có ô chấm điểm và nút gửi.' },
     { id: 'lm04', sub: 'lm-in', persona: 'toan.nguyen25', date: '2027-02-24', emp: 't4',
       vi: 'QLTT đã gửi, kết quả Not pass, còn hạn chỉnh sửa',
       check: 'Box xanh QLTT đã hoàn thành đánh giá, có thể chỉnh sửa tới hạn chót và nút Chỉnh sửa; các ô chỉ xem.' },
     { id: 'lm05', sub: 'lm-post', persona: 'trung.hoang3', date: '2027-03-03', emp: 't3',
       vi: 'Sau bước QLTT, chỉ xem',
       check: 'Box xanh đang chờ QL2 đánh giá; kết quả của QLTT chỉ còn để xem.' },
+    { id: 'lm08', sub: 'lm-post', persona: 'phu.tran3', date: '2027-03-03', emp: 't8',
+      vi: 'Trainee và QLTT đều không đánh giá: Dừng quy trình',
+      check: 'Box Dừng quy trình kèm lý do; mọi ô chỉ xem; Quản lý cấp 2 không đánh giá được.' },
     { id: 'lm2-01', sub: 'lm2-pre', persona: 'duong-boi-hang', date: '2027-02-24', emp: 't3',
       vi: 'QLTT đã gửi, QL2 chưa tới bước',
       check: 'Box xanh QLTT đã hoàn thành đánh giá; QL2 chỉ xem.' },

@@ -234,6 +234,29 @@
     save(data);
   }
 
+  /* ── Mục tiêu tối thiểu (chị chốt 25/12/2026, §3): 1 Mục tiêu công việc và 1 Mục tiêu phát triển đã duyệt ──
+     Mục tiêu đang chờ duyệt cũng tính là thiếu, cùng cách với YER. */
+  var GOAL_NAME = { what: 'Mục tiêu công việc', dev: 'Mục tiêu phát triển' };
+  function goalsOf(t, now) {
+    var ok = acts(t.id).goalApproved || {};
+    return t.goals.map(function (g) {
+      return g.status === 'pending' && ok[g.id] && (!now || ok[g.id] <= now) ? Object.assign({}, g, { status: 'approved' }) : g;
+    });
+  }
+  function approveGoal(tid, gid, now) {
+    var ok = Object.assign({}, acts(tid).goalApproved);
+    ok[gid] = now;
+    writeAct(tid, 'goalApproved', ok);
+  }
+  function missingGoals(p) {
+    return ['what', 'dev'].filter(function (type) {
+      return !p.t.goals.some(function (g) { return g.type === type && g.status === 'approved'; });
+    });
+  }
+  function missingGoalText(p) { return missingGoals(p).map(function (type) { return GOAL_NAME[type]; }).join(' và '); }
+  // Trainee không Tự đánh giá và còn thiếu mục tiêu: QLTT duyệt đủ mục tiêu rồi mới đánh giá được
+  function needGoals(p) { return p.noSelf && !p.lm && missingGoals(p).length > 0; }
+
   /* ── Hồ sơ của một trainee tại một ngày ───────────────── */
   function profile(tid, now) {
     var t = trainee(tid);
@@ -247,6 +270,8 @@
       var s = seed[level];
       return s && s.at <= now ? s : null;
     }
+    // Mục tiêu đã được QLTT duyệt trên demo (approveGoal) thì tính là đã duyệt từ ngày duyệt
+    t = Object.assign({}, t, { goals: goalsOf(t, now) });
     var p = { id: tid, t: t, now: now, self: pick('self'), lm: pick('lm'), lm2: pick('lm2') };
     /* HOD đánh giá ngoài hệ thống (chị chốt 18/12/2026): kết quả của HOD là bản TR upload thay HOD, chỉ tính khi TR manager đã duyệt */
     var up = mine.hodUpload || (D.hodUploads || {})[tid] || null;
@@ -257,6 +282,9 @@
     p.published = published(now);
     // Không có nộp trễ: hết bước Tự đánh giá mà chưa gửi thì là Không tự đánh giá, QLTT vẫn đánh giá (§3)
     p.noSelf = !p.self && stepState('self', now) === 'closed';
+    /* Dừng quy trình (chị chốt 25/12/2026, §3): trainee không Tự đánh giá và QLTT cũng không đánh giá tới hết hạn chót.
+       Trainee đã Tự đánh giá thì QLTT không đánh giá quy trình vẫn đi tiếp. */
+    p.stopped = p.noSelf && !p.lm && stepState('lm', now) === 'closed';
     var top = p.hod || p.lm2 || p.lm;
     p.finalLevel = p.hod ? 'hod' : p.lm2 ? 'lm2' : p.lm ? 'lm' : null;
     p.final = p.published ? resultOf(top) : null;
@@ -286,6 +314,7 @@
     function out(key, label) { return { key: key, label: label }; }
     var ph = p.phase;
     if (ph === 'not-open') return out('not-open', 'Chưa mở');
+    if (p.stopped) return out('stopped', 'Dừng quy trình');
     if (ph === 'publish') return out('published', 'Đã công bố kết quả');
     if (ph === 'self') return p.self ? out('self-done', 'NV đã tự đánh giá') : out('need-self', 'Chưa tự đánh giá');
     var s = step(ph);
@@ -310,7 +339,7 @@
   /* Bước tiếp theo của hồ sơ, cho box trạng thái TX-06 (statusBox, cùng cách Y.nextStep của YER):
      cấp đầu tiên chưa gửi mà bước của cấp đó chưa kết thúc; hết các cấp thì chờ công bố. Câu chữ cùng nhãn cột Trạng thái. */
   function nextStep(p) {
-    if (!p || p.published) return null;
+    if (!p || p.published || p.stopped) return null;
     for (var i = 0; i < ROLES.length; i++) {
       var r = ROLES[i];
       if (!p[r] && stepState(r, p.now) !== 'closed') {
@@ -326,10 +355,20 @@
      - vai đang tới lượt, chưa xong: việc cần làm và hạn chót (vàng, `guide` bật để màn dựng câu hướng dẫn đánh giá);
      - vai của bước đang mở đã gửi: `[Vai] đã hoàn thành đánh giá`, `Có thể chỉnh sửa tới …` (xanh, mọi người xem đều thấy);
      - còn lại: đang chờ ai, hạn chót; xanh nếu người xem đã xong việc của mình, chưa xong thì vàng.
-     Không nhắc bước đã qua, không ghi ngày gửi. Trả chữ thô, màn tự escape. */
+     Không nhắc bước đã qua, không ghi ngày gửi. Trả chữ thô, màn tự escape.
+     Trainee không Tự đánh giá, bước của QLTT (chị chốt 25/12/2026): còn thiếu mục tiêu thì `needGoals` bật, box chỉ ghi việc bổ sung và duyệt
+     mục tiêu; đủ mục tiêu thì box có hướng dẫn đánh giá. Cả hai đều có dòng báo trước quy trình sẽ dừng (`warn`). */
+  var STOP_WARN = 'Nếu QLTT không đánh giá trước hạn chót, quy trình Đánh giá cuối kỳ của nhân viên sẽ dừng trên hệ thống.';
   function due(key) { return '18:00 ngày ' + fmt(step(key).to); }
   function statusBox(viewer, p) {
-    var out = { tone: p[viewer] ? 'done' : 'wait', title: '', sub: [], guide: false, scores: true };
+    var out = { tone: p[viewer] ? 'done' : 'wait', title: '', sub: [], guide: false, scores: true, needGoals: false, warn: '' };
+    if (p.stopped) {
+      out.tone = 'wait';
+      out.scores = false;
+      out.title = 'Dừng quy trình Đánh giá cuối kỳ - không có kết quả trên hệ thống';
+      out.sub.push('Lý do: Nhân viên không Tự đánh giá và QLTT không đánh giá trước hạn chót ' + due('lm') + '.');
+      return out;
+    }
     if (p.published) {
       out.tone = 'done';
       out.title = 'Đã công bố kết quả Đánh giá cuối kỳ ' + (D.program || '');
@@ -371,10 +410,18 @@
       out.sub.push(ROLE_SAY[nx.key] + ' đánh giá từ ngày ' + fmt(step(nx.key).from));
     } else if (nx.key === viewer) {
       out.tone = 'act';
-      out.guide = true;
+      out.guide = !(viewer === 'lm' && needGoals(p));
       out.title = ROLE_SAY[viewer] + ' cần hoàn thành đánh giá - hạn chót ' + due(viewer);
-      out.sub.push('Sau khi gửi đánh giá, ' + ROLE_SAY[viewer] + ' có thể chỉnh sửa cho tới hạn chót.');
-      if (p.noSelf) out.sub.push('Nhân viên không Tự đánh giá trong thời hạn.');
+      if (!out.guide) {
+        out.needGoals = true;
+        out.scores = false; // Chưa có điểm nào
+        out.sub.push('Nhân viên không Tự đánh giá và đang thiếu ' + missingGoalText(p) + '.');
+        out.warn = STOP_WARN;
+      } else {
+        out.sub.push('Sau khi gửi đánh giá, ' + ROLE_SAY[viewer] + ' có thể chỉnh sửa cho tới hạn chót.');
+        // Chỉ bước QLTT: cấp sau thì QLTT đã đánh giá, hoặc quy trình đã dừng
+        if (viewer === 'lm' && p.noSelf) out.warn = 'Nhân viên không Tự đánh giá trong thời hạn. ' + STOP_WARN;
+      }
     } else {
       out.title = 'Đang chờ ' + ROLE_SAY[nx.key] + (nx.login ? ' (' + nx.login + ')' : '') + ' đánh giá - hạn chót ' + due(nx.key);
     }
@@ -382,20 +429,23 @@
   }
 
   /* Quyền sửa: chỉ trong timeline của chính vai, sửa nhiều lần tới hết hạn (giữ rule timeline của YER).
-     Cấp trước không đánh giá thì cấp sau vẫn đánh giá trong bước của mình (chị chốt 17/12/2026). */
+     Cấp trước không đánh giá thì cấp sau vẫn đánh giá trong bước của mình (chị chốt 17/12/2026), trừ hồ sơ đã dừng quy trình.
+     QLTT chưa đánh giá được khi trainee không Tự đánh giá và còn thiếu mục tiêu được duyệt (chị chốt 25/12/2026). */
   function canEdit(role, p) {
     // HOD đánh giá ngoài hệ thống: chức năng đánh giá của HOD luôn khóa (chị chốt 18/12/2026)
-    return role !== 'hod' && stepState(role, p.now) === 'open';
+    return role !== 'hod' && stepState(role, p.now) === 'open' && !p.stopped && !(role === 'lm' && needGoals(p));
   }
   function lockReason(role, p) {
     var s = step(role);
     var st = stepState(role, p.now);
+    if (p.stopped) return 'Quy trình Đánh giá cuối kỳ của nhân viên đã dừng trên hệ thống.';
     if (role === 'hod' && st !== 'future') {
       // Không nhắc các bước TR ở màn của Quản lý (chị chốt 18/12/2026)
       return p.hod ? 'Kết quả do TR upload thay HOD.' : p.published ? 'Không có kết quả của HOD.' : 'Chưa có kết quả của HOD.';
     }
     if (st === 'future') return 'Bước đánh giá của ' + ROLE_NAME[role] + ' mở từ ' + fmt(s.from) + '.';
     if (st === 'closed') return 'Bước đánh giá của ' + ROLE_NAME[role] + ' đã kết thúc lúc 18:00 ngày ' + fmt(s.to) + '.';
+    if (role === 'lm' && needGoals(p)) return 'Nhân viên đang thiếu ' + missingGoalText(p) + ' được duyệt.';
     return '';
   }
   // Màu trạng thái: hồng khi đang chờ đúng vai đang xem và vai đó làm được ngay; xanh khi đã công bố; còn lại xám
@@ -403,7 +453,8 @@
     var st = status(p).key;
     if (st === 'published') return 'completed';
     if (st === 'need-self') return 'incomplete';
-    if (st === 'wait-' + role && canEdit(role, p)) return 'incomplete';
+    // Còn thiếu mục tiêu vẫn là việc của QLTT (nhắc, duyệt mục tiêu)
+    if (st === 'wait-' + role && (canEdit(role, p) || (role === 'lm' && needGoals(p)))) return 'incomplete';
     return 'pending';
   }
   // Danh sách: việc của vai đang xem lên trước, rồi theo tên
@@ -478,7 +529,7 @@
         lvl: lvl === 'lm' ? 'lm1' : lvl,
         mgr: { name: lm.name || lm.login, login: lm.login || '', ini: initials(t.lm) },
         mgr2: { name: lm2.name || lm2.login, login: lm2.login || '', ini: initials(t.lm2) },
-        goals: t.goals
+        goals: goalsOf(t)
       };
     }).filter(Boolean);
   }
@@ -491,7 +542,7 @@
     step: step, stepState: stepState, stepDueText: stepDueText, phase: phase, published: published, fmt: fmt,
     trainee: trainee, manager: manager, personText: personText, initials: initials,
     session: session, setSession: setSession, acts: acts, saveEntry: saveEntry, logOf: logOf, atText: atText, clock: clock, saveDraft: saveDraft, draftOf: draftOf, resetTrainee: resetTrainee, resetAll: resetAll,
-    profile: profile, relation: relation, rolesOf: rolesOf, roster: roster,
+    profile: profile, missingGoals: missingGoals, missingGoalText: missingGoalText, needGoals: needGoals, approveGoal: approveGoal, relation: relation, rolesOf: rolesOf, roster: roster,
     status: status, nextStep: nextStep, statusBox: statusBox, statusTone: statusTone, rosterRank: rosterRank, canEdit: canEdit, lockReason: lockReason,
     missing: missing, asEmployees: asEmployees, canUpload: canUpload, trState: trState, trUpload: trUpload, trApprove: trApprove
   };

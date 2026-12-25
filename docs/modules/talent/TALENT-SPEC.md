@@ -25,6 +25,7 @@ Luật tính nằm ở `assets/talent-model.js`, dữ liệu ở `assets/talent-
 - Tab Mục tiêu và Giữa kỳ của TX-05, TX-06 dùng lại khuôn dữ liệu `PMS_EMPLOYEES`, `PMS_MYR` (thay bằng trainee của người đăng nhập
   qua `PMSTalent.asEmployees`). `yer-data.js` phải nạp trước khi thay vì nó đọc `PMS_EMPLOYEES` gốc. Nhãn tab Giữa kỳ cố định `Đã hoàn tất`.
 - Tab Danh sách mục tiêu của TX-06 dựng từ mục tiêu của trainee; nút mục tiêu ở TX-05 mở TX-06 tab này (không qua M-01b).
+  Mục tiêu `Chờ duyệt` có nút Duyệt cho QLTT tới hết hạn chót của QLTT (25/12/2026); duyệt ở TX-05 hay TX-06 đều lưu chung.
 - Thanh demo `assets/talent-demo.js` (ngoài phạm vi DS), chép cách của `yer-demo.js` (chị duyệt 13/12/2026), đi theo màn, lưu ở `pms.talent.v1`:
   - **TX-05** (như M-05): `Người đăng nhập` chia nhóm QLTT, QL2, HOD, mỗi dòng ghi người đó quản lý trainee nào
     (vd `Đường Bội Hằng (hang.duong) - QL2 của Nguyễn Trần Ngân Hà, Nguyễn Hoàng Sơn, Đoàn Phương Linh`); `Ngày hệ thống` (thanh kéo
@@ -38,7 +39,8 @@ Luật tính nằm ở `assets/talent-model.js`, dữ liệu ở `assets/talent-
     HOD chưa tới bước, HOD đánh giá ngoài hệ thống, chờ TR upload), thêm ca riêng: chờ TR duyệt (Trần Phú Khang), TR đã duyệt kết quả HOD
     có nhận xét (Nguyễn Trần Ngân Hà) và không có nhận xét (Lê Nam Tuyên), đã công bố (Nguyễn Trần Ngân Hà), trainee không tự đánh giá (Lê Nam Tuyên),
     QLTT và QL2 cho Not pass (Trần Phú Khang), Grade 2 (Nguyễn Trần Ngân Hà), QLTT chọn kết quả khác ma trận (Đoàn Phương Linh, `lm2-04`),
-    QLTT không đánh giá (Lê Tú Quyên, `lm2-05`).
+    QLTT không đánh giá (Lê Tú Quyên, `lm2-05`), trainee không tự đánh giá và thiếu Mục tiêu phát triển (Nguyễn Thị Thu Trang, `lm06`), chưa có mục tiêu nào
+    (Bùi Gia Nghi, `lm07`), Dừng quy trình (Nguyễn Thị Thu Trang, `lm08`).
   - Chuyển tình huống **giữ** dữ liệu đã nhập để thấy cấp sau nhận kết quả của cấp trước (bài chỉ hiện khi ngày gửi không sau ngày đang xem).
     `Làm lại tình huống` xóa thao tác trên trainee đang xem (`PMSTalent.resetTrainee`), `Đặt lại tất cả` xóa mọi thao tác.
   - `Ẩn (D)` hoặc phím D ẩn thanh; nút `Demo` ở góc phải mở lại. Nhóm nút nổi của TX-06 nằm trên thanh demo.
@@ -55,10 +57,18 @@ Luật tính nằm ở `assets/talent-model.js`, dữ liệu ở `assets/talent-
 | Công bố kết quả | 15/03 - 19/03/2027 |
 
 - **Không áp dụng nộp trễ**: trainee bắt buộc đúng hạn. Hết bước Tự đánh giá mà chưa gửi thì là `Không tự đánh giá`
-  (cột Điểm Perf. của NV ghi chữ này), phần của nhân viên khóa, QLTT vẫn đánh giá bình thường.
+  (cột Điểm Perf. của NV ghi chữ này), phần của nhân viên khóa, QLTT đánh giá tiếp theo điều kiện dưới đây.
+- **Trainee không Tự đánh giá, bước của QLTT** (chị chốt 25/12/2026):
+  - QLTT chỉ đánh giá được khi trainee có tối thiểu **1 Mục tiêu công việc và 1 Mục tiêu phát triển đã duyệt**; mục tiêu đang chờ duyệt cũng tính là
+    thiếu (`missingGoals`, `needGoals`). Thiếu thì phần đánh giá khóa, không có nút Lưu nháp, Gửi đánh giá; QLTT nhắc nhân viên bổ sung rồi duyệt
+    mục tiêu, duyệt đủ thì mở ngay (`approveGoal`).
+  - **Dừng quy trình** (`p.stopped`): trainee không Tự đánh giá **và** QLTT cũng không đánh giá tới hết hạn chót của QLTT, dù đủ hay thiếu mục tiêu.
+    Không có kết quả trên hệ thống, QL2 không đánh giá được.
+  - Trainee **đã** Tự đánh giá thì quy trình luôn đi tiếp, kể cả khi QLTT không đánh giá (rule dưới).
 - Giữ rule timeline của YER: mỗi vai chỉ đánh giá và chỉnh sửa trong timeline của mình, sửa nhiều lần tới hết hạn.
   Cấp trước không đánh giá trong thời hạn thì cấp sau **vẫn đánh giá được** trong bước của mình (chị chốt 17/12/2026, áp dụng khi QLTT không đánh
   giá, thay rule cũ chỉ mở khi có bài của QLTT); ô của cấp không đánh giá để `—`, kết quả cuối lấy cấp cao nhất đã đánh giá (§5).
+  Trừ hồ sơ đã Dừng quy trình.
 - **HOD đánh giá ngoài hệ thống** (chị chốt 18/12/2026): chức năng đánh giá của HOD trên hệ thống luôn khóa (`canEdit` của HOD là false), HOD
   chỉ xem. HOD đánh giá Overall Performance, Overall Potential, kết quả tốt nghiệp, nhận xét chung không bắt buộc; TR upload thay HOD sau hạn
   chót (§11). Kết quả của HOD chỉ có khi TR manager đã duyệt (`p.hod` lấy từ `p.hodUpload` đã duyệt). QLTT bắt buộc đánh giá chi tiết và nhận
@@ -122,12 +132,12 @@ Luật tính nằm ở `assets/talent-model.js`, dữ liệu ở `assets/talent-
 ## 7. Trạng thái và quyền
 
 - Trạng thái: `Chưa mở`, `Chưa tự đánh giá`, `NV đã tự đánh giá`, `Chờ QLTT đánh giá`, `QLTT đã đánh giá`, `Chờ QL2 đánh giá`,
-  `QL2 đã đánh giá`, `Chờ HOD đánh giá` (từ khi mở bước HOD tới khi có kết quả HOD đã duyệt), `Chờ công bố kết quả`, `Đã công bố kết quả`
-  (`PMSTalent.status`). Các bước TR upload, TR duyệt là việc vận hành, không hiện trên màn của Quản lý (chị chốt 18/12/2026); trạng thái riêng
+  `QL2 đã đánh giá`, `Chờ HOD đánh giá` (từ khi mở bước HOD tới khi có kết quả HOD đã duyệt), `Chờ công bố kết quả`, `Đã công bố kết quả`,
+  `Dừng quy trình` (chip xám, giữ cả khi đã công bố, chị chốt 25/12/2026) (`PMSTalent.status`). Các bước TR upload, TR duyệt là việc vận hành, không hiện trên màn của Quản lý (chị chốt 18/12/2026); trạng thái riêng
   của TR nằm ở TX-08 (§11).
 - Tên vai (chị góp ý 18/12/2026): trong câu chữ (box trạng thái, câu hướng dẫn, popup, toast, lịch sử) viết đủ `Quản lý cấp 2`
   (`PMSTalent.ROLE_SAY`); `QL2` chỉ dùng ở tên cột, nhãn ngắn và chip trạng thái (`ROLE_SHORT`).
-- Màu (`PMSTalent.statusTone`): hồng khi chờ đúng vai đang xem và vai đó làm được ngay (và `Chưa tự đánh giá`), xanh khi đã công bố, còn lại xám.
+- Màu (`PMSTalent.statusTone`): hồng khi chờ đúng vai đang xem và vai đó làm được ngay (và `Chưa tự đánh giá`; QLTT còn phải duyệt mục tiêu thì vẫn hồng), xanh khi đã công bố, còn lại xám.
 - Danh sách xếp việc của vai đang xem lên trước, rồi theo tên.
 - QL2 có **hai cách đánh giá** (chị yêu cầu 13/12/2026; HOD không còn đánh giá trên hệ thống từ 18/12/2026), cùng luật và cùng nơi lưu:
   1. **Trên lưới TX-05**: bấm ô kết quả của chính vai, mở popup đánh giá (§8.1).
@@ -207,7 +217,10 @@ Thứ tự từ trên xuống:
    | Thời điểm | Màu | Tiêu đề | Dòng dưới |
    |---|---|---|---|
    | Nhân viên chưa Tự đánh giá | vàng | `Nhân viên chưa Tự đánh giá - hạn chót 18:00 ngày …` | không có, không có tầng điểm |
-   | Trong bước của vai đang xem, chưa gửi | vàng | `QLTT (QL2, HOD) cần hoàn thành đánh giá - hạn chót 18:00 ngày …` | `Sau khi gửi đánh giá, [Vai] có thể chỉnh sửa cho tới hạn chót.`; `Nhân viên không Tự đánh giá trong thời hạn.` (nếu có); hướng dẫn đánh giá |
+   | Trong bước của vai đang xem, chưa gửi | vàng | `QLTT (QL2, HOD) cần hoàn thành đánh giá - hạn chót 18:00 ngày …` | `Sau khi gửi đánh giá, [Vai] có thể chỉnh sửa cho tới hạn chót.`; hướng dẫn đánh giá |
+   | Bước QLTT, trainee không Tự đánh giá, đủ mục tiêu (chị duyệt 25/12/2026) | vàng | như trên | như trên, thêm gạch đầu dòng cuối `Nhân viên không Tự đánh giá trong thời hạn. Nếu QLTT không đánh giá trước hạn chót, quy trình Đánh giá cuối kỳ của nhân viên sẽ dừng trên hệ thống.` |
+   | Bước QLTT, trainee không Tự đánh giá, thiếu mục tiêu (chị duyệt 25/12/2026) | vàng | như trên | `Nhân viên không Tự đánh giá và đang thiếu **[mục tiêu còn thiếu]**.`; ba gạch đầu dòng ở dưới; không có tầng điểm |
+   | Dừng quy trình, mọi vai | vàng | `Dừng quy trình Đánh giá cuối kỳ - không có kết quả trên hệ thống` | `Lý do: Nhân viên không Tự đánh giá và QLTT không đánh giá trước hạn chót 18:00 ngày ….`; không có tầng điểm |
    | Vai của bước đang mở đã gửi | xanh, mọi người xem | `[Vai] đã hoàn thành đánh giá`, `Nhân viên đã hoàn thành Tự đánh giá` | `[Vai] có thể chỉnh sửa tới 18:00 ngày …` (câu có chủ ngữ, chị góp ý 18/12/2026); chính vai đó có nút `Chỉnh sửa` nền hồng và icon Lịch sử chỉnh sửa |
    | Bước HOD, tới khi có kết quả HOD đã duyệt | vàng với HOD (tới khi có kết quả), với vai khác xanh nếu đã xong việc của mình | `Đang chờ HOD (domain) đánh giá - hạn chót 18:00 ngày …` | không có (không nhắc bước TR upload, TR duyệt, chị chốt 18/12/2026) |
    | Chờ vai khác | xanh nếu người xem đã xong việc của mình, chưa thì vàng | `Đang chờ [Vai] (domain) đánh giá - hạn chót …`; hết bước HOD `Đang chờ công bố kết quả - ngày …` | không có |
@@ -215,6 +228,10 @@ Thứ tự từ trên xuống:
    | Đang chỉnh sửa bản đã gửi | vàng | `[Vai] đang chỉnh sửa đánh giá - lưu thay đổi trước 18:00 ngày …` | `Các cấp quản lý khác đang thấy bản gửi lúc hh:mm ngày … cho tới khi [Vai] lưu thay đổi.` (mốc gửi có giờ, `PMSTalent.atText`, chị góp ý 18/12/2026) |
    | Đã công bố | xanh | `Đã công bố kết quả Đánh giá cuối kỳ MoMo Talent 2026` | `Ngày công bố: …` |
 
+   - **Thiếu mục tiêu** (chị duyệt 25/12/2026): thay hướng dẫn đánh giá bằng ba gạch đầu dòng, chữ gạch chân là liên kết hồng: `QLTT nhắc nhân viên bổ sung
+     mục tiêu và duyệt tại tab Danh sách mục tiêu.` (mở tab mục tiêu); `Sau khi duyệt mục tiêu, QLTT đánh giá Performance, Potential và gửi kết quả.`;
+     `Nếu QLTT không đánh giá trước hạn chót, quy trình Đánh giá cuối kỳ của nhân viên sẽ dừng trên hệ thống.` Nhóm mục tiêu chưa có mục tiêu được
+     duyệt vẫn giữ khối, thân bảng một dòng xám `Chưa có mục tiêu … nào được Quản lý trực tiếp duyệt.` như M-06 YER.
    - **Hướng dẫn đánh giá** (chị chốt 17/12/2026), chỉ khi tới lượt vai đó, hai gạch đầu dòng viết thành câu, chữ gạch chân là liên kết cuộn tới
      đúng phần (`data-jump`):
      - Dòng 1, mọi vai cùng chữ (chị góp ý 18/12/2026): `Đánh giá tốt nghiệp cho trainee gồm (1) Đánh giá Performance và (2) Đánh giá Potential.`

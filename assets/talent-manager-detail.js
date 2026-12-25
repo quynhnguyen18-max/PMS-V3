@@ -120,6 +120,12 @@
         esc(T.ROLE_SAY[role]) + ' có thể chọn kết quả tốt nghiệp khác và ghi lý do.'
     ];
   }
+  /* Trainee không Tự đánh giá và còn thiếu mục tiêu (chị duyệt 25/12/2026): việc cần làm theo thứ tự thời gian, Performance và Potential là liên kết
+     nổi bật như hướng dẫn đánh giá; hướng dẫn đầy đủ hiện khi QLTT duyệt đủ mục tiêu */
+  function goalSteps() {
+    return ['QLTT nhắc nhân viên bổ sung mục tiêu và duyệt tại tab <a href="#" class="yer-note-link" data-go-goals="1">Danh sách mục tiêu</a>.',
+      'Sau khi duyệt mục tiêu, QLTT ' + jump('tx-sec-perf', 'đánh giá Performance') + ', ' + jump('tx-sec-pot', 'Potential') + ' và gửi kết quả.'];
+  }
   function noteList(items) {
     return '<div class="yer-sb-grp"><ul class="yer-note-list"><li>' + items.join('</li><li>') + '</li></ul></div>';
   }
@@ -133,7 +139,7 @@
     function vals(e) {
       var r = T.resultOf(e) || {};
       var out = [['Điểm toàn diện', r.perf == null ? '' : String(r.perf)]];
-      if (role === 'lm') out.push([T.CRITERIA.la.name, e.la ? T.LEVEL_LABEL[e.la] : ''], [T.CRITERIA.asp.name, e.asp ? T.LEVEL_LABEL[e.asp] : '']);
+      if (role === 'lm') out.push([T.critName('la'), e.la ? T.LEVEL_LABEL[e.la] : ''], [T.critName('asp'), e.asp ? T.LEVEL_LABEL[e.asp] : '']);
       out.push(['Overall Potential', r.pot ? T.LEVEL_LABEL[r.pot] : ''], ['Kết quả tốt nghiệp', r.grad ? T.GRAD[r.grad].label : '']);
       return out;
     }
@@ -163,9 +169,12 @@
         more: [noteList(['Các cấp quản lý khác đang thấy bản gửi <strong>' + T.atText(p[role]) + '</strong> cho tới khi ' + esc(R) + ' lưu thay đổi.'])] });
     }
     var b = T.statusBox(role, p);
+    var list = b.needGoals ? goalSteps() : b.guide && formOpen(p) ? guideItems() : [];
+    if (b.warn) list = list.concat(esc(b.warn));
+    function subHtml(x) { return b.needGoals ? esc(x).replace(/Mục tiêu (công việc|phát triển)/g, '<strong>$&</strong>') : boldDue(x); }
     return U.banner({ cls: 'tx-banner', tone: b.tone, icon: b.tone === 'done' ? 'bx-check-circle' : 'bx-time-five', title: esc(b.title),
-      sub: b.sub.map(function (x) { return '<div>' + boldDue(x) + '</div>'; }).join(''),
-      right: b.scores ? bannerRight(p) : '', more: b.guide && formOpen(p) ? [noteList(guideItems())] : [] });
+      sub: b.sub.map(function (x) { return '<div>' + subHtml(x) + '</div>'; }).join(''),
+      right: b.scores ? bannerRight(p) : '', more: list.length ? [noteList(list)] : [] });
   }
 
   function zoneHd(no, title, id, tip) {
@@ -200,6 +209,9 @@
         '<td class="ql-cell"' + (isLm && open ? ' data-miss="' + (type === 'how' ? 'how' : 'goals') + '"' : '') + '>' +
           ratingSlot('lm:' + r.key, r.mgr == null ? null : r.mgr, { readonly: !(isLm && open) }) + '</td></tr>';
     }).join('');
+    // Nhóm chưa có mục tiêu được duyệt: giữ khối, thân bảng một dòng xám mờ như M-06 YER
+    if (!rows.length) body = '<tr class="g-none-row"><td colspan="' + (type === 'what' ? 6 : 5) + '"><div class="g-none">Chưa có ' +
+      TYPE[type].name.toLowerCase() + ' nào được Quản lý trực tiếp duyệt.</div></td></tr>';
     var selfCm = (selfS.comments || {})[type] || '';
     var lmCm = (lmE.comments || {})[type] || '';
     return '<div class="rv-section"><div class="rv-section-hd"><i class="bx ' + TYPE[type].icon + '"></i><span class="rv-type">' + TYPE[type].name + '</span></div>' +
@@ -499,6 +511,9 @@
         rerender();
       });
     });
+    root.querySelectorAll('[data-go-goals]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); window.switchMainTab(0); window.scrollTo({ top: 0 }); });
+    });
     root.querySelectorAll('[data-jump]').forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
@@ -602,24 +617,41 @@
       if (el('cnt-' + type)) el('cnt-' + type).textContent = items.length;
       if (!list) return;
       list.innerHTML = items.map(function (g) {
-        return '<div class="goal-item" id="' + esc(g.id) + '" data-status="approved" data-eval="none" data-result="' + esc(g.result) + '" onclick="openDetail(this)">' +
-          '<div class="gi-body"><div class="gi-title">' + esc(g.title) + '</div><div class="gi-meta"><span class="badge b-ok">Đã duyệt</span>' +
+        // Mục tiêu chờ duyệt: QLTT duyệt ngay tại tab này tới hết hạn chót của QLTT (chị chốt 25/12/2026); data-recall-locked bỏ nút Thu hồi của nhân viên
+        var pend = g.status === 'pending', can = pend && role === 'lm' && T.stepState('lm', ses.date) !== 'closed';
+        return '<div class="goal-item" id="' + esc(g.id) + '" data-status="' + g.status + '"' + (pend ? ' data-recall-locked="1"' : '') + ' data-eval="none" data-result="' + esc(g.result) + '" onclick="openDetail(this)">' +
+          '<div class="gi-body"><div class="gi-title">' + esc(g.title) + '</div><div class="gi-meta">' + goalBadge(g) +
           (g.prio ? '<span class="prio prio-' + g.prio + '">' + PRIO[g.prio] + '</span>' : '') + '<span class="gi-date">' + esc(g.s + ' – ' + g.e) + '</span></div>' +
-          '<div class="gi-actions"><button class="gi-act" data-tip="Xem chi tiết" onmouseenter="showTip(this)" onmouseleave="hideTip()" onclick="event.stopPropagation();openDetail(this.closest(\'.goal-item\'))"><i class="bx bx-show"></i></button></div></div></div>';
+          '<div class="gi-actions"' + (can ? ' style="display:flex"' : '') + '>' +
+          (can ? '<button class="gi-act accent" aria-label="Duyệt" data-tip="Duyệt" onmouseenter="showTip(this)" onmouseleave="hideTip()" onclick="event.stopPropagation();hideTip();PMSTalentDetail.approve(\'' + esc(g.id) + '\')"><i class="bx bx-check-circle"></i></button>' : '') +
+          '<button class="gi-act" data-tip="Xem chi tiết" onmouseenter="showTip(this)" onmouseleave="hideTip()" onclick="event.stopPropagation();openDetail(this.closest(\'.goal-item\'))"><i class="bx bx-show"></i></button></div></div></div>';
       }).join('');
     });
     var tbody = document.querySelector('#view-table tbody');
     if (tbody) {
       tbody.innerHTML = goals.map(function (g) {
-        return '<tr class="gt-row" data-status="approved"><td class="gt-cb-td"></td><td><span class="gt-type"><i class="bx ' + TYPE[g.type].icon + '"></i> ' +
+        return '<tr class="gt-row" data-status="' + g.status + '"><td class="gt-cb-td"></td><td><span class="gt-type"><i class="bx ' + TYPE[g.type].icon + '"></i> ' +
           (g.type === 'what' ? 'Công việc' : 'Phát triển') + '</span></td><td class="gt-name">' + esc(g.title) + '</td><td><div class="gt-result">' + esc(g.result) + '</div></td>' +
           '<td>' + (g.prio ? '<span class="prio prio-' + g.prio + '">' + PRIO[g.prio] + '</span>' : '') + '</td><td>' + esc(g.s + ' – ' + g.e) + '</td>' +
-          '<td><span class="badge b-ok">Đã duyệt</span></td><td></td></tr>';
+          '<td>' + goalBadge(g) + '</td><td></td></tr>';
       }).join('');
     }
     var cnt = document.querySelector('.tabs .tab-btn .tab-cnt');
     if (cnt) cnt.textContent = goals.length;
     if (typeof window.renderSummary === 'function') window.renderSummary();
+    if (typeof window.renderColEmpty === 'function') window.renderColEmpty();
+  }
+  // Cùng nhãn trạng thái mục tiêu với tab Mục tiêu của TX-05 (badgeSt)
+  function goalBadge(g) {
+    return g.status === 'pending' ? '<span class="badge b-action">Chờ duyệt</span>' : '<span class="badge b-ok">Đã duyệt</span>';
+  }
+  // QLTT duyệt mục tiêu: đủ mục tiêu tối thiểu thì tab Đánh giá cuối kỳ mở phần chấm điểm và box đổi sang hướng dẫn đánh giá
+  function approveGoal(gid) {
+    T.approveGoal(tid, gid, ses.date);
+    draft = null;
+    renderGoalsTab(T.profile(tid, ses.date));
+    render();
+    U.toast('Đã duyệt mục tiêu');
   }
 
   function injectCss() {
@@ -630,6 +662,8 @@
       '#tx-detail-root .tx-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}' +
       '#tx-detail-root .tx-nav-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}' +
       '#tx-detail-root .tx-banner{margin-bottom:14px}' +
+      '#tx-detail-root .rv-grid .g-none-row td{padding:16px 12px}' +
+      '#tx-detail-root .g-none{text-align:center;font-size:12.5px;color:var(--z400);font-style:italic}' +
       // Banner hai tầng: tầng trên tiêu đề, ngày gửi, nút Chỉnh sửa; tầng dưới Perf NV, kết quả của vai, kết quả cuối (13/12/2026)
       '.tx-banner .sb-actions{order:2}' +
       '.tx-banner .tx-sb-wrap{order:4;flex:0 0 calc(100% - 50px);margin:10px 0 0 50px;padding-top:9px;border-top:1px dashed var(--ok-bd);' +
@@ -801,7 +835,7 @@
     window.switchMainTab(tab === 'goals' ? 0 : tab === 'myr' ? 1 : 2, true);
     render();
   }
-  window.PMSTalentDetail = { render: render };
+  window.PMSTalentDetail = { render: render, approve: approveGoal };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

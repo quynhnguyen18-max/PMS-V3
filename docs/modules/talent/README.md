@@ -16,7 +16,7 @@ tab Mục tiêu hoặc Giữa năm ở M-05, M-06 thì cân nhắc sửa theo �
 
 ## File dùng chung trong module
 
-- `assets/talent-data.js`: 11 trainee, LM, Upper LM, HOD, mục tiêu, bài đánh giá mẫu, kết quả giữa kỳ, lịch, người đăng nhập, nhóm và 18 tình huống TX-06 của thanh demo.
+- `assets/talent-data.js`: 11 trainee, LM, Upper LM, HOD, mục tiêu, bài đánh giá mẫu, kết quả giữa kỳ, lịch, người đăng nhập, nhóm và 21 tình huống TX-06 của thanh demo.
 - `assets/talent-model.js` (`PMSTalent`): mọi luật trong TALENT-SPEC, màn chỉ render.
 - `assets/talent-ui.js` (`PMSTalentUi`): mảnh giao diện chung của popup TX-05 và TX-06: định nghĩa mức High, Mid, Low, ⓘ hai ma trận, ô chọn kết quả tốt nghiệp.
 - `assets/talent-tr.js`: màn TX-08 (TR upload, duyệt kết quả của HOD).
@@ -59,3 +59,5 @@ theo vai và ngày, tình huống thanh demo. `assets/tokens.test.js` quét TX-0
 - [x] **Góp ý TX-08 18/12/2026:** bộ lọc năm ô, bỏ hai cột kết quả QLTT, QL2, nút Duyệt có chữ, popup xem chi tiết ba cột (TALENT-SPEC §11).
 - [x] **Định nghĩa mới 23/12/2026:** cập nhật định nghĩa Potential theo tài liệu bản Finalized; giữ tên kết quả, tên Overall Potential và
   bảng ma trận kết quả tốt nghiệp như cũ (TALENT-SPEC §4, §5).
+- [x] **Trainee không Tự đánh giá 25/12/2026:** QLTT chỉ đánh giá khi trainee đủ mục tiêu tối thiểu được duyệt; Dừng quy trình khi QLTT cũng không
+  đánh giá; box trạng thái mới, duyệt mục tiêu ở TX-06, tình huống `lm06`, `lm07`, `lm08` (TALENT-SPEC §2, §3, §7, §9).
