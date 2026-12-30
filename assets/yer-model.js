@@ -239,13 +239,17 @@
        sentAt     ngày nhân viên gửi Quản lý trực tiếp duyệt (tạo mới, hoặc sửa xong và gửi lại)
        approvedAt ngày Quản lý trực tiếp duyệt (trong timeline QLTT); chưa tới ngày này thì `pending`
        updateAt   ngày Quản lý trực tiếp bấm `Yêu cầu cập nhật` một mục tiêu đã duyệt; từ ngày đó tới sentAt là `update`
+       recallAt   ngày nhân viên thu hồi một mục tiêu đã duyệt (§8.4, 30/12/2026); trạng thái như updateAt
      Cùng id với mục tiêu sẵn có thì thay mục tiêu đó (sửa sau khi QLTT yêu cầu cập nhật), khác id là mục tiêu mới.
-     Mọi lần gửi duyệt sau hạn Tự đánh giá là **Mục tiêu nộp trễ** (`late`), kể cả mục tiêu cũ sửa và gửi lại. */
-  function goalsAt(emp, seed, now) {
+     Mọi lần gửi duyệt sau hạn Tự đánh giá là **Mục tiêu nộp trễ** (`late`), kể cả mục tiêu cũ sửa và gửi lại.
+     acts.goalEvents.items: thao tác thật trên prototype, xếp theo thứ tự bấm:
+       { id, op: 'draft' | 'send' | 'recall' | 'approve' | 'update' | 'reject', at, time, seq, goal: { type, title, result, prio, s, e }, wasApproved } */
+  function goalsAt(emp, seed, now, acts) {
     var deadline = step('self').to;
     var list = (emp.goals || []).map(function (g) { return Object.assign({}, g); });
     (seed.goalEvents || []).forEach(function (ev) {
-      var started = (ev.updateAt && cmp(now, ev.updateAt) >= 0) || (ev.sentAt && cmp(now, ev.sentAt) >= 0);
+      var pulled = ev.recallAt || ev.updateAt;
+      var started = (pulled && cmp(now, pulled) >= 0) || (ev.sentAt && cmp(now, ev.sentAt) >= 0);
       if (!started) return;
       var status = ev.sentAt && cmp(now, ev.sentAt) >= 0
         ? (ev.approvedAt && cmp(now, ev.approvedAt) >= 0 ? 'approved' : 'pending')
@@ -257,12 +261,63 @@
         sentAt: sent ? ev.sentAt : null,
         approvedAt: status === 'approved' ? ev.approvedAt : null
       });
-      delete goal.updateAt;
+      delete goal.updateAt; delete goal.recallAt;
       var at = -1;
       list.forEach(function (g, i) { if (g.id === ev.id) at = i; });
       if (at >= 0) list[at] = Object.assign({}, list[at], goal); else list.push(goal);
     });
+    goalOps(acts, now).forEach(function (op) {
+      var g = list.filter(function (x) { return x.id === op.id; })[0];
+      if (!g) {
+        if (op.op !== 'draft' && op.op !== 'send') return;
+        g = { id: op.id, comments: [] };
+        list.push(g);
+      }
+      if (op.goal) Object.assign(g, op.goal);
+      if (op.op === 'send') { g.status = 'pending'; g.sentAt = op.at; g.approvedAt = null; g.late = cmp(op.at, deadline) > 0; return; }
+      if (op.op === 'approve') { g.status = 'approved'; g.approvedAt = op.at; return; }
+      // Thu hồi mục tiêu chờ duyệt thì về Nháp, mục tiêu đã duyệt thì về Cần cập nhật (GOAL-SPEC GS-26)
+      g.status = op.op === 'recall' ? (op.wasApproved ? 'update' : 'draft') : op.op === 'update' ? 'update' : op.op === 'reject' ? 'rejected' : 'draft';
+      g.sentAt = null; g.approvedAt = null; g.late = false;
+    });
     return list;
+  }
+  function goalOps(acts, now) {
+    return ((acts && acts.goalEvents && acts.goalEvents.items) || []).filter(function (o) { return o && o.at && cmp(now, o.at) >= 0; });
+  }
+
+  /* ── Bản Tự đánh giá đã gửi hết hiệu lực vì mục tiêu thay đổi (§8.4, chị chốt 30/12/2026) ──
+     Trong hạn Tự đánh giá, sau lần gửi: một mục tiêu đã duyệt bị thu hồi (hoặc QLTT yêu cầu cập nhật), hay một mục tiêu mới được
+     QLTT duyệt, thì bản đã gửi không còn được ghi nhận; hồ sơ về `Chưa tự đánh giá` cho tới khi nhân viên gửi lại. Mục tiêu mới chỉ mới
+     gửi duyệt thì chưa đổi gì. Thay đổi sau hạn không làm mất hiệu lực (khi đó mục tiêu đã khóa, §27.1).
+     Thứ tự trong cùng một ngày: seq (thao tác trên prototype) rồi tới giờ (dữ liệu mẫu). */
+  function isAfter(a, b) {
+    var c = cmp(a.at, b.at);
+    if (c) return c > 0;
+    if ((a.seq || 0) !== (b.seq || 0)) return (a.seq || 0) > (b.seq || 0);
+    return String(a.time || '') >= String(b.time || '');
+  }
+  function goalChanges(emp, seed, acts, now) {
+    var out = [], deadline = step('self').to;
+    function add(kind, ev, at, time, seq) {
+      if (at && cmp(now, at) >= 0 && cmp(at, deadline) <= 0) out.push({ kind: kind, id: ev.id, at: at, time: time || null, seq: seq || 0 });
+    }
+    (seed.goalEvents || []).forEach(function (ev) {
+      add('recall', ev, ev.recallAt, ev.recallTime);
+      add('update', ev, ev.updateAt, ev.updateTime);
+      add('approve', ev, ev.approvedAt, ev.approvedTime);
+    });
+    goalOps(acts, now).forEach(function (o) {
+      if (o.op === 'approve') add('approve', o, o.at, o.time, o.seq);
+      else if ((o.op === 'recall' || o.op === 'update') && o.wasApproved) add(o.op, o, o.at, o.time, o.seq);
+    });
+    return out.sort(function (a, b) { return isAfter(a, b) ? 1 : -1; });
+  }
+  // sub: { at, time, seq } của một lần gửi. Trả các thay đổi làm bản đó hết hiệu lực, không có thì null
+  function voidOf(sub, changes) {
+    if (!sub || !sub.at || cmp(sub.at, step('self').to) > 0) return null;
+    var list = changes.filter(function (c) { return isAfter(c, sub); });
+    return list.length ? list : null;
   }
 
   /* ── Hồ sơ đầy đủ tại một thời điểm ─────────────────────── */
@@ -275,7 +330,9 @@
     var seed = (window.PMS_YER || {})[empId] || {};
     var acts = (window.PMSStore && window.PMSStore.acts(empId)) || {};
 
-    var self = merge(seed.self, acts.self);
+    /* Hồ sơ gửi nhiều lần mà bản trước đã hết hiệu lực (§8.4): seed.selfVersions là các bản theo thứ tự gửi, lấy bản gần nhất tính tới ngày xem */
+    var seedSelf = (seed.selfVersions || []).filter(function (v) { return cmp(now, v.at) >= 0; }).pop() || seed.self;
+    var self = merge(seedSelf, acts.self);
     var lm = merge(seed.lm, acts.lm);
     var lm2 = merge(seed.lm2, acts.lm2);
     var hod = merge(seed.hod, acts.hod);
@@ -287,7 +344,7 @@
 
     // Mục tiêu QLTT thêm cho nhân viên thai sản (§33): { id, type, title, result, prio, s, e, at, time, via, by }
     var lmGoals = ((acts.lmGoals || {}).items || []).filter(function (g) { return g && g.at && cmp(now, g.at) >= 0; });
-    var goals = goalsAt(emp, seed, now);
+    var goals = goalsAt(emp, seed, now, acts);
     var elig = eligibility(emp, hr, seed, acts, lmGoals, goals);
     var cycleOpen = step('self').from;
     var maternity = !!(hr.maternityFrom && cmp(cycleOpen, hr.maternityFrom) >= 0 &&
@@ -296,7 +353,22 @@
     var resignFrom = hr.resignFrom || emp.resignFrom || null;
     var resigned = !!(emp.resigned || (resignFrom && cmp(now, resignFrom) >= 0));
 
-    var selfDone = happened(self);
+    // Bản đã gửi hết hiệu lực vì mục tiêu đổi trong hạn (§8.4): từ đây hồ sơ tính như chưa gửi, bản cũ chỉ còn ở voidedSelf và Lịch sử chỉnh sửa
+    var changes = goalChanges(emp, seed, acts, now);
+    var selfSent = happened(self);
+    var selfTime = self && self.time;
+    if (selfSent && !selfTime) ((acts.selfLog && acts.selfLog.items) || []).concat(seed.selfLog || []).forEach(function (it) {
+      if ((it.type === 'submit' || it.type === 'resubmit') && it.at === self.at && !selfTime) selfTime = it.time;
+    });
+    var voidList = selfSent ? voidOf({ at: self.at, time: selfTime, seq: self.seq }, changes) : null;
+    var selfDone = selfSent && !voidList;
+    var voided = voidList ? { at: self.at, time: selfTime || null, content: self, changes: voidList,
+      recalled: voidList.filter(function (c) { return c.kind === 'recall'; }).length > 0,
+      updated: voidList.filter(function (c) { return c.kind === 'update'; }).length > 0,
+      // Mục tiêu đang được duyệt mà bản cũ chưa có điểm, hoặc đã thu hồi rồi được duyệt lại (kể cả duyệt trong lúc nộp trễ): cần đánh giá
+      added: goals.filter(function (g) {
+        return g.status === 'approved' && ((self.goalScores || {})[g.id] == null || voidList.some(function (c) { return c.id === g.id; }));
+      }) } : null;
     var lmDone = happened(lm);
     var lm2Done = happened(lm2);
     var hodDone = happened(hod);
@@ -352,10 +424,17 @@
     var log = (seed.selfLog || []).concat((acts.selfLog && acts.selfLog.items) || [])
       .filter(function (it) { return it && it.at && cmp(now, it.at) >= 0; });
     // Dòng suy ra lấy luôn giờ gửi của bản đã gửi: lịch sử lần gửi nào cũng có giờ (§8.2)
-    if (!log.length && selfDone) {
+    if (!log.length && selfSent) {
       log = [{ type: 'submit', at: self.at, time: self.time || null,
         overall: self.overall ? self.overall.score : null }];
     }
+    // Lần gửi nào hết hiệu lực vì mục tiêu đổi thì gắn cờ voided cho Lịch sử chỉnh sửa (§8.2, §8.4)
+    log = log.map(function (it, i) {
+      if (it.type !== 'submit' && it.type !== 'resubmit') return it;
+      var nextSub = log.slice(i + 1).filter(function (x) { return x.type === 'submit' || x.type === 'resubmit'; })[0];
+      var vs = voidOf(it, changes);
+      return vs && (!nextSub || isAfter(nextSub, vs[0])) ? Object.assign({}, it, { voided: vs[0] }) : it;
+    });
     if (selfDone && editAct && !selfOpenNow) {
       log.push({ type: 'expired', at: step('self').to, time: '18:00', keptAt: self.at });
     }
@@ -396,6 +475,11 @@
         .reduce(function (m, c) { m[c.role] = c; return m; }, {}),
       stopped: stopped,
       self: selfDone ? self : null,
+      // Bản đã gửi trong hạn nhưng không còn được ghi nhận vì mục tiêu thay đổi (§8.4): { at, time, content, changes, recalled, updated, added }
+      voidedSelf: voided,
+      goalsTouched: goalOps(acts, now).length > 0 || (seed.goalEvents || []).some(function (ev) {
+        return [ev.recallAt, ev.updateAt, ev.sentAt].some(function (d) { return d && cmp(now, d) >= 0; });
+      }),
       selfEditing: selfEditing,
       selfLog: log,
       selfRequired: !maternity,
@@ -638,21 +722,54 @@
   }
   /* ── Nhân viên trễ hạn Tự đánh giá (§27.1, chốt 07/10/2026) ──
      Quá hạn Tự đánh giá mà chưa gửi trước hạn: còn trong bốn lần nhắc, đã nộp bổ sung, hay đã hết các lần nhắc đều tính.
-     Thai sản không đi luồng này (§12). Dùng cho khóa `Thu hồi` mục tiêu và nhãn Mục tiêu nộp trễ ở tab Danh sách mục tiêu. */
+     Thai sản không đi luồng này (§12). Dùng cho nhãn Mục tiêu nộp trễ và khối Lưu ý ở tab Danh sách mục tiêu. */
   function lateCase(p) {
     if (!p || p.maternity || p.resigned || p.eligibility.reason === 'late-onboard') return false;
     if (stepState('self', p.now) !== 'closed') return false;
     return !p.self || !!p.lateSubmission;
   }
-  /* Khóa `Thu hồi` mục tiêu chỉ áp cho nhân viên trễ hạn (chị chốt 07/10/2026). Muốn sửa mục tiêu đã duyệt thì nhờ
-     Quản lý trực tiếp bấm `Yêu cầu cập nhật` mục tiêu đó; sửa xong gửi lại là Mục tiêu nộp trễ. */
-  function goalRecallLocked(p) { return lateCase(p); }
-  /* Tab Danh sách mục tiêu dựng từ mục tiêu của hồ sơ (không dùng bản tĩnh của module Goal setting) khi hồ sơ trễ hạn,
-     hoặc khi tình huống demo đang mở có `goalsFromData` (chị chốt 23/10/2026, áp cho nv02, nv03, nv04). Hồ sơ còn hạn vẫn thu hồi được. */
+  /* ── Khóa mục tiêu (§29, chị chốt lại 30/12/2026, thay rule khóa Thu hồi của 07/10/2026) ──
+     goalsLocked: khóa Tạo mới, Sửa, Gửi duyệt, Thu hồi, CHỈ khi đã qua hạn Tự đánh giá và nhân viên đã hoàn thành (đúng hạn, hoặc đã nộp bổ sung).
+     goalRecallLocked: thêm trường hợp đã hết bốn lần nhắc mà không nộp: không còn gửi được Tự đánh giá nên không thu hồi được mục tiêu đã duyệt,
+     vẫn bổ sung được mục tiêu còn thiếu (needGoalsForLm).
+     Nhân viên nộp trễ CHƯA nộp thì thu hồi được; chỉ được nộp MỘT lần, nộp xong là khóa (§27.1). Thai sản không Tự đánh giá thì không khóa. */
+  function goalsLocked(p) {
+    return !!(p && p.self && stepState('self', p.now) === 'closed');
+  }
+  function goalRecallLocked(p) {
+    if (!p || p.resigned || p.eligibility.reason === 'late-onboard' || stepState('self', p.now) !== 'closed') return false;
+    if (goalsLocked(p)) return true;
+    return !p.maternity && selfAssessmentState(p).mode !== 'late';
+  }
+  /* Tab Danh sách mục tiêu dựng từ mục tiêu của hồ sơ (không dùng bản tĩnh của module Goal setting) khi hồ sơ trễ hạn, đã gửi Tự đánh giá
+     hoặc có thay đổi mục tiêu trong kỳ (§8.4), hoặc khi tình huống demo đang mở có `goalsFromData` (chị chốt 23/10/2026, áp cho nv02, nv03, nv04). */
   function goalTabFromData(p) {
-    if (goalRecallLocked(p)) return true;
+    if (!p) return false;
+    if (lateCase(p) || goalRecallLocked(p) || p.self || p.voidedSelf || p.goalsTouched) return true;
     var sc = demoScenario();
-    return !!(sc && sc.goalsFromData && p && p.emp && sc.emp === p.emp.id);
+    return !!(sc && sc.goalsFromData && p.emp && sc.emp === p.emp.id);
+  }
+  /* Thu hồi một mục tiêu thì nhân viên thấy popup nào (§8.4):
+       'last'   bản đã gửi hết hiệu lực, sau khi thu hồi còn thiếu mục tiêu tối thiểu: phải chờ duyệt mới gửi lại được
+       'enough' bản đã gửi hết hiệu lực, vẫn đủ mục tiêu tối thiểu: gửi lại được ngay
+       'late'   nộp trễ, chưa nộp: thu hồi được, nhắc chỉ nộp một lần
+       null     không cần cảnh báo (mục tiêu chờ duyệt, hoặc trong hạn mà chưa gửi Tự đánh giá) */
+  function recallImpact(p, goalId) {
+    var g = (p && p.goals || []).filter(function (x) { return x.id === goalId; })[0];
+    if (!g || g.status !== 'approved' || goalRecallLocked(p)) return null;
+    var left = reviewGoals(p, g.type).filter(function (x) { return x.id !== goalId; }).length;
+    var out = { type: g.type, missing: !left };
+    if (p.self && stepState('self', p.now) === 'open') out.kind = left ? 'enough' : 'last';
+    else if (selfAssessmentState(p).mode === 'late') out.kind = 'late';
+    else return null;
+    return out;
+  }
+  // Mục tiêu nhân viên gửi duyệt trong hạn nhưng tới hết hạn QLTT chưa duyệt: không vào Đánh giá cuối năm, hồ sơ vẫn là đã Tự đánh giá (§8.4)
+  function goalsNotRated(p) {
+    if (!goalsLocked(p)) return [];
+    return (p.goals || []).filter(function (g) {
+      return g.sentAt && (g.status === 'pending' || (g.status === 'approved' && g.approvedAt && cmp(g.approvedAt, p.self.at) > 0));
+    });
   }
   // Mục tiêu đang chờ Quản lý trực tiếp duyệt tại thời điểm xem
   function pendingGoals(p) {
@@ -960,12 +1077,14 @@
       var last = out[out.length - 1];
       var v = { no: out.length + 1, at: it.at, time: it.time || null, by: it.by || null, score: who === 'nv' ? it.overall : it.score, comment: it.comment || '', rows: null };
       if (it.after) { v.score = (it.after.overall || {}).score; }
-      if (last) v.rows = who === 'nv' || who === 'lm' ? historyRows(it.before, it.after, p, lang)
+      if (last && (who === 'nv' || who === 'lm') && !it.after) v.rows = null; // không có bản trước và bản sau để so
+      else if (last) v.rows = who === 'nv' || who === 'lm' ? historyRows(it.before, it.after, p, lang)
         : historyRows({ overall: last }, { overall: v }, p, lang);
+      v.voided = it.voided || null;
       v.prev = !!(cur && it.by && it.by.login && it.by.login !== cur.login);
       out.push(v);
     });
-    if (out.length) out[out.length - 1].current = true;
+    if (out.length && !out[out.length - 1].voided) out[out.length - 1].current = true;
     return out;
   }
 
@@ -1084,7 +1203,10 @@
   function roster(role, opts) {
     opts = opts || {};
     var now = opts.now || today();
-    var out = (window.PMS_EMPLOYEES || []).map(function (e) { return profile(e.id, now); }).filter(Boolean);
+    // Nhân viên demo của rule thay đổi mục tiêu (§8.4) chỉ có trong danh sách khi đang mở nhóm tình huống đó, để danh sách cũ không đổi
+    var sc = demoScenario(), change = !!(sc && /-change$/.test(sc.sub || ''));
+    var out = (window.PMS_EMPLOYEES || []).filter(function (e) { return change || !e.goalChangeDemo; })
+      .map(function (e) { return profile(e.id, now); }).filter(Boolean);
     out = out.filter(function (p) { return p.eligibility.reason !== 'late-onboard'; });
     if (!opts.showResigned) out = out.filter(function (p) { return !p.resigned; });
     // Cùng phạm vi đã dùng ở danh sách Mid-Year: mỗi vai chỉ nhận roster thuộc
@@ -1253,6 +1375,9 @@
     lateCase: lateCase,
     goalRecallLocked: goalRecallLocked,
     goalTabFromData: goalTabFromData,
+    goalsLocked: goalsLocked,
+    goalsNotRated: goalsNotRated,
+    recallImpact: recallImpact,
     pendingGoals: pendingGoals,
     missingGoalTypes: missingGoalTypes,
     canAddGoals: canAddGoals,

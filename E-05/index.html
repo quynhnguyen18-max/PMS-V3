@@ -2401,7 +2401,9 @@ function openDetail(el) {
     if (cta) {
       var s = el.dataset.status;
       cta.style.display = 'none'; cta.onclick = null;
-      if (s === 'update') {
+      if (el.dataset.goalLocked === '1') {
+        // Đã hoàn thành Tự đánh giá và qua hạn: mục tiêu khóa, chỉ xem (YER-SPEC §29, 30/12/2026)
+      } else if (s === 'update') {
         cta.innerHTML = '<i class="bx bx-edit"></i> Sửa & gửi lại';
         cta.className = 'btn btn-default btn-sm';
         cta.onclick = function(){ closeOverlay('dlg-detail'); openEdit(el); };
@@ -2409,10 +2411,10 @@ function openDetail(el) {
       } else if (s === 'draft') {
         cta.innerHTML = '<i class="bx bx-send"></i> Gửi quản lý';
         cta.className = 'btn btn-default btn-sm';
-        cta.onclick = function(){ closeOverlay('dlg-detail'); };
+        cta.onclick = function(){ closeOverlay('dlg-detail'); if (window.yerGoalSend) window.yerGoalSend(el); };
         cta.style.display = '';
       } else if (el.dataset.recallLocked === '1') {
-        // Nhân viên trễ hạn Tự đánh giá: khóa Thu hồi (YER-SPEC §27.1, chốt 07/10/2026); sửa mục tiêu đã duyệt thì nhờ QLTT Yêu cầu cập nhật
+        // Khóa Thu hồi: đã hoàn thành Tự đánh giá và qua hạn, hoặc hết bốn lần nhắc (PMSYer.goalRecallLocked, YER-SPEC §29)
       } else if (s === 'pending') {
         cta.innerHTML = '<i class="bx bx-undo"></i> Thu hồi';
         cta.className = 'btn btn-cta-outline btn-sm';
@@ -2459,6 +2461,8 @@ function openDetail(el) {
 /* Thu hồi mục tiêu (GOAL-SPEC GS-26): Chờ duyệt → Nháp, Đã duyệt → Cần cập nhật.
    Cập nhật cả thẻ ở chế độ Cột lẫn dòng ở chế độ Bảng. */
 function recallGoal(el, to) {
+  // Kỳ cuối năm (YER-SPEC §8.4): tab dựng từ hồ sơ thì yer-employee.js xử lý, có popup khi việc thu hồi ảnh hưởng Tự đánh giá
+  if (window.yerGoalRecall && window.yerGoalRecall(el)) return;
   var BADGE = { update: ['b-action', 'Cần cập nhật'], draft: ['b-muted', 'Nháp'] };
   var b = BADGE[to];
   el.dataset.status = to;
@@ -2632,9 +2636,11 @@ function openCreate(type) {
   if (type) pickType(type);
 }
 
+var editingGoalEl = null; // thẻ đang sửa trong popup, null là tạo mới
 function openEdit(el) {
   if (!el) return;
   resetCreate();
+  editingGoalEl = el;
   openOverlay('dlg-create');
   var status = el.dataset.status;
   var col = el.closest('.goal-col');
@@ -2655,6 +2661,9 @@ function openEdit(el) {
       }
     }
   }
+  // Thẻ của tab dựng từ hồ sơ kỳ cuối năm: ngày lấy từ dữ liệu
+  var yg = window.yerGoalForm && window.yerGoalForm(el);
+  if (yg) { document.getElementById('c-from').value = yg.from; document.getElementById('c-to').value = yg.to; }
   // Tên + Kết quả
   var titleEl = el.querySelector('.gi-title');
   var cttl = document.getElementById('c-ttl');
@@ -2740,8 +2749,13 @@ function validate(full) {
   return ok;
 }
 
-function saveDraft() { if (validate(false)) doClose(); }
-function submitGoal() { if (validate(true)) doClose(); }
+function goalFormValues() {
+  function txt(id) { var n = document.getElementById(id); return n ? (n.contentEditable === 'true' ? n.innerText : n.value).trim() : ''; }
+  return { type: selType === 'develop' ? 'dev' : 'what', title: txt('c-ttl'), result: txt('c-res'), prio: txt('c-pri'), from: txt('c-from'), to: txt('c-to') };
+}
+// Kỳ cuối năm (YER-SPEC §8.4): yer-employee.js ghi mục tiêu vào hồ sơ, có popup khi nhân viên đã gửi Tự đánh giá
+function saveDraft() { if (validate(false) && !(window.yerGoalSave && window.yerGoalSave('draft', editingGoalEl, goalFormValues()))) doClose(); }
+function submitGoal() { if (validate(true) && !(window.yerGoalSave && window.yerGoalSave('send', editingGoalEl, goalFormValues()))) doClose(); }
 function closeCreate() { if (isDirty) showConfirm(); else doClose(); }
 
 function doClose() {
@@ -2749,7 +2763,7 @@ function doClose() {
   resetCreate();
 }
 function resetCreate() {
-  isDirty = false; selType = null;
+  isDirty = false; selType = null; editingGoalEl = null;
   ['c-ttl','c-res'].forEach(function(id){ var el=document.getElementById(id); if(el){ if(el.contentEditable==='true') el.innerHTML=''; else {el.value='';} } });
   ['rte-ttl','rte-res'].forEach(function(id){ var el=document.getElementById(id); if(el) el.classList.remove('err'); });
   ['c-type','c-pri','c-from','c-to'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });

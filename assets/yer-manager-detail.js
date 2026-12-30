@@ -637,6 +637,31 @@
       ? r.consequence.map(function (k) { return Y.lateTextHtml(k, lg()); }).join(' ') : '';
   }
 
+  function goalChangeItems(p) {
+    var out = [], v = p.voidedSelf, selfOpen = Y.stepState('self', p.now) === 'open', pend = Y.pendingGoals(p).length;
+    if (p.published || p.stopped) return out;
+    if (v && (selfOpen || Y.lateWaiting(p))) {
+      // Chuyện gì đã xảy ra và nhân viên cần làm gì; không dùng tên trạng thái vì tiêu đề box đã nói (chị góp ý 30/12/2026)
+      var fresh = v.added.length && !v.recalled && !v.updated, nn = v.added.length;
+      var what = fresh ? L('Nhân viên có <strong>' + nn + ' mục tiêu mới được duyệt</strong>', 'The employee has <strong>' + nn + ' newly approved goal' + (nn > 1 ? 's' : '') + '</strong>')
+        : v.recalled ? L('Nhân viên đã thu hồi mục tiêu', 'The employee withdrew a goal')
+        : L('Quản lý trực tiếp đã yêu cầu cập nhật mục tiêu', 'The line manager requested a goal update');
+      out.push(what + (!selfOpen ? L(' và chưa gửi lại Tự đánh giá trước hạn.', ' and the self assessment was not resubmitted before the deadline.')
+        : fresh ? L(' sau khi gửi Tự đánh giá nên cần đánh giá mục tiêu này và gửi lại.', ' after submitting, so needs to rate it and resubmit.')
+        : v.recalled ? L(' sau khi gửi Tự đánh giá nên cần gửi lại.', ' after submitting, so needs to resubmit.')
+        : L(' sau khi nhân viên gửi Tự đánh giá nên nhân viên cần gửi lại.', ' after the employee submitted, so the employee needs to resubmit.')));
+    }
+    if (isLm() && selfOpen && pend && !p.maternity && (p.self || v)) {
+      // Đang Đã tự đánh giá thì nói rõ duyệt xong trạng thái đổi thế nào, cùng câu với E-05
+      out.push(L('Có <strong>' + pend + ' mục tiêu đang chờ Quản lý trực tiếp duyệt</strong>. Khi QLTT duyệt, ' + (p.self ? 'trạng thái Tự đánh giá chuyển sang <strong>Chưa tự đánh giá</strong>, ' : '') + 'nhân viên cần đánh giá mục tiêu này và gửi lại trước hạn chót.',
+        '<strong>' + pend + ' goal' + (pend > 1 ? 's are' : ' is') + ' awaiting approval</strong>. Once approved, ' + (p.self ? 'the status changes to <strong>Self assessment missing</strong> and ' : '') + 'the employee needs to rate the goal and resubmit before the deadline.'));
+    }
+    var n = Y.stepState('lm', p.now) === 'open' ? Y.goalsNotRated(p).length : 0;
+    if (n) out.push(p.lateSubmission
+      ? L('Có <strong>' + n + ' mục tiêu</strong> chưa được duyệt lúc nhân viên nộp bổ sung nên không được đánh giá cuối năm.', '<strong>' + n + ' goal' + (n > 1 ? 's were' : ' was') + '</strong> not approved when the employee submitted, so not included in the year-end review.')
+      : L('Có <strong>' + n + ' mục tiêu</strong> chưa được duyệt trước hạn Tự đánh giá nên không được đánh giá cuối năm.', '<strong>' + n + ' goal' + (n > 1 ? 's were' : ' was') + '</strong> not approved before the self-assessment deadline, so not included in the year-end review.'));
+    return out;
+  }
   /* opts.guide: đang dựng khối hướng dẫn thai sản của QLTT, hạn và thai sản đã nằm trong khối đó nên bỏ qua */
   function noteItems(p, canEdit, opts) {
     var guide = !!(opts && opts.guide);
@@ -647,11 +672,20 @@
       items.push(L('Nhân viên nghỉ thai sản, không bắt buộc Tự đánh giá.', 'The employee is on maternity leave; the self assessment is not required.'));
     }
 
+    /* Nhân viên thay đổi mục tiêu sau khi đã gửi Tự đánh giá (§8.4, chị chốt 30/12/2026): QLTT biết vì sao hồ sơ về chưa Tự đánh giá,
+       mục tiêu nào đang chờ mình duyệt và duyệt thì điều gì xảy ra. QLTT không thấy nội dung bản cũ. */
+    if (!opts || !opts.noGoalChange) goalChangeItems(p).forEach(function (x) { items.push(x); });
+
     /* Thiếu mục tiêu trong thời gian Tự đánh giá (chị chốt 19/10/2026): QLTT biết nhân viên còn thiếu loại nào được duyệt.
        Qua hạn Tự đánh giá thì khối chờ nộp bổ sung hoặc Dừng quy trình đã nói; thai sản đã có trong khối hướng dẫn. */
     if (isLm() && !p.maternity && !p.self && p.eligibility.reason === 'missing-goal' && Y.stepState('self', p.now) !== 'closed') {
-      items.push(L('Nhân viên còn thiếu <strong>' + esc(missingGoalNames(p)) + '</strong> được duyệt nên chưa gửi được Tự đánh giá.',
-        'An approved <strong>' + esc(missingGoalNames(p)) + '</strong> is still missing, so the employee cannot submit the self assessment yet.'));
+      // Từng gửi rồi đổi mục tiêu: nói luôn việc của QLTT; đang có mục tiêu chờ duyệt thì goalChangeItems đã nói
+      var mgn = esc(missingGoalNames(p));
+      items.push(p.voidedSelf && !Y.pendingGoals(p).length
+        ? L('Nhân viên đang thiếu <strong>' + mgn + '</strong>. Khi nhân viên gửi mục tiêu, Quản lý trực tiếp cần duyệt để nhân viên đánh giá và gửi lại Tự đánh giá.',
+          'An approved <strong>' + mgn + '</strong> is missing. Once the employee sends the goal, the line manager needs to approve it so the employee can rate it and resubmit.')
+        : L('Nhân viên còn thiếu <strong>' + mgn + '</strong> được duyệt nên chưa gửi được Tự đánh giá.',
+          'An approved <strong>' + mgn + '</strong> is still missing, so the employee cannot submit the self assessment yet.'));
     }
 
     /* Tình trạng Tự đánh giá của nhân viên (đã gửi, nộp bổ sung, chưa gửi, không gửi) nằm ở banner đầu tab
@@ -728,7 +762,7 @@
   function waitingBlock(p, canEdit) {
     var r = Y.lateWaiting(p);
     var missing = p.eligibility.reason === 'missing-goal';
-    var extras = noteItems(p, canEdit, { guide: true });
+    var extras = noteItems(p, canEdit, { guide: true, noGoalChange: true });
     /* Tương ứng box nộp trễ của Nhân viên (chị chốt 21/12/2026): ngay dưới nhãn trễ là hình thức xử lý của nhân viên (nếu nộp ở lần
        nhắc này, nếu không nộp thì sang lần nhắc sau). Câu cho bước tiếp theo của Quản lý trực tiếp chỉ có ở lần nhắc 4, không ghi
        từ ngày nào: `Nếu hết 4 lần nhắc mà nhân viên không nộp: Quản lý trực tiếp vẫn cần đánh giá cho tới hạn chót …`. */
@@ -748,7 +782,8 @@
       '<div class="yer-box-title">' + L('Đang chờ nhân viên nộp bổ sung Tự đánh giá - hạn chót ' + at18(r.deadline), 'Waiting for the late self assessment - due ' + at18(r.deadline)) + '</div>' +
       '<span class="yer-late-status">' + esc(Y.lateChip(Y.lateDays(p.now), r.round, lg())) + '</span>' +
       lines.filter(Boolean).map(function (x) { return '<p class="yer-late-ln">' + x + '</p>'; }).join('') +
-      U.noteList(goalLines.concat(extras), 'yer-late-todo') +
+      // Vì sao phải nộp lại, rồi tới việc cần làm
+      U.noteList(goalChangeItems(p).concat(goalLines, extras), 'yer-late-todo') +
       '</div></div>';
   }
 

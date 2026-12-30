@@ -126,9 +126,11 @@
 
   /* Tình huống có cờ `fresh` (nộp bổ sung ở từng lần nhắc, YER-SPEC §46): mỗi lần tải trang hoặc chọn
      tình huống thì xóa thao tác cũ của nhân viên đó (bản nháp, bản đã gửi), để lúc nào cũng làm lại được từ đầu. */
-  var FRESH_KEYS = ['self', 'selfDraft', 'selfEditing', 'selfLog'];
-  function freshStart(sc) {
-    if (!sc || !sc.fresh) return;
+  /* Cờ `freshPick` (thay đổi mục tiêu sau khi đã gửi, §8.4): chỉ xóa khi CHỌN tình huống, không xóa khi tải trang hay bấm `Xem phía Quản lý`,
+     để thao tác của nhân viên (thu hồi, gửi duyệt) hiện ngay ở màn Quản lý và ngược lại. */
+  var FRESH_KEYS = ['self', 'selfDraft', 'selfEditing', 'selfLog', 'goalEvents'];
+  function freshStart(sc, picked) {
+    if (!sc || !(sc.fresh || (picked && sc.freshPick))) return;
     FRESH_KEYS.forEach(function (k) { window.PMSStore.clearAct(sc.emp, k); });
   }
   /* Tình huống có `acts` (08/10/2026): dữ liệu riêng của tình huống, thêm vào hồ sơ dùng chung mà không sửa dữ liệu gốc. Ghi khi
@@ -188,7 +190,7 @@
       window.history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash);
     }
     // ?scenario=... mở đúng màn của tình huống, kể cả khi được dán vào màn khác
-    if (patch.scenario) scenarioActs(currentScenario());
+    if (patch.scenario) { freshStart(currentScenario(), true); scenarioActs(currentScenario()); }
     if (wantScreen && goScreen(wantScreen)) return;
     freshStart(currentScenario());
 
@@ -235,7 +237,7 @@
         var sc = scById[v.slice(3)];
         if (!sc) return;
         S.setSession({ emp: sc.emp, role: sc.role, date: sc.date, scenario: sc.id, from: null });
-        freshStart(sc);
+        freshStart(sc, true);
         scenarioActs(sc);
         if (goScreen(sc.screen || DEFAULT_SCREEN[sc.role])) return;
         render(); notify('emp');
@@ -420,7 +422,7 @@
         function go(sc) {
           if (!sc) return;
           S.setSession({ emp: sc.emp, role: sc.role, date: sc.date, scenario: sc.id, from: null });
-          freshStart(sc);
+          freshStart(sc, true);
           scenarioActs(sc);
           if (goScreen(sc.screen || DEFAULT_SCREEN[sc.role])) return;
           render(); notify('emp');

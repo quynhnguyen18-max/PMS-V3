@@ -188,6 +188,33 @@
     { id: 'y20', name: 'Trịnh Bảo Ngọc', login: 'ngoc.trinh', ini: 'TN', div: 'ITC', dept: 'Data', team: 'Data Platform', pos: 'Data Engineer', lvl: 'hod', goals: [
       { id: 'yg48', type: 'what', title: 'Xây dựng kho dữ liệu giao dịch theo thời gian thực', result: 'Độ trễ dữ liệu dưới 5 phút cho 3 nhóm báo cáo.', status: 'approved', s: '01/01', e: '31/12', prio: 'h', comments: [] },
       { id: 'yg49', type: 'dev', title: 'Chứng chỉ Data Engineer trên nền tảng cloud', result: 'Thi đậu và chuẩn hóa 2 pipeline theo chuẩn mới.', status: 'approved', s: '01/02', e: '30/11', prio: null, comments: [] }
+    ] },
+    /* y21 đến y24 — thay đổi mục tiêu sau khi đã gửi Tự đánh giá, còn trong hạn (YER-SPEC §8.4, chị chốt 30/12/2026).
+       y21: 3 công việc + 1 phát triển, thu hồi mục tiêu phát triển duy nhất, không kịp gửi lại nên nộp trễ.
+       y22: 3 công việc + 2 phát triển, thu hồi 1 mục tiêu phát triển rồi gửi lại trong hạn.
+       y23: thêm mục tiêu công việc mới, QLTT duyệt trong hạn. y24: như y23 nhưng QLTT duyệt sau hạn. */
+    { id: 'y21', goalChangeDemo: true, name: 'Lý Hoàng Nam', login: 'nam.ly', ini: 'LN', div: 'ITC', dept: 'Backend', team: 'Merchant Core', pos: 'Software Engineer', lvl: 'lm1', goals: [
+      { id: 'yg61', type: 'what', title: 'Nâng cấp hệ thống quản lý cửa hàng cho đối tác', result: 'Hoàn thành 12 tính năng trong kế hoạch, 90% đối tác chuyển sang phiên bản mới.', status: 'approved', s: '01/01', e: '30/09', prio: 'h', comments: [] },
+      { id: 'yg62', type: 'what', title: 'Giảm lỗi phát sinh trong luồng thanh toán tại quầy', result: 'Số lỗi mức P1, P2 giảm 40% so với năm 2025.', status: 'approved', s: '01/01', e: '31/12', prio: 'h', comments: [] },
+      { id: 'yg63', type: 'what', title: 'Chuẩn hóa tài liệu API cho đối tác tích hợp', result: '100% API có tài liệu và ví dụ mẫu, thời gian tích hợp trung bình dưới 5 ngày.', status: 'approved', s: '01/04', e: '31/12', prio: 'm', comments: [] },
+      { id: 'yg64', type: 'dev', title: 'Nâng cao năng lực thiết kế hệ thống chịu tải lớn', result: 'Hoàn thành khóa học và áp dụng vào 1 dịch vụ của nhóm.', status: 'approved', s: '01/02', e: '30/11', prio: null, comments: [] }
+    ] },
+    { id: 'y22', goalChangeDemo: true, name: 'Phan Thảo Vy', login: 'vy.phan', ini: 'PV', div: 'ITC', dept: 'Frontend', team: 'Merchant App', pos: 'Frontend Engineer', lvl: 'lm1', goals: [
+      { id: 'yg65', type: 'what', title: 'Thiết kế lại màn hình báo cáo doanh thu cho cửa hàng', result: 'Tỷ lệ cửa hàng mở báo cáo hằng tuần tăng từ 35% lên 55%.', status: 'approved', s: '01/01', e: '30/06', prio: 'h', comments: [] },
+      { id: 'yg66', type: 'what', title: 'Giảm thời gian tải trang đầu của ứng dụng cửa hàng', result: 'Thời gian tải trung bình dưới 1,5 giây trên mạng 4G.', status: 'approved', s: '01/03', e: '31/10', prio: 'h', comments: [] },
+      { id: 'yg67', type: 'what', title: 'Tăng độ phủ kiểm thử tự động cho giao diện', result: 'Độ phủ kiểm thử đạt 75% cho các luồng chính.', status: 'approved', s: '01/04', e: '31/12', prio: 'm', comments: [] },
+      { id: 'yg68', type: 'dev', title: 'Hoàn thành khóa thiết kế trải nghiệm cho kỹ sư', result: 'Hoàn thành khóa học và trình bày 2 đề xuất cải tiến cho nhóm.', status: 'approved', s: '01/02', e: '31/10', prio: null, comments: [] },
+      { id: 'yg69', type: 'dev', title: 'Tổ chức chia sẻ kiến thức frontend trong khối', result: 'Tổ chức 4 buổi chia sẻ, điểm hài lòng trung bình từ 4/5.', status: 'approved', s: '01/03', e: '30/11', prio: null, comments: [] }
+    ] },
+    { id: 'y23', goalChangeDemo: true, name: 'Tạ Đức Anh', login: 'anh.ta', ini: 'TA', div: 'ITC', dept: 'DevOps', team: 'Platform', pos: 'DevOps Engineer', lvl: 'lm1', goals: [
+      { id: 'yg70', type: 'what', title: 'Chuẩn hóa quy trình triển khai cho 20 dịch vụ', result: '20 dịch vụ dùng chung một quy trình, thời gian triển khai dưới 15 phút.', status: 'approved', s: '01/01', e: '30/09', prio: 'h', comments: [] },
+      { id: 'yg71', type: 'what', title: 'Giảm chi phí hạ tầng cho môi trường thử nghiệm', result: 'Chi phí hằng tháng giảm 25% so với tháng 01/2026.', status: 'approved', s: '01/03', e: '31/12', prio: 'm', comments: [] },
+      { id: 'yg72', type: 'dev', title: 'Đạt chứng chỉ quản trị hạ tầng cloud', result: 'Thi đậu trước 31/10/2026 và chia sẻ lại cho nhóm.', status: 'approved', s: '01/02', e: '31/10', prio: null, comments: [] }
+    ] },
+    { id: 'y24', goalChangeDemo: true, name: 'Nguyễn Khánh Linh', login: 'linh.nguyenk', ini: 'NL', div: 'ITC', dept: 'Data', team: 'Merchant Insights', pos: 'Data Analyst', lvl: 'lm1', goals: [
+      { id: 'yg73', type: 'what', title: 'Xây bộ chỉ số sức khỏe cửa hàng', result: 'Bộ 10 chỉ số được 3 nhóm kinh doanh dùng hằng tuần.', status: 'approved', s: '01/01', e: '30/06', prio: 'h', comments: [] },
+      { id: 'yg74', type: 'what', title: 'Tự động hóa báo cáo tháng cho khối kinh doanh', result: 'Thời gian làm báo cáo giảm từ 3 ngày xuống 4 giờ.', status: 'approved', s: '01/04', e: '31/12', prio: 'm', comments: [] },
+      { id: 'yg75', type: 'dev', title: 'Nâng cao kỹ năng trình bày dữ liệu', result: 'Hoàn thành khóa học và trình bày 4 báo cáo cho cấp quản lý.', status: 'approved', s: '01/02', e: '30/11', prio: null, comments: [] }
     ] }
   ];
 
@@ -248,7 +275,8 @@
     y12: { hired: '2020-08-17' },
     y13: { hired: '2021-11-08' }, y14: { hired: '2019-05-20' },
     y15: { hired: '2026-06-15' },
-    y16: { hired: '2021-04-12' }
+    y16: { hired: '2021-04-12' },
+    y21: { hired: '2020-05-11' }, y22: { hired: '2021-02-22' }, y23: { hired: '2019-10-14' }, y24: { hired: '2022-04-04' }
   };
 
   /* ── 4b. Dữ liệu kỳ giữa năm cho nhân sự mới ────────────
@@ -647,6 +675,74 @@
     })
   };
 
+  /* ── Thay đổi mục tiêu sau khi đã gửi Tự đánh giá (§8.4, chị chốt 30/12/2026) ──
+     selfVersions: các bản đã gửi theo thứ tự; bản nào hết hiệu lực do model tính từ goalEvents (recallAt, approvedAt trong hạn). */
+  function howAll(v) { return [v, v, v, v, v]; }
+  function sentLog(list) {
+    return list.map(function (v, i) {
+      var c = JSON.parse(JSON.stringify(v));
+      return i ? { type: 'resubmit', at: v.at, time: v.time, before: JSON.parse(JSON.stringify(list[i - 1])), after: c }
+        : { type: 'submit', at: v.at, time: v.time, overall: v.overall.score };
+    });
+  }
+  // y21: gửi 07/01, thu hồi mục tiêu phát triển duy nhất 12/01, không kịp sửa trong hạn; gửi duyệt lại 20/01, duyệt 21/01, nộp bổ sung 22/01 (lần nhắc 2)
+  var Y21_CMT = { what: 'Hoàn thành 12 tính năng trong kế hoạch, số lỗi P1, P2 của luồng thanh toán giảm 43%.', dev: 'Đã hoàn thành khóa học và áp dụng vào dịch vụ quản lý cửa hàng.', how: 'Chủ động phối hợp với nhóm vận hành khi có sự cố.' };
+  var y21v1 = ev('2027-01-07', { time: '10:20', goalScores: { yg61: 4, yg62: 4, yg63: 3, yg64: 4 }, howScores: howAll(4), comments: Y21_CMT,
+    overall: { score: 4, comment: 'Các mục tiêu trọng tâm của năm đều hoàn thành, chất lượng luồng thanh toán cải thiện rõ.' } });
+  var y21v2 = ev('2027-01-22', { time: '15:10', goalScores: { yg61: 4, yg62: 4, yg63: 3, yg64: 3 }, howScores: howAll(4),
+    comments: Object.assign({}, Y21_CMT, { dev: 'Đã hoàn thành khóa học, áp dụng được vào 1 dịch vụ và đang mở rộng sang dịch vụ thứ hai.' }),
+    overall: { score: 4, comment: 'Các mục tiêu trọng tâm của năm đều hoàn thành, chất lượng luồng thanh toán cải thiện rõ.' } });
+  Y.y21 = {
+    scenario: 's27', selfVersions: [y21v1, y21v2], selfLog: sentLog([y21v1, y21v2]),
+    goalEvents: [{ id: 'yg64', type: 'dev', title: 'Nâng cao năng lực thiết kế hệ thống chịu tải lớn',
+      result: 'Hoàn thành khóa học, áp dụng vào 1 dịch vụ của nhóm và lập kế hoạch cho dịch vụ thứ hai.', s: '01/02', e: '31/12', prio: null, comments: [],
+      recallAt: '2027-01-12', recallTime: '09:15', sentAt: '2027-01-20', approvedAt: '2027-01-21', approvedTime: '10:30' }],
+    lm: ev('2027-01-29', { overall: { score: 4, comment: 'Kết quả công việc tốt, cần chủ động hơn về tiến độ cập nhật mục tiêu.' },
+      goalScores: { yg61: 4, yg62: 4, yg63: 3, yg64: 3 }, howScores: howAll(4),
+      comments: { what: 'Các mục tiêu trọng tâm hoàn thành đúng cam kết.', dev: 'Áp dụng được kiến thức vào dịch vụ thật.', how: 'Phối hợp tốt khi xử lý sự cố.' } })
+  };
+  // y22: gửi 08/01, thu hồi 1 trong 2 mục tiêu phát triển 12/01, sửa và gửi duyệt 14/01, duyệt sáng 15/01, gửi lại chiều 15/01
+  var Y22_CMT = { what: 'Màn hình báo cáo mới đưa tỷ lệ mở hằng tuần lên 58%, thời gian tải trang còn 1,4 giây.', dev: 'Hoàn thành khóa học và tổ chức 4 buổi chia sẻ cho khối.', how: 'Luôn lắng nghe phản hồi của cửa hàng trước khi thiết kế.' };
+  var y22v1 = ev('2027-01-08', { time: '14:05', goalScores: { yg65: 5, yg66: 4, yg67: 3, yg68: 4, yg69: 4 }, howScores: howAll(4), comments: Y22_CMT,
+    overall: { score: 4, comment: 'Tôi hoàn thành các cải tiến chính của ứng dụng cửa hàng và lan tỏa được kiến thức trong khối.' } });
+  var y22v2 = ev('2027-01-15', { time: '15:40', goalScores: { yg65: 5, yg66: 4, yg67: 3, yg68: 3, yg69: 4 }, howScores: howAll(4), comments: Y22_CMT,
+    overall: { score: 4, comment: 'Tôi hoàn thành các cải tiến chính của ứng dụng cửa hàng và lan tỏa được kiến thức trong khối.' } });
+  Y.y22 = {
+    scenario: 's28', selfVersions: [y22v1, y22v2], selfLog: sentLog([y22v1, y22v2]),
+    goalEvents: [{ id: 'yg68', type: 'dev', title: 'Hoàn thành khóa thiết kế trải nghiệm cho kỹ sư',
+      result: 'Hoàn thành khóa học, trình bày 3 đề xuất cải tiến và triển khai 1 đề xuất.', s: '01/02', e: '31/12', prio: null, comments: [],
+      recallAt: '2027-01-12', recallTime: '10:05', sentAt: '2027-01-14', approvedAt: '2027-01-15', approvedTime: '09:30' }],
+    lm: ev('2027-01-27', { overall: { score: 4, comment: 'Các cải tiến có số liệu rõ ràng, đóng góp tốt cho khối.' },
+      goalScores: { yg65: 5, yg66: 4, yg67: 3, yg68: 3, yg69: 4 }, howScores: howAll(4),
+      comments: { what: 'Kết quả đo lường rõ, vượt mục tiêu ở màn hình báo cáo.', dev: 'Chia sẻ kiến thức đều đặn.', how: 'Đặt người dùng làm trọng tâm.' } })
+  };
+  // y23: gửi 08/01, gửi duyệt mục tiêu công việc mới 12/01, QLTT duyệt 14/01 (về Chưa tự đánh giá), gửi lại 18/01
+  var Y23_CMT = { what: '20 dịch vụ đã dùng chung quy trình triển khai, chi phí môi trường thử nghiệm giảm 28%.', dev: 'Đã thi đậu chứng chỉ và chia sẻ lại cho nhóm.', how: 'Hỗ trợ các nhóm khác khi chuyển quy trình.' };
+  var y23v1 = ev('2027-01-08', { time: '09:45', goalScores: { yg70: 4, yg71: 4, yg72: 4 }, howScores: howAll(4), comments: Y23_CMT,
+    overall: { score: 4, comment: 'Quy trình triển khai chung giúp các nhóm tiết kiệm nhiều thời gian.' } });
+  var y23v2 = ev('2027-01-18', { time: '10:15', goalScores: { yg70: 4, yg71: 4, yg72: 4, yg76: 4 }, howScores: howAll(4), comments: Y23_CMT,
+    overall: { score: 4, comment: 'Quy trình triển khai chung và việc tự động hóa sao lưu giúp hệ thống ổn định hơn.' } });
+  Y.y23 = {
+    scenario: 's29', selfVersions: [y23v1, y23v2], selfLog: sentLog([y23v1, y23v2]),
+    goalEvents: [{ id: 'yg76', type: 'what', title: 'Tự động hóa sao lưu dữ liệu cho 3 hệ thống lõi', result: 'Sao lưu tự động hằng ngày, thời gian khôi phục dưới 1 giờ.',
+      s: '01/10', e: '31/12', prio: 'm', comments: [], sentAt: '2027-01-12', approvedAt: '2027-01-14', approvedTime: '11:00' }],
+    lm: ev('2027-01-26', { overall: { score: 4, comment: 'Quy trình chung mang lại hiệu quả rõ, tiếp tục mở rộng trong năm 2027.' },
+      goalScores: { yg70: 4, yg71: 4, yg72: 4, yg76: 4 }, howScores: howAll(4),
+      comments: { what: 'Hoàn thành tốt, có số liệu trước và sau.', dev: 'Áp dụng được ngay kiến thức từ chứng chỉ.', how: 'Hỗ trợ đồng nghiệp tận tình.' } })
+  };
+  // y24: gửi 08/01, gửi duyệt mục tiêu mới 15/01, QLTT duyệt 20/01 (sau hạn): bản đã gửi vẫn được ghi nhận, mục tiêu mới không được đánh giá
+  Y.y24 = {
+    scenario: 's30',
+    self: ev('2027-01-08', { time: '11:30', goalScores: { yg73: 4, yg74: 5, yg75: 4 }, howScores: howAll(4),
+      comments: { what: 'Bộ chỉ số được 3 nhóm dùng hằng tuần, báo cáo tháng còn 3 giờ.', dev: 'Đã trình bày 5 báo cáo cho cấp quản lý.', how: 'Phản hồi nhanh các yêu cầu số liệu.' },
+      overall: { score: 4.5, comment: 'Các báo cáo tự động giúp khối kinh doanh ra quyết định nhanh hơn.' } }),
+    goalEvents: [{ id: 'yg77', type: 'what', title: 'Thử nghiệm mô hình dự báo cửa hàng ngừng hoạt động', result: 'Mô hình thử nghiệm đạt độ chính xác từ 70%.',
+      s: '01/11', e: '31/12', prio: 'm', comments: [], sentAt: '2027-01-15', approvedAt: '2027-01-20', approvedTime: '09:00' }],
+    lm: ev('2027-01-28', { overall: { score: 4.5, comment: 'Báo cáo tự động là đóng góp nổi bật của năm.' },
+      goalScores: { yg73: 4, yg74: 5, yg75: 4 }, howScores: howAll(4),
+      comments: { what: 'Vượt mục tiêu ở phần tự động hóa báo cáo.', dev: 'Trình bày rõ ràng, thuyết phục.', how: 'Trách nhiệm và chủ động.' } })
+  };
+
   window.PMS_YER = Y;
 
   /* ── 6. Điểm từng mục tiêu — sinh tự động quanh điểm toàn diện ─
@@ -711,11 +807,13 @@
      tình huống; nhóm theo vai, trong vai theo mốc thời gian; nhóm `Danh sách nhân viên` là tình huống của màn M-05. */
   window.PMS_YER_SUBGROUPS = [
     { id: 'nv-self',     vi: 'Nhân viên - Trong thời gian Tự đánh giá', en: 'Employee - During the self assessment' },
+    { id: 'nv-change',   vi: 'Nhân viên - Thay đổi mục tiêu sau khi đã gửi Tự đánh giá', en: 'Employee - Goal changes after submitting the self assessment' },
     { id: 'nv-after',    vi: 'Nhân viên - Sau hạn Tự đánh giá (đã gửi đúng hạn, thai sản)', en: 'Employee - After the self assessment deadline (on time, maternity)' },
     { id: 'nv-late',     vi: 'Nhân viên - Quá hạn, đang trong các lần nhắc', en: 'Employee - Overdue, during the reminders' },
     { id: 'nv-latedone', vi: 'Nhân viên - Đã nộp bổ sung', en: 'Employee - Late submission done' },
     { id: 'nv-nosubmit', vi: 'Nhân viên - Không nộp sau 4 lần nhắc', en: 'Employee - Not submitted after 4 reminders' },
     { id: 'lm-pre',     vi: 'QLTT - Trước bước Quản lý trực tiếp', en: 'Line manager - Before the line manager step' },
+    { id: 'lm-change',  vi: 'QLTT - Nhân viên thay đổi mục tiêu sau khi đã gửi Tự đánh giá', en: 'Line manager - Goal changes after the employee submitted' },
     { id: 'lm-in-std',  vi: 'QLTT - Trong bước Quản lý trực tiếp: Hồ sơ cần đánh giá', en: 'Line manager - In the step: profiles to review' },
     { id: 'lm-in-late', vi: 'QLTT - Trong bước Quản lý trực tiếp: Nộp bổ sung Tự đánh giá', en: 'Line manager - In the step: late self assessment' },
     { id: 'lm-in-done', vi: 'QLTT - Trong bước Quản lý trực tiếp: QLTT đã gửi', en: 'Line manager - In the step: review submitted' },
@@ -865,6 +963,51 @@
       wen: 'The review stops with no rating. Reason: nothing submitted after 4 reminders and no manager review by 08/02; then the measure.' },
 
     /* ── Quản lý trực tiếp ── */
+    // Thay đổi mục tiêu sau khi đã gửi Tự đánh giá (§8.4, chị chốt 30/12/2026); tình huống Quản lý đi kèm ở lm33 đến lm41
+    { id: 'nv30', g: 'r-nv', sub: 'nv-change', freshPick: true, emp: 'y21', role: 'nv', date: '2027-01-11', screen: 'E-05',
+      vi: 'Đã gửi, có 1 mục tiêu phát triển - thử thu hồi', en: 'Submitted, 1 development goal - try withdrawing it',
+      wvi: 'Tab Danh sách mục tiêu: mở mục tiêu phát triển, bấm Thu hồi để sửa. Popup báo trạng thái chuyển sang Chưa tự đánh giá, cần sửa mục tiêu, gửi QLTT duyệt, rồi đánh giá và gửi lại. Bấm Tạo mục tiêu rồi Gửi quản lý để xem popup thêm mục tiêu mới.',
+      wen: 'Goal list tab: open the development goal and withdraw it. The popup says the status becomes not self-assessed: update the goal, get it approved, rate it and resubmit. Create a goal and send it to see the new-goal popup.' },
+    { id: 'nv31', g: 'r-nv', sub: 'nv-change', freshPick: true, emp: 'y21', role: 'nv', date: '2027-01-13', screen: 'E-05',
+      vi: 'Đã thu hồi mục tiêu phát triển duy nhất - cần bổ sung và gửi lại', en: 'Withdrew the only development goal - add it and resubmit',
+      wvi: 'Box vàng Bạn cần hoàn thành Tự đánh giá cuối năm: đã thu hồi mục tiêu nên cần gửi lại, đang thiếu Mục tiêu phát triển. Điểm và nhận xét còn lại nằm sẵn ở bản nháp; nút Gửi lại khóa tới khi mục tiêu được duyệt.',
+      wen: 'Yellow box: a goal was withdrawn, so the employee needs to resubmit; a development goal is missing. Other ratings and comments are kept as a draft; Resubmit is locked until the goal is approved.' },
+    { id: 'nv32', g: 'r-nv', sub: 'nv-change', freshPick: true, emp: 'y22', role: 'nv', date: '2027-01-11', screen: 'E-05',
+      vi: 'Đã gửi, có 2 mục tiêu phát triển - thử thu hồi 1 mục tiêu', en: 'Submitted, 2 development goals - try withdrawing one',
+      wvi: 'Như nv30 nhưng popup nêu hai cách: không dùng mục tiêu này nữa thì gửi lại ngay, vẫn muốn dùng thì sửa và gửi QLTT duyệt.',
+      wen: 'Same as nv30, but the popup gives two options: resubmit now without this goal, or update it and send it for approval.' },
+    { id: 'nv33', g: 'r-nv', sub: 'nv-change', freshPick: true, emp: 'y22', role: 'nv', date: '2027-01-13', screen: 'E-05',
+      vi: 'Đã thu hồi 1 trong 2 mục tiêu phát triển - gửi lại được ngay', en: 'Withdrew 1 of 2 development goals - can resubmit now',
+      wvi: 'Box vàng nêu hai cách: gửi lại ngay, hoặc sửa mục tiêu và gửi QLTT duyệt. Nút Gửi lại mở; mục tiêu đã thu hồi không còn trong bảng đánh giá.',
+      wen: 'Yellow box with two options: resubmit now, or update the goal and send it for approval. Resubmit is available; the withdrawn goal is no longer in the review table.' },
+    { id: 'nv34', g: 'r-nv', sub: 'nv-change', freshPick: true, emp: 'y22', role: 'nv', date: '2027-01-15', screen: 'E-05',
+      vi: 'Đã gửi lại sau khi thu hồi mục tiêu - hoàn thành', en: 'Resubmitted after withdrawing a goal - completed',
+      wvi: 'Box xanh trở lại. Icon Lịch sử chỉnh sửa: lần 1 ghi đã thu hồi mục tiêu sau lần gửi này nên cần gửi lại, lần 2 đang được ghi nhận.',
+      wen: 'The green box is back. Edit history: submission 1 says a goal was withdrawn afterwards, submission 2 is current.' },
+    { id: 'nv35', g: 'r-nv', sub: 'nv-change', freshPick: true, emp: 'y23', role: 'nv', date: '2027-01-13', screen: 'E-05',
+      vi: 'Có mục tiêu mới đang chờ duyệt - vẫn hoàn thành', en: 'New goal awaiting approval - still completed',
+      wvi: 'Box vẫn xanh, thêm một dòng báo có 1 mục tiêu đang chờ duyệt và trạng thái đổi thế nào khi QLTT duyệt. Mục tiêu này chưa có trong bảng đánh giá.',
+      wen: 'The box stays green with a line saying 1 new goal awaits approval. The goal is not in the review table yet.' },
+    { id: 'nv36', g: 'r-nv', sub: 'nv-change', freshPick: true, emp: 'y23', role: 'nv', date: '2027-01-14', screen: 'E-05',
+      vi: 'Mục tiêu mới đã được duyệt - cần đánh giá và gửi lại', en: 'New goal approved - rate it and resubmit',
+      wvi: 'Box vàng: có 1 mục tiêu mới được duyệt, cần đánh giá và gửi lại. Mục tiêu mới có nhãn Mới, chưa đánh giá; các mục tiêu khác giữ điểm cũ ở bản nháp.',
+      wen: 'Yellow box: 1 new goal was approved and must be rated before resubmitting. The new goal is tagged New, not rated; other ratings are kept as a draft.' },
+    { id: 'nv37', g: 'r-nv', sub: 'nv-change', freshPick: true, emp: 'y21', role: 'nv', date: '2027-01-19', screen: 'E-05',
+      vi: 'Quá hạn, chưa gửi lại sau khi thu hồi mục tiêu - lần nhắc 1', en: 'Overdue, not resubmitted after withdrawing a goal - reminder 1',
+      wvi: 'Box nộp trễ lần nhắc 1, có dòng nêu đã thu hồi mục tiêu và chưa gửi lại trước hạn. Vẫn thiếu mục tiêu phát triển nên nút Gửi khóa.',
+      wen: 'Late box at reminder 1 with a line saying a goal was withdrawn and nothing was resubmitted before the deadline. A development goal is still missing, so Submit is locked.' },
+    { id: 'nv38', g: 'r-nv', sub: 'nv-change', freshPick: true, emp: 'y21', role: 'nv', date: '2027-01-21', screen: 'E-05',
+      vi: 'Quá hạn, chưa nộp - vẫn thu hồi được mục tiêu đã duyệt', en: 'Overdue, not submitted - approved goals can still be withdrawn',
+      wvi: 'Đủ mục tiêu, nút Nộp mở. Tab Danh sách mục tiêu: vì chưa nộp nên vẫn có Thu hồi để sửa, popup nhắc chỉ được nộp 1 lần.',
+      wen: 'Goals are complete and Submit is available. Goal list tab: Withdraw is still available because nothing was submitted; the popup reminds that only one submission is allowed.' },
+    { id: 'nv39', g: 'r-nv', sub: 'nv-change', freshPick: true, emp: 'y21', role: 'nv', date: '2027-01-25', screen: 'E-05',
+      vi: 'Đã nộp bổ sung - mục tiêu đã khóa, không thu hồi được', en: 'Late submission done - goals locked, cannot be withdrawn',
+      wvi: 'Tab Danh sách mục tiêu không còn Thu hồi, Sửa, Tạo mục tiêu; dải đầu tab nói rõ lý do. Tab Đánh giá cuối năm không có nút Chỉnh sửa.',
+      wen: 'The Goal list tab has no Withdraw, Edit or Create; the strip explains why. The Year-End tab has no Edit button.' },
+    { id: 'nv40', g: 'r-nv', sub: 'nv-change', freshPick: true, emp: 'y24', role: 'nv', date: '2027-01-20', screen: 'E-05',
+      vi: 'Mục tiêu mới được duyệt sau hạn - vẫn hoàn thành, mục tiêu đã khóa', en: 'New goal approved after the deadline - still completed, goals locked',
+      wvi: 'Box xanh, Tự đánh giá đã gửi vẫn được giữ. Mục tiêu duyệt sau hạn không có trong bảng đánh giá, box có một dòng báo. Tab Danh sách mục tiêu đã khóa: không có Thu hồi, Tạo mục tiêu.',
+      wen: 'The submission still counts. The goal approved after the deadline is not in the review table and the box says so. The Goal list tab is locked: no Withdraw, no Create.' },
     /* Tình huống của màn Quản lý (sắp lại 04/10/2026, YER-SPEC §44, §46). Mỗi tình huống là MỘT giao diện ở MỘT ngày.
        sub: nhóm trên thanh demo M-06 (PMS_YER_SUBGROUPS, Trước / Trong / Sau bước của vai). Tên tình huống theo khuôn
        `[Ai] + [tình trạng]` (NV, QLTT, Quản lý cấp 2, Trưởng đơn vị). pair: tình huống Nhân viên cùng hồ sơ để dẫn qua lại.
@@ -881,6 +1024,43 @@
       vi: 'NV nghỉ thai sản', en: 'Employee on maternity leave',
       wvi: 'Box vàng một dòng Nhân viên đang nghỉ thai sản, không bắt buộc Tự đánh giá. Từ 19/01 (lm07) mới có khối hướng dẫn hai bước.',
       wen: 'One-line yellow box: on maternity leave, self assessment not required. The two-step guide appears from 19/01 (lm07).' },
+    // Quản lý thấy gì khi nhân viên thay đổi mục tiêu sau khi đã gửi (§8.4, 30/12/2026)
+    { id: 'lm33', g: 'r-lm', sub: 'lm-change', freshPick: true, emp: 'y21', role: 'lm', date: '2027-01-11', screen: 'M-06', pair: 'nv30',
+      vi: 'Trước khi thay đổi: NV đã hoàn thành Tự đánh giá', en: 'Before the change: employee completed the self assessment',
+      wvi: 'Box xanh, có điểm và nhận xét của nhân viên. Dùng để so với lm34.',
+      wen: 'Green box with the employee rating and comments. Compare with lm34.' },
+    { id: 'lm34', g: 'r-lm', sub: 'lm-change', freshPick: true, emp: 'y21', role: 'lm', date: '2027-01-13', screen: 'M-06', pair: 'nv31',
+      vi: 'NV thu hồi mục tiêu phát triển duy nhất', en: 'Employee withdrew the only development goal',
+      wvi: 'Box vàng Nhân viên chưa Tự đánh giá: nói rõ vì nhân viên đã thu hồi mục tiêu và đang thiếu Mục tiêu phát triển. Điểm, nhận xét của nhân viên là dấu gạch; QLTT không thấy bản cũ.',
+      wen: 'Yellow box: not self-assessed, because the employee withdrew a goal and is missing a development goal. Employee ratings and comments show a dash; the old version is hidden.' },
+    { id: 'lm35', g: 'r-lm', sub: 'lm-change', freshPick: true, emp: 'y22', role: 'lm', date: '2027-01-13', screen: 'M-06', pair: 'nv33',
+      vi: 'NV thu hồi 1 trong 2 mục tiêu phát triển', en: 'Employee withdrew 1 of 2 development goals',
+      wvi: 'Như lm34 nhưng không có dòng thiếu mục tiêu: nhân viên gửi lại được ngay.',
+      wen: 'Same as lm34 without the missing-goal line: the employee can resubmit now.' },
+    { id: 'lm36', g: 'r-lm', sub: 'lm-change', freshPick: true, emp: 'y23', role: 'lm', date: '2027-01-13', screen: 'M-06', pair: 'nv35',
+      vi: 'NV gửi mục tiêu mới, chờ QLTT duyệt', en: 'Employee sent a new goal for approval',
+      wvi: 'Box vẫn xanh, thêm dòng có 1 mục tiêu chờ QLTT duyệt và điều xảy ra khi duyệt.',
+      wen: 'The box stays green, with a line about 1 goal awaiting approval and what approving does.' },
+    { id: 'lm37', g: 'r-lm', sub: 'lm-change', freshPick: true, emp: 'y23', role: 'lm', date: '2027-01-14', screen: 'M-06', pair: 'nv36',
+      vi: 'QLTT đã duyệt mục tiêu mới, NV cần gửi lại', en: 'New goal approved, employee must resubmit',
+      wvi: 'Box vàng Nhân viên chưa Tự đánh giá vì có mục tiêu mới được duyệt. Bảng mục tiêu có thêm mục tiêu mới, cột điểm nhân viên để trống.',
+      wen: 'Yellow box: not self-assessed because a new goal was approved. The table includes the new goal; the employee rating column is empty.' },
+    { id: 'lm38', g: 'r-lm', sub: 'lm-change', freshPick: true, emp: 'y21', role: 'lm', date: '2027-01-19', screen: 'M-06', pair: 'nv37',
+      vi: 'NV không gửi lại kịp hạn: nộp trễ, lần nhắc 1', en: 'Not resubmitted by the deadline: late, reminder 1',
+      wvi: 'Box vàng Đang chờ nhân viên nộp bổ sung như mọi hồ sơ nộp trễ, thêm dòng nêu nhân viên đã thay đổi mục tiêu và chưa gửi lại trước hạn. QLTT chưa đánh giá được.',
+      wen: 'Yellow waiting box as for any late profile, plus a line saying the employee withdrew a goal and did not resubmit before the deadline. The manager cannot rate yet.' },
+    { id: 'lm39', g: 'r-lm', sub: 'lm-change', freshPick: true, emp: 'y21', role: 'lm', date: '2027-01-25', screen: 'M-06', pair: 'nv39',
+      vi: 'NV đã nộp bổ sung sau khi thay đổi mục tiêu', en: 'Late submission done after the goal change',
+      wvi: 'QLTT đánh giá như thường, box có nhãn trễ hạn.',
+      wen: 'The manager rates as usual with the late label.' },
+    { id: 'lm40', g: 'r-lm', sub: 'lm-change', freshPick: true, emp: 'y24', role: 'lm', date: '2027-01-20', screen: 'M-06', pair: 'nv40',
+      vi: 'Mục tiêu mới duyệt sau hạn: không đánh giá cuối năm', en: 'Goal approved after the deadline: not rated',
+      wvi: 'QLTT đánh giá theo bản nhân viên đã gửi. Mục tiêu duyệt sau hạn không có trong bảng, box có một dòng báo.',
+      wen: 'The manager rates on the submitted version. The goal approved after the deadline is not in the table and the box says so.' },
+    { id: 'lm41', g: 'r-lm', sub: 'lm-change', freshPick: true, emp: 'y21', role: 'lm', date: '2027-01-14', screen: 'M-05',
+      vi: 'Danh sách: 3 NV về Chưa tự đánh giá, 1 NV vẫn hoàn thành', en: 'List: 3 employees back to not self-assessed, 1 still completed',
+      wvi: 'Lý Hoàng Nam, Phan Thảo Vy, Tạ Đức Anh: trạng thái Chưa tự đánh giá, điểm NV là dấu gạch, được tính vào dòng đếm NV chưa tự đánh giá. Nguyễn Khánh Linh vẫn NV đã tự đánh giá.',
+      wen: 'Lý Hoàng Nam, Phan Thảo Vy and Tạ Đức Anh: not self-assessed, no employee rating, counted as not self-assessed. Nguyễn Khánh Linh stays completed.' },
     { id: 'lm04', g: 'r-lm', sub: 'lm-in-std', emp: 'e1', role: 'lm', date: '2027-01-22', screen: 'M-06',
       vi: 'NV đã hoàn thành Tự đánh giá, QLTT chưa đánh giá', en: 'Self assessment done, manager not reviewed yet',
       wvi: 'Luồng chuẩn: chấm từng mục tiêu, giá trị cốt lõi, nhận xét và điểm toàn diện. Bấm Gửi khi còn thiếu để xem popup thiếu thông tin và viền đỏ.',

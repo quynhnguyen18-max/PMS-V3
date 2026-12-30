@@ -217,6 +217,9 @@
     '.yer-sb2 .yer-sb-more{flex:0 0 calc(100% - 50px);min-width:0;margin:2px 0 0 50px;padding-top:4px;',
     'display:flex;flex-direction:column;gap:4px}',
     '.yer-sb2 .yer-sb-more .sb-sub,.yer-sb2 .yer-sb-more .yer-next-step{margin:0}',
+    // Box chỉ có tiêu đề và các dòng (không điểm, không dòng phụ): nội dung nằm ngay dưới tiêu đề như `.yer-note` của E-05 (chị góp ý 30/12/2026)
+    '.submit-banner.yer-sb2.yer-sb-plain{align-items:flex-start}.yer-sb2 .sb-info>.yer-sb-more{margin:0;padding-top:3px}',
+    ':is(#yer-root,#yer-mgr-detail-root) .submit-banner.yer-sb2{row-gap:4px}',
     // Danh sách trong vùng tầng dưới cùng cỡ chữ, màu với dòng phụ (chị chốt quy tắc gạch đầu dòng 21/12/2026)
     '.yer-sb2 .yer-sb-more .yer-note-list{margin:0;font-size:12.5px;line-height:1.4;color:var(--z600)}',
 
@@ -367,22 +370,35 @@
 
   /* Lưu ý cho nhân viên nộp trễ ở tab Danh sách mục tiêu (§27.1): mục tiêu gửi từ sau hạn có nhãn gì, sửa mục tiêu bằng cách nào. Việc đã quá hạn do tiêu đề
      của dải vàng nói nên không nhắc lại (gọn lại 16/12/2026). */
-  function lateGoalNote() {
-    var Y = window.PMSYer, lg = lang(), from = Y.fmt(Y.addDays(Y.step('self').to, 1), lg);
-    return lg === 'en'
+  /* Ba tình trạng (§29, chị chốt lại 30/12/2026): đã hoàn thành và qua hạn thì khóa mọi thay đổi mục tiêu; nộp trễ, chưa nộp thì còn thu hồi
+     được, nộp một lần là khóa; hết bốn lần nhắc thì chỉ bổ sung được mục tiêu còn thiếu. */
+  function lateGoalNote(p) {
+    var Y = window.PMSYer, en = lang() === 'en', from = Y.fmt(Y.addDays(Y.step('self').to, 1), lang());
+    if (Y.goalsLocked(p)) return p.lateSubmission
+      ? (en ? 'Your goals are <strong>locked</strong>: you have submitted your late self assessment, so you can no longer create, edit or withdraw goals.'
+            : 'Mục tiêu đã <strong>khóa</strong>: bạn đã nộp bổ sung Tự đánh giá nên không thể tạo mới, chỉnh sửa hoặc thu hồi mục tiêu.')
+      : (en ? 'Your goals are <strong>locked</strong>: you have completed your self assessment and the deadline has passed, so you can no longer create, edit or withdraw goals.'
+            : 'Mục tiêu đã <strong>khóa</strong>: bạn đã hoàn thành Tự đánh giá và đã qua hạn chót, nên không thể tạo mới, chỉnh sửa hoặc thu hồi mục tiêu.');
+    var tag = en ? 'Goals sent for approval from ' + from + ' carry the <strong>Late goal</strong> label. '
+                 : 'Mục tiêu gửi duyệt từ ngày ' + from + ' có nhãn <strong>Mục tiêu nộp trễ</strong>. ';
+    // Hết bốn lần nhắc: giữ câu cũ (chị chốt trả về 30/12/2026)
+    if (Y.goalRecallLocked(p)) return en
       ? 'Goals sent for approval from ' + from + ' carry the <strong>Late goal</strong> label and cannot be withdrawn. To change an approved goal, ask your line manager to choose <strong>Request update</strong>.'
       : 'Mục tiêu gửi duyệt từ ngày ' + from + ' có nhãn <strong>Mục tiêu nộp trễ</strong> và không thu hồi được. Cần sửa mục tiêu đã duyệt, bạn nhờ Quản lý trực tiếp bấm <strong>Yêu cầu cập nhật</strong>.';
+    return tag + (en ? 'You can still withdraw approved goals <strong>before you submit</strong>. You can submit <strong>only once</strong>; after submitting, goals cannot be withdrawn.'
+      : 'Bạn vẫn thu hồi được mục tiêu đã duyệt <strong>khi chưa nộp</strong>. Bạn chỉ được nộp <strong>1 lần</strong>, sau khi nộp thì không thể thu hồi mục tiêu.');
   }
   /* ── Tab Danh sách mục tiêu của hồ sơ trễ hạn Tự đánh giá (YER-SPEC §27.1, chốt 07/10/2026) ──
      Tab Mục tiêu của E-05 và M-06 là bản tĩnh của module Goal setting (cùng khung: #list-what, #list-dev, #view-table).
      Với hồ sơ trễ hạn (opts.active), tab dựng lại từ mục tiêu của hồ sơ tại ngày đang xem (p.goals) để thấy được mục tiêu
      đang chờ duyệt, nhãn Mục tiêu nộp trễ và việc khóa `Thu hồi`. Hồ sơ khác thì trả lại bản tĩnh.
-       opts.role 'nv': Nháp, Cần cập nhật thì `Sửa & Gửi`; còn lại chỉ xem. Không có `Thu hồi` (data-recall-locked).
+       opts.role 'nv': Nháp, Cần cập nhật thì `Sửa & Gửi`; còn lại chỉ xem. `Thu hồi` nằm trong hộp chi tiết, ẩn khi
+                       PMSYer.goalRecallLocked (data-recall-locked); PMSYer.goalsLocked thì mọi mục tiêu chỉ xem (data-goal-locked).
        opts.role 'lm': `Chờ duyệt` thì `Duyệt`, `Yêu cầu cập nhật`; `Đã duyệt` thì `Yêu cầu cập nhật`. Hai nút mở màn
                        duyệt mục tiêu M-01b của nhân viên, nơi có hộp xác nhận (bản demo, nút chỉ minh họa).
        opts.role 'view': Quản lý cấp 2, Trưởng đơn vị chỉ xem.
-     opts.fromData (chị chốt 23/10/2026, E-05, `PMSYer.goalTabFromData`): hồ sơ còn hạn cũng dựng từ p.goals, nhưng giữ
-     `Thu hồi` và khối Lưu ý gốc của tab. M-06 không truyền tùy chọn này. */
+     opts.fromData (chị chốt 23/10/2026, E-05, `PMSYer.goalTabFromData`): hồ sơ
+     còn hạn cũng dựng từ p.goals, nhưng giữ khối Lưu ý gốc của tab. M-06 không truyền tùy chọn này. */
   var GOAL_BADGE = {
     approved: ['b-ok', 'Đã duyệt', 'Approved'], pending: ['b-action', 'Chờ duyệt', 'Pending approval'],
     update: ['b-action', 'Cần cập nhật', 'Update requested'], draft: ['b-muted', 'Nháp', 'Draft'], rejected: ['b-err', 'Từ chối', 'Rejected']
@@ -411,6 +427,7 @@
     }
     var out = goalTabOrig;
     var late = !!opts.active;
+    var locked = Y.goalsLocked(p), recallLocked = Y.goalRecallLocked(p);
     if (late || opts.fromData) {
       var lm = opts.role === 'lm';
       var deleted = p.deletedGoalIds || [];
@@ -438,11 +455,12 @@
             if (g.status === 'approved') return go('bx-rotate-left', L('Yêu cầu cập nhật', 'Request update')) + view;
             return view;
           }
-          if (opts.role === 'nv' && (g.status === 'draft' || g.status === 'update'))
+          if (opts.role === 'nv' && !locked && (g.status === 'draft' || g.status === 'update'))
             return act(cls + ' accent', 'bx-edit', L('Sửa & Gửi', 'Edit & send'), stop + "openEdit(document.getElementById('" + id + "'))");
           return view;
         }
-        cards[g.type].push('<div class="goal-item" id="' + id + '" data-status="' + esc(g.status) + '" data-eval="none"' + (late ? ' data-recall-locked="1"' : '') + ' data-result="' + esc(g.result) + '" onclick="openDetail(this)">' +
+        cards[g.type].push('<div class="goal-item" id="' + id + '" data-status="' + esc(g.status) + '" data-eval="none"' +
+          ((opts.role === 'nv' ? recallLocked : late) ? ' data-recall-locked="1"' : '') + (opts.role === 'nv' && locked ? ' data-goal-locked="1"' : '') + ' data-result="' + esc(g.result) + '" onclick="openDetail(this)">' +
           '<div class="gi-cb-wrap"><input type="checkbox" class="gi-cb cb-item" onchange="syncBulk()" onclick="event.stopPropagation()"></div>' +
           '<div class="gi-body"><div class="gi-title">' + esc(g.title) + '</div>' +
             '<div class="gi-meta">' + badge + prio + '<span class="gi-date">' + esc(g.s + ' – ' + g.e) + '</span>' + chip + '</div>' +
@@ -471,7 +489,7 @@
               'The employee missed the Year-End self-assessment deadline (' + deadline + '). Goals sent for approval after it, including edited goals sent again, carry the <strong>Late goal</strong> label. ' +
                 'The line manager approves them until 18:00 on ' + lmEnd + '. The employee cannot withdraw goals: to let them change an approved goal, choose <strong>Request update</strong>.')
           // Nhân viên (gọn lại 07/10/2026): hai ý, mục tiêu nộp trễ tính từ ngày nào, và cách sửa mục tiêu đã duyệt
-          : lateGoalNote()) + '</p>'
+          : lateGoalNote(p)) + '</p>'
       };
     }
     parts.what.innerHTML = out.what;
@@ -514,16 +532,18 @@
   function banner(o) {
     var tone = o.tone ? ' sb-tone sb-' + o.tone : '';
     // Chỉ áp trên màn YER (E-05, M-06): Talent dùng chung khung nhưng góp ý YER không lan sang Talent
-    if (document.querySelector('#yer-root, #yer-mgr-detail-root'))
+    var yer = !!document.querySelector('#yer-root, #yer-mgr-detail-root');
+    if (yer)
       o = Object.assign({}, o, { sub: o.sub ? abbrLm(o.title, o.sub) : o.sub, more: (o.more || []).map(function (x) { return abbrLm(o.title, x); }) });
-    return '<div class="submit-banner yer-sb2' + (o.cls ? ' ' + o.cls : '') + tone + '">' +
+    var more = (o.more || []).length ? '<div class="yer-sb-more">' + o.more.map(function (x) {
+      return x.indexOf('<div') === 0 ? x : '<div class="sb-sub">' + x + '</div>'; }).join('') + '</div>' : '';
+    var plain = yer && more && !o.sub && !o.right;
+    return '<div class="submit-banner yer-sb2' + (o.cls ? ' ' + o.cls : '') + tone + (plain ? ' yer-sb-plain' : '') + '">' +
       '<div class="sb-icon"><i class="bx ' + (o.icon || 'bx-check-circle') + '"></i></div>' +
       // Dấu ` - ` đi liền với chữ phía trước: tiêu đề phải xuống dòng thì dòng sau không mở đầu bằng dấu gạch
       '<div class="sb-info"><div class="sb-title">' + String(o.title).replace(/ - /g, '&nbsp;- ') + '</div>' +
-        (o.sub ? '<div class="sb-sub">' + o.sub + '</div>' : '') + '</div>' +
-      (o.right || '') +
-      ((o.more || []).length ? '<div class="yer-sb-more">' + o.more.map(function (x) {
-        return x.indexOf('<div') === 0 ? x : '<div class="sb-sub">' + x + '</div>'; }).join('') + '</div>' : '') +
+        (o.sub ? '<div class="sb-sub">' + o.sub + '</div>' : '') + (plain ? more : '') + '</div>' +
+      (o.right || '') + (plain ? '' : more) +
     '</div>';
   }
   /* ── Thu gọn từng phần (góp ý UT D1, 16/12/2026), E-05 và M-06 ──
@@ -1124,12 +1144,17 @@
     var items = list.slice().reverse().map(function (v, i) {
       var day = Y.fmt(v.at, lg), by = v.by || cur;
       var title = T(sent ? 'Gửi lần ' : 'Lưu lần ', sent ? 'Submission ' : 'Save ') + v.no + ' - ' + (v.time ? v.time + T(' ngày ', ' on ') + day : day);
-      var count = !v.rows ? (sent ? T('Lần gửi đầu tiên', 'First submission') : T('Lần lưu đầu tiên', 'First save'))
+      var count = !v.rows && v.no > 1 ? '' : !v.rows ? (sent ? T('Lần gửi đầu tiên', 'First submission') : T('Lần lưu đầu tiên', 'First save'))
         : v.rows.length ? v.rows.length + T(' thay đổi', v.rows.length === 1 ? ' change' : ' changes') : T('Không thay đổi nội dung', 'No content changes');
       var body = v.rows && v.rows.length
         ? group(v.rows, 'score') + group(v.rows, 'comment')
         : !v.rows ? '<div class="yer-hist-ln"><span>' + T('Điểm toàn diện:', 'Overall rating:') + '</span> <strong>' + (v.score == null ? '—' : esc(v.score)) + '</strong></div>' +
             (sent ? '' : '<div class="yer-hist-ln"><span>' + T('Nhận xét:', 'Comment:') + '</span> ' + cell(v.comment) + '</div>') : '';
+      // Bản hết hiệu lực vì mục tiêu thay đổi trong hạn (§8.4)
+      if (v.voided) body += '<div class="yer-hist-ln">' + (v.voided.kind === 'approve'
+        ? T('Có mục tiêu mới được duyệt sau lần gửi này nên bạn cần đánh giá mục tiêu đó và gửi lại.', 'A new goal was approved after this submission, so you need to rate it and resubmit.')
+        : v.voided.kind === 'update' ? T('Quản lý trực tiếp yêu cầu cập nhật mục tiêu sau lần gửi này nên bạn cần gửi lại.', 'Your line manager requested a goal update after this submission, so you need to resubmit.')
+        : T('Bạn đã thu hồi mục tiêu sau lần gửi này nên cần gửi lại.', 'You withdrew a goal after this submission, so you need to resubmit.')) + '</div>';
       if (v.expired) body += '<div class="yer-hist-ln">' + T('Hết hạn chỉnh sửa mà bạn chưa gửi lại, hệ thống giữ bản này.', 'Editing closed before you resubmitted; the system kept this version.') + '</div>';
       // Không có gì để xem thì không có mũi tên, không bấm mở được
       var tag = body ? ['<details class="yer-hist"' + (i === 0 ? ' open' : '') + '><summary>', '</summary>', '</details>'] : ['<div class="yer-hist flat"><div class="yer-hist-hd">', '</div>', '</div>'];

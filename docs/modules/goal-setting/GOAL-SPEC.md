@@ -75,10 +75,10 @@ Tab đổi tên từ `Mục tiêu` thành `Danh sách mục tiêu` ngày 27/09/2
 | | `Từ chối` | `Sửa & gửi lại`, `Xóa` |
 | | `Hoàn thành` | Chỉ xem |
 
-- **GS-26** Thu hồi: `Chờ duyệt` → `Nháp`; `Đã duyệt` (chưa hoàn thành) → **`Cần cập nhật`**, nhân viên sửa rồi gửi lại. Mục tiêu `Hoàn thành` không thu hồi được. Trong kỳ YER, khóa theo YER-SPEC §29. (chị chốt 27/09/2026, code E-05 `recallGoal`)
-- **GS-26b** Nhân viên **trễ hạn Tự đánh giá cuối năm**: không có `Thu hồi` ở mọi trạng thái (thẻ, dòng, popup chi tiết); muốn sửa mục
-  tiêu đã duyệt thì nhờ QLTT bấm `Yêu cầu cập nhật` (GS-50). Mục tiêu gửi duyệt sau hạn Tự đánh giá có nhãn `Mục tiêu nộp trễ`.
-  Tab dựng từ hồ sơ YER (`PMSUi.goalTab`). Luật và câu chữ ở YER-SPEC §27.1. (chị chốt 07/10/2026)
+- **GS-26** Thu hồi: `Chờ duyệt` → `Nháp`; `Đã duyệt` (chưa hoàn thành) → **`Cần cập nhật`**, nhân viên sửa rồi gửi lại. Mục tiêu `Hoàn thành` không thu hồi được. Trong kỳ YER, khóa theo YER-SPEC §29; đã gửi Tự đánh giá mà còn hạn thì vẫn thu hồi được, có popup cảnh báo bản đã gửi hết hiệu lực (YER-SPEC §8.4). (chị chốt 27/09/2026, code E-05 `recallGoal`)
+- **GS-26b** Nhân viên **trễ hạn Tự đánh giá cuối năm**: thu hồi được mục tiêu đã duyệt **miễn là chưa nộp** Tự đánh giá;
+  chỉ nộp được 1 lần duy nhất, nộp xong thì mục tiêu khóa, không thu hồi được. Mục tiêu gửi duyệt sau hạn Tự đánh giá có nhãn `Mục tiêu nộp trễ`.
+  Tab dựng từ hồ sơ YER (`PMSUi.goalTab`). Luật và câu chữ ở YER-SPEC §27.1, §29. (chị chốt 30/12/2026, thay rule khóa 07/10/2026)
 
 ### 4.3 Gửi hàng loạt
 

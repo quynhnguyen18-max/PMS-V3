@@ -74,7 +74,7 @@ Tài liệu gốc liên quan: `docs/shared/PMS_PRD_v1.md` §6, `docs/shared/PM P
 - [x] **Góp ý số 5 M-05, phương án 2 và đề xuất 3 (05/10/2026):** `Duyệt điểm QLTT/QL cấp 2` (đổi tên từ `LM1/LM2`) mở popup có sẵn danh sách nhân viên đủ điều kiện, chọn sẵn người chưa có điểm của mình; `Upload điểm` có bước `Xem trước điểm từ file` (dòng hợp lệ, dòng không đổi, dòng lỗi kèm lý do) rồi mới ghi. `Duyệt điểm hiệu chuẩn` đổi tên thành `Duyệt điểm HRBP upload` (nút và màn). Ba nút viền hồng, tooltip một câu (§9, §47).
 - [x] **Rule nộp trễ mới (07/10/2026):** bỏ nộp bằng file. Quá hạn thì nhân viên bổ sung mục tiêu ở tab
   Danh sách mục tiêu (QLTT duyệt như bình thường, trong timeline QLTT), làm Tự đánh giá ngay trên màn và gửi một lần; mục tiêu gửi
-  duyệt sau hạn có nhãn `Mục tiêu nộp trễ`; nhân viên trễ hạn không `Thu hồi` được mục tiêu, QLTT `Yêu cầu cập nhật` thay (M-06, M-01b).
+  duyệt sau hạn có nhãn `Mục tiêu nộp trễ`; nhân viên trễ hạn thu hồi được mục tiêu tới khi nộp (sửa 30/12/2026, §27.1).
   Bốn lần nhắc, hạn và hình thức xử lý giữ nguyên. Khối quá hạn của Nhân viên (chị chốt lại cấu trúc cùng ngày): tiêu đề có lần nhắc,
   thông tin (hạn nộp bổ sung, hình thức xử lý, nếu không nộp), rồi 2 bước viết theo dòng; bỏ ô xác nhận đã đọc; khối hết hạn và khối
   `Lưu ý` của tab Danh sách mục tiêu cùng cấu trúc gọn.
@@ -167,6 +167,9 @@ Tài liệu gốc liên quan: `docs/shared/PMS_PRD_v1.md` §6, `docs/shared/PM P
 - [x] **Chỉnh sau UT, B1: thuật ngữ (15/12/2026):** QLTT, QL cấp 2, HOD, Ngày làm cuối, Đổi chế độ xem, NV báo cáo trực tiếp /
   gián tiếp trên mọi tab của E-05, M-05, M-06 (tiếng Việt); thanh demo giữ chữ cũ (§19.1). Tình huống
   mới `lm29`, `lm2-08` (hồ sơ `y17`); sửa `lm26`, `lm2-04`, `lm2-06`, `lm2-07`, `hod04`, `hod07`.
+- [x] **Thay đổi mục tiêu sau khi đã gửi Tự đánh giá (30/12/2026):** trong hạn không khóa mục tiêu; thu hồi mục tiêu hoặc mục tiêu mới được duyệt
+  thì bản đã gửi hết hiệu lực, hồ sơ về `Chưa tự đánh giá`; quá hạn chưa gửi lại thì nộp trễ từ lần nhắc 1; nộp trễ chỉ nộp 1 lần, thu hồi được tới
+  khi nộp (§8.4, §27.1, §29). Màn E-05, M-05, M-06; tình huống `nv30`-`nv40`, `lm33`-`lm41`.
 - [x] **Góp ý E-05 đợt 3 (28/09/2026):** màn quá hạn giữ bố cục thường, các ô khóa, khối thông báo lần nhắc đang mở rồi xác nhận mới mở popup nộp bổ sung; hạn chấm QLTT riêng cho hồ sơ nộp bổ sung (3 ngày làm việc từ ngày nộp); banner nộp trễ một nhãn và dòng hình thức xử lý, không có lịch sử chỉnh sửa; ô QLTT có `Điểm toàn diện: - Chưa công bố`; bớt viền khối cuối trang; 16 tình huống Nhân viên, bỏ nhóm `Hồ sơ khác` (§6, §8.2, §27.1, §27.3, §40.5a, §42, §44.1, §46).
 - [x] **Góp ý E-05 đợt 2 (27/09/2026):** bốn lần nhắc nộp bổ sung, đếm ngày làm việc, xác nhận đã đọc, khối nộp trễ sau khi gửi (§27.3); nhân viên đọc nhận xét Quản lý cấp 2 và Trưởng đơn vị (§7); tab `Danh sách mục tiêu` và nhãn xanh (§18.4); câu chữ cảnh báo thiếu mục tiêu, lưu nháp, thai sản, chỉnh sửa (§5, §8.1, §40.5); lịch sử chỉnh sửa theo lần gửi (§8.2); 11 tình huống Nhân viên và ghi chú `Hồ sơ khác` (§44.1, §46).
 - [x] **Giai đoạn 3 (xong 27/09/2026):** tokens gộp vào `assets/tokens.css`, mọi màn nạp file này và chỉ giữ biến bố cục riêng; `assets/tokens.test.js` chặn khai lại token, tên biến riêng, icon không có trong Boxicons 2.1.4 và middot. Quyết định chung ghi ở `DESIGN-SYSTEM.md` §2, §19 rule 1, 6, 20, 24, 25. Các màu hồng, cam, xanh tự chế trong `yer-ui.js`, `yer-employee.js`, `yer-manager-detail.js` quy về token. Trang demo mascot và thanh demo `yer-demo.js` nằm ngoài phạm vi DS.

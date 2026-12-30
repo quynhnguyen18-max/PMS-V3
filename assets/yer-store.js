@@ -66,6 +66,15 @@
       persist('act');
       return doc.acts[empId][step];
     },
+    /* Thao tác trên mục tiêu của nhân viên (YER-SPEC §8.4): thêm một dòng vào acts.goalEvents, PMSYer.goalsAt đọc.
+       o: { op: 'draft' | 'send' | 'recall' | 'approve' | 'update' | 'reject', id, goal, wasApproved } */
+    goalOp: function (empId, o) {
+      var items = (((doc.acts[empId] || {}).goalEvents || {}).items || []).slice();
+      var n = new Date();
+      items.push(Object.assign({ at: doc.session.date || (window.PMSYer && window.PMSYer.DEFAULT_DATE), seq: n.getTime(),
+        time: ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2) }, o));
+      return Store.setAct(empId, 'goalEvents', { items: items });
+    },
     clearAct: function (empId, step) {
       if (doc.acts[empId]) { delete doc.acts[empId][step]; persist('act'); }
     },

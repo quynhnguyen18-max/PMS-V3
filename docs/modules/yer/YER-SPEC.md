@@ -208,19 +208,21 @@ Chốt ngày 27/09/2026, thay rule cũ "Nhân viên không thu hồi Self Assess
 - **Trạng thái khi mở lại là `Đang chỉnh sửa`, và bản đã gửi vẫn được giữ.** Bấm `Chỉnh sửa` không
   xóa bản đã gửi: bản đó vẫn là bản chính thức (Quản lý vẫn thấy, hồ sơ vẫn `NV đã tự đánh giá`)
   cho tới khi nhân viên bấm `Gửi lại`. Quá hạn mà chưa gửi lại thì hệ thống dùng bản đã gửi, bản sửa dở
-  bị bỏ. Chọn cách này để nhân viên không bao giờ rơi vào `Không tự đánh giá` chỉ vì mở ra sửa mà quên gửi.
+  bị bỏ. **Chỉ đúng khi mục tiêu không đổi**: thu hồi mục tiêu hoặc có mục tiêu mới được duyệt thì bản đã gửi hết hiệu lực (§8.4). Chọn cách này để nhân viên không bao giờ rơi vào `Không tự đánh giá` chỉ vì mở ra sửa mà quên gửi.
   Vì vậy nút đặt tên `Chỉnh sửa`, không dùng chữ `Thu hồi`.
 - Trong lúc chỉnh sửa, nhân viên sửa được điểm và nhận xét của mọi nhóm và phần toàn diện, và **thêm
   mục tiêu mới** ở tab Mục tiêu (gửi Quản lý trực tiếp duyệt, §29). Mục tiêu được duyệt thì vào bảng
-  đánh giá. Bản gửi lại chỉ gồm mục tiêu đã duyệt tại lúc gửi; mục tiêu được duyệt sau đó thì phải mở
-  chỉnh sửa lần nữa (còn hạn) để chấm.
+  đánh giá và hồ sơ về `Chưa tự đánh giá` để nhân viên đánh giá mục tiêu mới rồi gửi lại (§8.4).
 - `Hủy chỉnh sửa` không lưu các thay đổi vừa sửa, quay về `submitted`. Nút nằm **trong hàng nút** trước `Lưu nháp` (C5, chị chốt 15/12/2026),
   bấm có popup `Hủy chỉnh sửa?`: `Các thay đổi vừa sửa sẽ không được lưu. Bản đã gửi lúc hh:mm ngày dd/mm/yyyy vẫn được ghi nhận.`
   (M-06 cùng câu, `ngày dd/mm/yyyy`). Không dùng chữ `bỏ` trong popup này (chị góp ý 16/12/2026).
 - **Từ dùng chung `Gửi lại`** (chị duyệt 16/12/2026): E-05 và M-06 cùng gọi việc gửi bản đã sửa là `gửi lại`, không dùng
   `Lưu thay đổi` (dễ lẫn với `Lưu nháp`, và bản mới đi tới các cấp khác nên là gửi). Nút E-05 `Gửi lại tự đánh giá`, M-06 `Gửi lại đánh giá`.
 - **Noti** (chị chốt 15/12/2026): trong timeline Tự đánh giá, QL **không** nhận noti mỗi lần nhân viên gửi hay gửi lại; chỉ có noti tổng
-  hợp tiến độ hoàn thành Tự đánh giá cho Quản lý (ai đã làm, ai chưa), tính theo lượt gửi đầu tiên.
+  hợp tiến độ hoàn thành Tự đánh giá cho Quản lý (ai đã làm, ai chưa), tính theo **trạng thái tại lúc gửi email** (chị chốt 30/12/2026,
+  thay cách tính theo lượt gửi đầu tiên): bản đã gửi mà hết hiệu lực (§8.4) thì tính là chưa tự đánh giá (nằm ở danh sách `Chưa hoàn thành` của email).
+  Rule §8.4 **không thêm noti mới, không đổi nội dung email nào** (chị chốt 30/12/2026): khi QLTT duyệt mục tiêu mới, nhân viên nhận noti
+  mục tiêu được duyệt như hiện tại; nhân viên cần gửi lại được nhắc bằng đúng noti nhắc trước hạn và noti nộp trễ đang có.
 - Khối `Đang chỉnh sửa` (viết lại 15/12/2026, góp ý UT C5): tiêu đề `Bạn đang chỉnh sửa Tự đánh giá - gửi lại trước **18:00 ngày
   dd/mm/yyyy**`; hai dòng: `QLTT đang thấy bản đã gửi lúc hh:mm ngày dd/mm/yyyy cho tới khi bạn gửi lại.` và `Muốn thêm mục tiêu: tạo
   và gửi QLTT duyệt tại tab Danh sách mục tiêu.` Bỏ `Phạm vi chỉnh sửa`. Mốc `lúc hh:mm` lấy lần gửi gần nhất trong lịch sử (`sentAtText`).
@@ -304,6 +306,62 @@ Chốt ngày 27/09/2026, thay rule cũ "Nhân viên không thu hồi Self Assess
   Hồ sơ `Dừng quy trình` hoặc đã nghỉ việc không có khối này. Popup xác nhận gửi cũng lấy hạn từ helper này.
   Hồ sơ không Tự đánh giá (hết các lần nhắc, đủ mục tiêu): tình trạng nằm ở banner xám (§48), khối `Lưu ý` không nhắc lại.
   Danh sách M-05 ghi hạn vào tooltip của nút bút, popup đánh giá toàn diện và popup Upload điểm (§47).
+
+### 8.4 Thay đổi mục tiêu sau khi đã gửi Tự đánh giá (chị chốt 30/12/2026)
+
+Trong thời gian Tự đánh giá, mục tiêu **không khóa**, kể cả khi nhân viên đã gửi Tự đánh giá. Mục tiêu chỉ khóa khi **qua hạn và nhân viên
+đã hoàn thành Tự đánh giá** (`PMSYer.goalsLocked(p)`). Áp cho cả mục tiêu công việc và mục tiêu phát triển.
+
+| Thao tác khi còn hạn, đã gửi | Bản đã gửi | Trạng thái Tự đánh giá | Cần làm để hoàn thành lại |
+|---|---|---|---|
+| Chỉ `Chỉnh sửa` hoặc `Lưu nháp`, mục tiêu không đổi | vẫn hiệu lực, kể cả khi quá hạn | Đã tự đánh giá | không cần |
+| Thu hồi mục tiêu đã duyệt, **thiếu** mục tiêu tối thiểu | hết hiệu lực **ngay** | Đã tự đánh giá → **Chưa tự đánh giá** | bổ sung mục tiêu, QLTT duyệt, đánh giá, gửi lại |
+| Thu hồi mục tiêu đã duyệt, **vẫn đủ** tối thiểu | hết hiệu lực **ngay** | Đã tự đánh giá → **Chưa tự đánh giá** | gửi lại được ngay; mục tiêu thu hồi được duyệt lại thì đánh giá và gửi lại thêm một lần |
+| Gửi duyệt mục tiêu mới | vẫn hiệu lực | Đã tự đánh giá | chưa cần |
+| QLTT **duyệt** mục tiêu mới, trong hạn | hết hiệu lực khi duyệt | Đã tự đánh giá → **Chưa tự đánh giá** | đánh giá mục tiêu mới, gửi lại |
+| QLTT duyệt mục tiêu mới **sau hạn** | vẫn hiệu lực | Đã tự đánh giá | mục tiêu này không được đánh giá trong kỳ |
+
+- **Hết hạn mà chưa gửi lại:** nộp trễ, tính từ **lần nhắc 1** như hồ sơ chưa từng gửi (§27.1, §27.3), kể cả khi chậm do QLTT chưa kịp duyệt.
+- **Nhân viên nộp trễ:** được thu hồi mục tiêu đã duyệt **miễn là chưa nộp**; **chỉ nộp được 1 lần duy nhất**; nộp xong thì **không thu hồi
+  được** mục tiêu nữa. Hết 4 lần nhắc mà không nộp thì không thu hồi được, vẫn bổ sung được mục tiêu còn thiếu (§27.4).
+- **Dữ liệu cũ:** điểm và nhận xét của bản cũ thành bản nháp. Riêng điểm của mục tiêu bị thu hồi thì xóa; mục tiêu được duyệt lại có nhãn
+  `Duyệt lại, chưa đánh giá`, mục tiêu mới có nhãn `Mới, chưa đánh giá`. Còn mục tiêu chưa có điểm thì chưa gửi được.
+- **Lịch sử chỉnh sửa** giữ bản cũ, có một dòng nêu lý do, vd `Bạn đã thu hồi mục tiêu sau lần gửi này nên cần gửi lại.`, không gắn nhãn riêng.
+- **Câu chữ (chị góp ý trên Slides 30/12/2026, thay hướng viết trước đó):**
+  - Trạng thái chỉ dùng hai nhãn có sẵn: `Đã tự đánh giá`, `Chưa tự đánh giá`. Không viết `Đã hoàn thành`, `Chưa hoàn thành` cho trạng thái này.
+  - Popup có tên ngắn: `Thu hồi mục tiêu đã duyệt`, `Gửi duyệt mục tiêu`. Mỗi gạch đầu dòng một ý, theo thứ tự: trạng thái đổi từ đâu sang đâu,
+    điểm nào mất và điểm nào giữ, việc cần làm, hạn chót.
+  - Thu hồi, thiếu mục tiêu tối thiểu: nêu tên loại mục tiêu bị thiếu và các bước (sửa, gửi duyệt, QLTT duyệt, đánh giá, gửi lại Tự đánh giá).
+  - Thu hồi, vẫn đủ mục tiêu tối thiểu: màn hình **không** ghi `đủ mục tiêu tối thiểu`, nêu hai cách để nhân viên chọn:
+    `Nếu không dùng mục tiêu này nữa: … gửi lại Tự đánh giá ngay`, `Nếu vẫn muốn dùng mục tiêu này: … sửa và gửi duyệt`.
+  - Mục tiêu mới: popup và khối xanh nói rõ khi QLTT duyệt thì trạng thái chuyển sang `Chưa tự đánh giá`, nhân viên cần đánh giá và gửi lại.
+  - Không dùng `không còn được ghi nhận`, `không được dùng để đánh giá nữa`. Hạn chót viết `Hạn chót gửi lại: 18:00 ngày … Quá hạn được tính là nộp trễ.`
+  - Box của QLTT nêu chuyện đã xảy ra, việc của nhân viên và việc của QLTT (duyệt mục tiêu khi nhân viên gửi).
+- **Khoảng cách trong box:** box chỉ có tiêu đề và các dòng nội dung (không có điểm, không có dòng phụ) thì nội dung nằm ngay dưới tiêu đề
+  (`PMSUi.banner`, class `yer-sb-plain`), không để khoảng trống lớn giữa hai phần.
+- **Model:** `goalsAt` (tình trạng mục tiêu theo thời điểm, từ `goalEvents`), `voidOf` và `profile().voidedSelf` (bản hết hiệu lực và lý do),
+  `recallImpact(p, id)` (`last` thiếu tối thiểu, `enough` vẫn đủ, `late` đang nộp trễ, `null` không ảnh hưởng), `goalRecallLocked`, `goalsLocked`,
+  `goalsNotRated`. Thao tác ghi bằng `PMSStore.goalOp`.
+
+**Nhân viên thấy gì, Quản lý thấy gì, cùng một thời điểm:**
+
+| Thời điểm | Nhân viên (E-05) | Quản lý trực tiếp (M-06, M-05) |
+|---|---|---|
+| Bấm Thu hồi | popup `Thu hồi mục tiêu đã duyệt`: trạng thái đổi thế nào, điểm bị xóa, việc cần làm, hạn chót | chưa đổi, vẫn thấy bản đã gửi |
+| Đã thu hồi | khối vàng `Bạn cần hoàn thành Tự đánh giá cuối năm - hạn chót …`, lý do, việc cần làm; nút `Gửi lại tự đánh giá` (khóa khi thiếu mục tiêu) | M-06 khối vàng chưa Tự đánh giá kèm lý do, **điểm và nhận xét của bản cũ không hiện**; M-05 `Chưa tự đánh giá`, tooltip nêu lý do |
+| Gửi duyệt mục tiêu mới | popup `Gửi duyệt mục tiêu` báo trước hệ quả khi được duyệt; khối xanh giữ nguyên, thêm dòng `n mục tiêu đang chờ Quản lý trực tiếp duyệt` và trạng thái sẽ đổi thế nào | M-06 khối xanh thêm cùng dòng thông tin, không gắn liên kết |
+| Mục tiêu mới được duyệt | khối vàng, mục tiêu có nhãn `Mới, chưa đánh giá` | M-06 khối vàng: nhân viên cần đánh giá mục tiêu này và gửi lại |
+| Gửi lại | khối xanh, Lịch sử có bản mới | M-06, M-05 hiện bản mới |
+| Hết hạn, chưa gửi lại | khối nộp trễ lần nhắc 1, nêu mục tiêu đã thay đổi và chưa gửi lại trước hạn, chỉ nộp 1 lần | M-06 `Đang chờ nhân viên nộp bổ sung` kèm lý do; chưa đánh giá được |
+| Đã nộp bổ sung | tab Danh sách mục tiêu khóa: không tạo, sửa, thu hồi | đánh giá được ngay |
+| Mục tiêu duyệt sau hạn | khối xanh, dòng mục tiêu không được đánh giá | M-06 cùng ý, đánh giá theo bản đã gửi |
+
+Popup gửi lại, thu hồi, gửi duyệt viết theo khung popup xác nhận 520px (§8.1). QLTT không nhận email mỗi lần nhân viên thu hồi hay gửi lại.
+Tình huống demo: `nv30`-`nv40`, `lm33`-`lm41` (§46).
+
+**Phạm vi (chị chốt 30/12/2026):** rule này chỉ đổi màn Đánh giá cuối năm (E-05, M-05, M-06) và thao tác thu hồi, thêm mới ở tab Danh sách mục tiêu của
+Nhân viên. Màn mục tiêu phía Quản lý (M-01b, phần mục tiêu của M-06) giữ nguyên bản đã có, không đọc và không ghi dữ liệu của rule này. Bốn nhân viên demo của rule (`y21`-`y24`, cờ `goalChangeDemo`) chỉ có trong danh sách M-05 khi mở nhóm
+tình huống này (`PMSYer.roster`); các tình huống khác giữ đúng danh sách cũ.
 
 ## 9. HRBP upload hộ HOD
 
@@ -616,11 +674,11 @@ hoặc HOD.
 
 ## 15. Proxy View (Enh 7)
 
-- Cho HRBP, L&OD, Admin. Chỉ read-only, mọi nút thao tác vô hiệu, nhãn `Proxy View (Read Only)`.
-- **Chỉ dùng được khi người dùng đang online.** HRBP gửi yêu cầu, người dùng nhận thông báo in-app + email + popup nếu đang online.
-- Không phản hồi trong **2 phút**: yêu cầu tự hủy. Từ chối được, và HRBP xin lại được.
-- Xem theo góc nhìn LM: xin đồng ý của **LM**, không xin từng NV trong team.
-- Trong lúc bị xem: người dùng thấy chỉ báo "đang được xem" + nút ngắt.
+Chốt lại 29/12/2026, thay cơ chế xin đồng ý cũ.
+
+- Cho HRBP, L&OD, Admin. Mục đích: xem đúng hiện trạng mục tiêu và đánh giá của người dùng để hướng dẫn, hỗ trợ.
+- **Chỉ xem, không thao tác được:** mọi nút thao tác vô hiệu, nhãn `HRBP - Chỉ xem`.
+- **Không cần người dùng đồng ý:** HRBP mở là xem được ngay, không gửi yêu cầu, không chờ phản hồi.
 - Tự thoát sau 15 phút. Ghi audit log ngầm, không dựng màn log.
 - Điểm vào: icon mắt trên từng dòng danh sách + nút trong màn chi tiết hồ sơ.
 
@@ -925,8 +983,9 @@ khảo, xem README của module). Cách tính bốn lần nhắc, hạn và hìn
 1. Quá hạn Tự đánh giá mà chưa gửi thì hệ thống ghi nhận là **hồ sơ nộp trễ hạn**.
 2. Thiếu mục tiêu, hoặc muốn sửa mục tiêu, nhân viên vào tab `Danh sách mục tiêu` tạo mục tiêu và **gửi Quản lý trực tiếp duyệt
    như bình thường**. QLTT duyệt trong timeline của bước QLTT.
-3. Nút `Thu hồi` mục tiêu **bị khóa với nhân viên trễ hạn** (chỉ nhóm này, `PMSYer.goalRecallLocked(p)` = `lateCase(p)`). Muốn sửa
-   mục tiêu đã duyệt, nhân viên nhờ QLTT bấm `Yêu cầu cập nhật` mục tiêu đó (M-01b, M-06), sửa xong gửi lại để duyệt.
+3. **Nhân viên trễ hạn được `Thu hồi` mục tiêu đã duyệt miễn là chưa nộp** (chị chốt 30/12/2026, thay rule khóa 07/10/2026). **Chỉ nộp
+   được 1 lần duy nhất; nộp xong thì không thu hồi được nữa** (`PMSYer.goalRecallLocked(p)`, `goalsLocked(p)`). Popup thu hồi nêu rõ hạn lần nhắc
+   không đổi. QLTT vẫn `Yêu cầu cập nhật` được (M-01b, M-06).
 4. **Mục tiêu nộp trễ:** mọi lần gửi duyệt sau hạn Tự đánh giá (tạo mới, hoặc sửa và gửi lại sau `Yêu cầu cập nhật`) gắn nhãn
    `Mục tiêu nộp trễ`, tính theo **ngày gửi duyệt**. Nhãn đỏ ngắn (`PMSUi.lateGoalChip`, `.yer-late-goal`, tông `--err` như nhãn
    `Trễ hạn`, DS §19 rule 24), tooltip `Gửi duyệt ngày dd/mm/yyyy, sau hạn Tự đánh giá`. Hiện ở tab Danh sách mục tiêu của E-05, bảng
@@ -988,10 +1047,10 @@ không lặp ý; **không có ô xác nhận đã đọc**.
 
 **Tab Danh sách mục tiêu của hồ sơ trễ hạn** (`PMSUi.goalTab`, dùng chung E-05 và M-06; hồ sơ khác giữ bản tĩnh của module Goal setting):
 dựng lại từ `p.goals` với trạng thái thật (`Chờ duyệt`, `Đã duyệt`, `Cần cập nhật`, `Nháp`) và nhãn `Mục tiêu nộp trễ`. Khối `Lưu ý` đổi thành:
-- E-05 (gọn lại 16/12/2026, `PMSUi.lateGoalNote`): `**Lưu ý:** Mục tiêu gửi duyệt từ ngày [ngày sau hạn Tự đánh giá] có nhãn **Mục tiêu nộp trễ** và không thu hồi được. Cần sửa mục tiêu đã duyệt,
-  bạn nhờ QLTT bấm **Yêu cầu cập nhật**.` Câu này nằm trong dải nhắc ở đầu tab (§40.5a), không đứng riêng. Không có nút `Thu hồi` ở thẻ, dòng hay popup chi tiết (`data-recall-locked`); `Nháp`, `Cần cập
-  nhật` vẫn `Sửa & Gửi`.
-- M-06 (QLTT): câu cùng ý theo góc nhìn QLTT, thêm hạn duyệt `tới hết 18:00 ngày [hạn QLTT]`. `Chờ duyệt` có `Duyệt`, `Yêu cầu cập nhật`;
+- E-05 (`PMSUi.lateGoalNote`, viết lại 30/12/2026 theo rule thu hồi mới), ba tình trạng: **chưa nộp** thì nhắc nhãn `Mục tiêu nộp trễ`, thu hồi
+  được trước khi nộp và chỉ nộp 1 lần; **đã nộp** thì mục tiêu đã khóa, không tạo, sửa, thu hồi (`data-goal-locked`); **hết 4 lần nhắc** thì không
+  thu hồi được (`data-recall-locked`), vẫn bổ sung mục tiêu còn thiếu. Khi còn việc cần làm, câu này nằm trong dải nhắc ở đầu tab (§40.5a).
+- M-06 (QLTT): giữ nguyên câu của bản 07/10/2026 (chị chốt 30/12/2026 không sửa màn mục tiêu phía Quản lý), có hạn duyệt `tới hết 18:00 ngày [hạn QLTT]`. `Chờ duyệt` có `Duyệt`, `Yêu cầu cập nhật`;
   `Đã duyệt` có `Yêu cầu cập nhật`; hai nút mở M-01b của nhân viên. Quản lý cấp 2, Trưởng đơn vị chỉ xem.
 - M-01b: hồ sơ trễ hạn (`?emp=`) đọc mục tiêu từ `p.goals`, có nhãn `Mục tiêu nộp trễ`; mục tiêu `Đã duyệt` có thêm `Yêu cầu cập nhật`
   (bảng và chân popup chi tiết), GOAL-SPEC GS-50.
@@ -1136,16 +1195,17 @@ không chấm thì cột QLTT để trống (§6). Hồ sơ nộp ở lần nh�
 
 ## 29. ENH-E05 — Đóng băng mục tiêu trong kỳ YER
 
-- Nhân viên **gửi** tự đánh giá là khóa ngay nhóm nút mục tiêu kỳ 2026: `Thu hồi`, `Tạo mới`,
-  `Sửa`, `Xóa`. Không chờ hết deadline tự đánh giá.
-- Nhân viên **trễ hạn Tự đánh giá** (§27.1, chốt 07/10/2026): `Thu hồi` khóa từ khi quá hạn, kể cả lúc chưa gửi; vẫn tạo mục tiêu và
-  gửi duyệt để bổ sung, mục tiêu gửi sau hạn là Mục tiêu nộp trễ. Sửa mục tiêu đã duyệt thì QLTT bấm `Yêu cầu cập nhật`.
-- Chỉ **lưu nháp** tự đánh giá thì mục tiêu chưa khóa: vẫn thu hồi được, Quản lý vẫn yêu cầu
-  cập nhật mục tiêu được.
-- Nhân viên bấm `Chỉnh sửa` bản đã gửi (§8, mode `editing`) thì nhóm nút mục tiêu **mở lại** để thêm
-  mục tiêu mới và gửi Quản lý duyệt; `Gửi lại` hoặc hết hạn thì khóa lại. Tab Mục tiêu của E-05 là
-  bản tĩnh của module Goal setting, chưa nối luật khóa này.
-- Thu hồi mục tiêu khi đã chấm điểm cho mục tiêu đó: hiện dialog cảnh báo **mất điểm đã chấm**.
+Viết lại 30/12/2026 (chị chốt), thay rule khóa ngay khi gửi Tự đánh giá và rule khóa `Thu hồi` của hồ sơ trễ hạn 07/10/2026.
+
+| Tình trạng | Tạo, sửa, gửi duyệt | Thu hồi mục tiêu đã duyệt |
+|---|---|---|
+| Còn hạn Tự đánh giá, chưa gửi hoặc đã gửi | Mở | Mở; đã gửi thì có cảnh báo và bản đã gửi hết hiệu lực (§8.4) |
+| Qua hạn, đã hoàn thành đúng hạn | Khóa | Khóa |
+| Qua hạn, chưa nộp, trong 4 lần nhắc | Mở (nhãn `Mục tiêu nộp trễ`) | Mở tới khi nộp |
+| Qua hạn, đã nộp bổ sung (chỉ 1 lần duy nhất) | Khóa | Khóa |
+| Hết 4 lần nhắc, không nộp | Mở để bổ sung mục tiêu thiếu, tới hết hạn QLTT (§27.4) | Khóa |
+
+- Thu hồi mục tiêu đã có điểm trong bản đã gửi hoặc bản nháp nộp trễ: popup cảnh báo **mất điểm** của mục tiêu đó.
 - Thu hồi mục tiêu **không xóa** nhận xét đã ghi. Nhận xét 3 nhóm what, how, dev và nhận xét
   toàn diện vẫn giữ nguyên trong bản nháp.
 - Kỳ 2027 không bị ảnh hưởng, đặt và thu hồi mục tiêu bình thường.
@@ -1168,9 +1228,7 @@ không chấm thì cột QLTT để trống (§6). Hồ sơ nộp ở lần nh�
 
 ## 32. ENH-E09 — Proxy View
 
-**Giữ nguyên §15**, kể cả cơ chế xin đồng ý 2 phút, chỉ báo `đang được xem`, tự thoát
-sau 15 phút. File đề xuất không phủ định các điều kiện này, chỉ không nhắc lại.
-Bổ sung từ file đề xuất: ghi rõ mục đích **chỉ để hỗ trợ vận hành**, không dùng để giám sát.
+Theo §15. **Chỉ để hỗ trợ vận hành**, không dùng để giám sát.
 
 ## 33. ENH-E10 — Nghỉ thai sản
 
@@ -1866,6 +1924,23 @@ Hai mươi sáu tình huống của Nhân viên, chốt 28/09/2026, nhóm nộp 
 | `nv29` | Không nộp sau 4 lần nhắc, hết hạn QLTT vẫn thiếu mục tiêu: `Dừng quy trình` (thêm 16/12/2026) | `y10`, 12/02/2027 |
 | `nv25` | Không nộp sau 4 lần nhắc, QLTT không đánh giá: `Dừng quy trình` (khối Dừng quy trình, §27.1; thêm 08/10/2026) | `e2` (cùng hồ sơ `lm27`), 12/02/2027 |
 
+Nhóm thay đổi mục tiêu sau khi đã Tự đánh giá (§8.4, thêm 30/12/2026), hai vai dẫn qua lại được:
+
+| Nhân viên | Quản lý | Tình huống | Hồ sơ, ngày |
+|---|---|---|---|
+| `nv30` | `lm33` | Đã gửi, có 1 mục tiêu phát triển: thử thu hồi | `y21`, 11/01/2027 |
+| `nv31` | `lm34` | Đã thu hồi, thiếu mục tiêu phát triển | `y21`, 13/01/2027 |
+| `nv32` | | Đã gửi, có 2 mục tiêu phát triển: thử thu hồi 1 | `y22`, 11/01/2027 |
+| `nv33` | `lm35` | Đã thu hồi, vẫn đủ tối thiểu, gửi lại được ngay | `y22`, 13/01/2027 |
+| `nv34` | | Đã gửi lại, xem Lịch sử chỉnh sửa | `y22`, 15/01/2027 |
+| `nv35` | `lm36` | Mục tiêu mới đang chờ QLTT duyệt | `y23`, 13/01/2027 |
+| `nv36` | `lm37` | Mục tiêu mới đã được duyệt | `y23`, 14/01/2027 |
+| `nv37` | `lm38` | Hết hạn chưa gửi lại: nộp trễ, lần nhắc 1 | `y21`, 19/01/2027 |
+| `nv38` | | Nộp trễ, chưa nộp: vẫn thu hồi được | `y21`, 21/01/2027 |
+| `nv39` | `lm39` | Đã nộp bổ sung: mục tiêu khóa | `y21`, 25/01/2027 |
+| `nv40` | `lm40` | Mục tiêu mới duyệt sau hạn, không được đánh giá | `y24`, 20/01/2027 |
+| | `lm41` | Danh sách M-05, 3 nhân viên về `Chưa tự đánh giá` | 14/01/2027 |
+
 Tình huống của màn chi tiết Quản lý (`M-06`), sắp lại 04/10/2026 theo danh sách chị đưa. Mỗi dòng một giao diện ở một ngày;
 thứ tự trên thanh demo là thứ tự bảng (§44.1).
 
@@ -1933,6 +2008,8 @@ Hồ sơ nộp trễ của màn Quản lý là `y12`.
 `nv06`, `nv12` đến `nv24` (trừ `nv20`) có cờ `fresh` (chốt 28/09/2026, thêm 07/10/2026): mỗi lần tải trang (F5) hoặc chọn lại tình
 huống, thanh demo xóa thao tác cũ của nhân viên đó (`self`, `selfDraft`, `selfEditing`, `selfLog`, hàm
 `freshStart` trong `yer-demo.js`), nên tình huống luôn bắt đầu lại đúng như dữ liệu dựng sẵn.
+`nv30` đến `nv40`, `lm33` đến `lm41` có cờ `freshPick` (30/12/2026): chỉ bắt đầu lại khi **chọn** tình huống; tải lại trang hoặc bấm
+`Xem phía Quản lý` / `Xem phía Nhân viên` thì giữ thao tác, để thử trọn luồng thu hồi, duyệt, gửi lại qua hai vai.
 Tình huống có `acts` (thêm 08/10/2026, hiện có `hod08`): dữ liệu riêng của tình huống ghi thêm vào hồ sơ dùng chung mà không sửa dữ
 liệu gốc (`e10` dùng cho nhiều tình huống đúng hạn). Thanh demo ghi `acts` khi chọn tình huống hoặc mở bằng `?scenario=`, và gỡ đúng
 phần đã ghi khi chọn tình huống khác (hàm `scenarioActs`, phiên nhớ `actsOf`); tải lại trang thì giữ nguyên thao tác người review đã

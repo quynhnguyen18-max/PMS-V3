@@ -369,7 +369,9 @@
     // Nhãn lấy thẳng từ model (bộ trạng thái chốt 08/10/2026, §47); trạng thái `[Vai] đã đánh giá` có tooltip hạn chỉnh sửa
     var st = Y.status(p, lg());
     return { key: st.key, label: st.label, tone: Y.managerStatusTone(role(), p),
-      tip: st.editUntil ? L('Có thể chỉnh sửa tới 18:00 ngày ' + Y.fmt(st.editUntil, lg()), 'Still editable until 18:00 on ' + Y.fmt(st.editUntil, lg())) : '' };
+      tip: st.editUntil ? L('Có thể chỉnh sửa tới 18:00 ngày ' + Y.fmt(st.editUntil, lg()), 'Still editable until 18:00 on ' + Y.fmt(st.editUntil, lg()))
+        // Từng gửi trong hạn, mục tiêu thay đổi nên phải gửi lại (§8.4, 30/12/2026)
+        : p.voidedSelf && (st.key === 'need-self' || st.key === 'late-self') ? L('Mục tiêu thay đổi sau khi nhân viên gửi, nhân viên cần gửi lại Tự đánh giá', 'Goals changed after the submission; the employee needs to resubmit') : '' };
   }
 
   /* ── chấm điểm trên lưới (LM2, HOD) ──────────────────── */
