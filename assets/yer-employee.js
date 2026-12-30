@@ -297,9 +297,6 @@
         // Mục tiêu Quản lý trực tiếp thêm khi nhân viên nghỉ thai sản: nhãn riêng, đã duyệt (§33)
         (g.byLm ? '<div class="g-lm-row"><span class="g-lm-chip"><i class="bx bx-user-check"></i>' +
           L('QLTT thêm','Added by your manager') + '</span></div>' : '') +
-        // Mục tiêu đã thu hồi, vừa được duyệt lại, chưa có điểm (§8.4). Mục tiêu mới thì không gắn nhãn (chị chốt 30/12/2026)
-        (editable && selfScore == null && p.voidedSelf && goalWasSent(p, g.id) && p.voidedSelf.added.some(function(x){ return x.id === g.id; })
-          ? '<div class="g-lm-row"><span class="yer-new-goal">' + L('Duyệt lại, chưa đánh giá','Approved again, not rated') + '</span></div>' : '') +
         // Mục tiêu gửi duyệt sau hạn Tự đánh giá (§27.1, chốt 07/10/2026)
         (g.late ? '<div class="yer-late-goal-row">' + U.lateGoalChip(g, lg()) + '</div>' : '') + '</td>' +
         '<td><div class="g-result">' + esc(g.result) + '</div></td>' +
@@ -1670,7 +1667,6 @@
       '.g-lm-chip{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border:1px solid var(--info-bd);border-radius:50px;' +
         'background:var(--info-bg);color:var(--info);font-size:11px;font-weight:500;white-space:nowrap}' +
       '.g-lm-chip i{font-size:12px}' +
-      '.yer-new-goal{display:inline-flex;align-items:center;padding:1px 8px;border:1px solid var(--warn-bd);border-radius:50px;background:var(--warn-bg);color:var(--warn);font-size:11px;font-weight:600;line-height:1.6;white-space:nowrap}' +
       '.yer-goal-dlg-in{margin:0 0 6px}.yer-goal-dlg-tail{margin:10px 0 0}' +
       '.yer-goals-locked [onclick^="openCreate"],.yer-goals-locked [title="Import CSV"],.yer-goals-locked .gi-cb-wrap,.yer-goals-locked .gt-cb-wrap{display:none!important}.yer-goals-locked .goal-item:hover .gi-body{padding-left:0}' +
       '.yer-op-def .rt-def{margin-top:12px}' +

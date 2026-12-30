@@ -324,8 +324,8 @@ Trong thời gian Tự đánh giá, mục tiêu **không khóa**, kể cả khi 
 - **Hết hạn mà chưa gửi lại:** nộp trễ, tính từ **lần nhắc 1** như hồ sơ chưa từng gửi (§27.1, §27.3), kể cả khi chậm do QLTT chưa kịp duyệt.
 - **Nhân viên nộp trễ:** được thu hồi mục tiêu đã duyệt **miễn là chưa nộp**; **chỉ nộp được 1 lần duy nhất**; nộp xong thì **không thu hồi
   được** mục tiêu nữa. Hết 4 lần nhắc mà không nộp thì không thu hồi được, vẫn bổ sung được mục tiêu còn thiếu (§27.4).
-- **Dữ liệu cũ:** điểm và nhận xét của bản cũ thành bản nháp. Riêng điểm của mục tiêu bị thu hồi thì xóa; mục tiêu được duyệt lại có nhãn
-  `Duyệt lại, chưa đánh giá`, mục tiêu mới **không gắn nhãn** (chị chốt 30/12/2026). Còn mục tiêu chưa có điểm thì chưa gửi được.
+- **Dữ liệu cũ:** điểm và nhận xét của bản cũ thành bản nháp. Riêng điểm của mục tiêu bị thu hồi thì xóa. Mục tiêu mới
+  và mục tiêu được duyệt lại **không gắn nhãn**, chỉ để trống ô điểm (chị chốt 30/12/2026). Còn mục tiêu chưa có điểm thì chưa gửi được.
 - **Lịch sử chỉnh sửa** giữ bản cũ, có một dòng nêu lý do, vd `Bạn đã thu hồi mục tiêu sau lần gửi này nên cần gửi lại.`, không gắn nhãn riêng.
 - **Câu chữ (chị góp ý trên Slides 30/12/2026, thay hướng viết trước đó):**
   - Trạng thái chỉ dùng hai nhãn có sẵn: `Đã tự đánh giá`, `Chưa tự đánh giá`. Không viết `Đã hoàn thành`, `Chưa hoàn thành` cho trạng thái này.

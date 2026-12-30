@@ -2721,9 +2721,8 @@ test('§8.4 wording: real status names, direct actions, no jargon (chị góp ý
   assert.equal((emp.match(/resendDue\(due\)/g) || []).length, 3);
   assert.match(emp, /voidedItems\(p, true\)\.concat\(once\)/);
   assert.match(emp, /goalDialog\(L\('Gửi duyệt mục tiêu',/);
-  // Mục tiêu mới không gắn nhãn, chỉ mục tiêu được duyệt lại có nhãn (chị chốt 30/12/2026)
-  assert.doesNotMatch(emp, /Mới, chưa đánh giá/);
-  assert.match(emp, /goalWasSent\(p, g\.id\) && p\.voidedSelf\.added\.some/);
+  // Mục tiêu mới và mục tiêu được duyệt lại không gắn nhãn (chị chốt 30/12/2026)
+  assert.doesNotMatch(emp, /Mới, chưa đánh giá|Duyệt lại, chưa đánh giá|yer-new-goal/);
   // Box chỉ có tiêu đề và các dòng: nội dung nằm ngay dưới tiêu đề
   assert.match(read('assets/yer-ui.js'), /var plain = yer && more && !o\.sub && !o\.right;/);
 });
