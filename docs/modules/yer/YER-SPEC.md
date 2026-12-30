@@ -325,7 +325,7 @@ Trong thời gian Tự đánh giá, mục tiêu **không khóa**, kể cả khi 
 - **Nhân viên nộp trễ:** được thu hồi mục tiêu đã duyệt **miễn là chưa nộp**; **chỉ nộp được 1 lần duy nhất**; nộp xong thì **không thu hồi
   được** mục tiêu nữa. Hết 4 lần nhắc mà không nộp thì không thu hồi được, vẫn bổ sung được mục tiêu còn thiếu (§27.4).
 - **Dữ liệu cũ:** điểm và nhận xét của bản cũ thành bản nháp. Riêng điểm của mục tiêu bị thu hồi thì xóa; mục tiêu được duyệt lại có nhãn
-  `Duyệt lại, chưa đánh giá`, mục tiêu mới có nhãn `Mới, chưa đánh giá`. Còn mục tiêu chưa có điểm thì chưa gửi được.
+  `Duyệt lại, chưa đánh giá`, mục tiêu mới **không gắn nhãn** (chị chốt 30/12/2026). Còn mục tiêu chưa có điểm thì chưa gửi được.
 - **Lịch sử chỉnh sửa** giữ bản cũ, có một dòng nêu lý do, vd `Bạn đã thu hồi mục tiêu sau lần gửi này nên cần gửi lại.`, không gắn nhãn riêng.
 - **Câu chữ (chị góp ý trên Slides 30/12/2026, thay hướng viết trước đó):**
   - Trạng thái chỉ dùng hai nhãn có sẵn: `Đã tự đánh giá`, `Chưa tự đánh giá`. Không viết `Đã hoàn thành`, `Chưa hoàn thành` cho trạng thái này.
@@ -350,7 +350,7 @@ Trong thời gian Tự đánh giá, mục tiêu **không khóa**, kể cả khi 
 | Bấm Thu hồi | popup `Thu hồi mục tiêu đã duyệt`: trạng thái đổi thế nào, điểm bị xóa, việc cần làm, hạn chót | chưa đổi, vẫn thấy bản đã gửi |
 | Đã thu hồi | khối vàng `Bạn cần hoàn thành Tự đánh giá cuối năm - hạn chót …`, lý do, việc cần làm; nút `Gửi lại tự đánh giá` (khóa khi thiếu mục tiêu) | M-06 khối vàng chưa Tự đánh giá kèm lý do, **điểm và nhận xét của bản cũ không hiện**; M-05 `Chưa tự đánh giá`, tooltip nêu lý do |
 | Gửi duyệt mục tiêu mới | popup `Gửi duyệt mục tiêu` báo trước hệ quả khi được duyệt; khối xanh giữ nguyên, thêm dòng `n mục tiêu đang chờ Quản lý trực tiếp duyệt` và trạng thái sẽ đổi thế nào | M-06 khối xanh thêm cùng dòng thông tin, không gắn liên kết |
-| Mục tiêu mới được duyệt | khối vàng, mục tiêu có nhãn `Mới, chưa đánh giá` | M-06 khối vàng: nhân viên cần đánh giá mục tiêu này và gửi lại |
+| Mục tiêu mới được duyệt | khối vàng, mục tiêu mới có trong bảng đánh giá, ô điểm để trống, không gắn nhãn | M-06 khối vàng: nhân viên cần đánh giá mục tiêu này và gửi lại |
 | Gửi lại | khối xanh, Lịch sử có bản mới | M-06, M-05 hiện bản mới |
 | Hết hạn, chưa gửi lại | khối nộp trễ lần nhắc 1, nêu mục tiêu đã thay đổi và chưa gửi lại trước hạn, chỉ nộp 1 lần | M-06 `Đang chờ nhân viên nộp bổ sung` kèm lý do; chưa đánh giá được |
 | Đã nộp bổ sung | tab Danh sách mục tiêu khóa: không tạo, sửa, thu hồi | đánh giá được ngay |

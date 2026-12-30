@@ -297,9 +297,9 @@
         // Mục tiêu Quản lý trực tiếp thêm khi nhân viên nghỉ thai sản: nhãn riêng, đã duyệt (§33)
         (g.byLm ? '<div class="g-lm-row"><span class="g-lm-chip"><i class="bx bx-user-check"></i>' +
           L('QLTT thêm','Added by your manager') + '</span></div>' : '') +
-        // Mục tiêu vừa được duyệt sau lần gửi trước, chưa có điểm (§8.4)
-        (editable && selfScore == null && p.voidedSelf && p.voidedSelf.added.some(function(x){ return x.id === g.id; })
-          ? '<div class="g-lm-row"><span class="yer-new-goal">' + (goalWasSent(p, g.id) ? L('Duyệt lại, chưa đánh giá','Approved again, not rated') : L('Mới, chưa đánh giá','New, not rated')) + '</span></div>' : '') +
+        // Mục tiêu đã thu hồi, vừa được duyệt lại, chưa có điểm (§8.4). Mục tiêu mới thì không gắn nhãn (chị chốt 30/12/2026)
+        (editable && selfScore == null && p.voidedSelf && goalWasSent(p, g.id) && p.voidedSelf.added.some(function(x){ return x.id === g.id; })
+          ? '<div class="g-lm-row"><span class="yer-new-goal">' + L('Duyệt lại, chưa đánh giá','Approved again, not rated') + '</span></div>' : '') +
         // Mục tiêu gửi duyệt sau hạn Tự đánh giá (§27.1, chốt 07/10/2026)
         (g.late ? '<div class="yer-late-goal-row">' + U.lateGoalChip(g, lg()) + '</div>' : '') + '</td>' +
         '<td><div class="g-result">' + esc(g.result) + '</div></td>' +
